@@ -1,0 +1,52 @@
+# Zarzaparrilla OCR
+
+App web local que saca el texto de PDFs e imágenes y lo guarda en .md, .txt y .epub con Tesseract.
+Es gratis y privada: nada sale del equipo. La usan el propietario, su familia y sus amigos, personas
+sin conocimientos técnicos. Lee `README.md` para la visión general.
+
+## Cómo se ejecuta
+
+La app corre dentro de **WSL (Ubuntu)**, aunque el usuario la abre desde Windows.
+
+```bash
+.venv-wsl/bin/python app.py          # http://127.0.0.1:5000
+.venv-wsl/bin/python app.py --dev    # recarga la página al editar
+.venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py --check   # qué herramientas hay
+.venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py ARCHIVO --format all
+```
+
+Desde PowerShell, antepón `wsl --cd . -e`. `Abrir Zarzaparrilla OCR.bat` es el lanzador del usuario.
+
+No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen de prueba con
+`ocr.py` y abre los resultados, o arranca la app y pruébala en el navegador.
+
+## Arquitectura
+
+- `.claude/skills/ocr/scripts/ocr.py`: el **motor de OCR**. Lo comparten la skill `ocr` y la app,
+  que lo importa directamente. Un cambio aquí afecta a las dos: mantén compatible su API
+  (`detect_tools`, `pick_langs`, `extract`, `write_outputs`, `output_paths`…).
+- `app.py`: servidor Flask con una cola de trabajos en un hilo. Solo acepta peticiones locales.
+- `static/index.html`: toda la interfaz, en un solo archivo (Tailwind CDN + Alpine.js, sin build).
+- `tessdata/`: modelos de idioma de Tesseract (spa, eng, osd) incluidos en el repo. No los borres.
+- `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
+  skill de diseño Impeccable.
+
+## Reglas que no se ven en el código
+
+- **Rutas de Windows ↔ WSL**: el usuario ve y escribe rutas `C:\...`. Usa `to_local()` y
+  `to_display()` de `app.py`; nunca muestres una ruta `/mnt/c/...`.
+- **Nombres de salida**: mismo nombre que el original, solo cambia la extensión, en la subcarpeta
+  `texto-extraido/`. Solo se numera (`factura (2).md`) cuando dos originales distintos comparten
+  nombre. Volver a convertir el mismo original reemplaza su resultado.
+- **Fidelidad**: el texto extraído no se resume, no se corrige y no se inventa. Si la confianza es
+  baja, la app lo avisa en lugar de ocultarlo.
+- **Sin servicios en la nube** ni IA de pago en la app. El OCR tiene que funcionar sin internet.
+- **Interfaz**: español cercano y sin jerga ("Suelta aquí tus archivos", no "Upload"). Letra grande,
+  contraste AA como mínimo, modo claro y oscuro, de 320 px a 1440 px. Antes de tocar la interfaz,
+  sigue `DESIGN.md`.
+
+## Git
+
+- Mensajes de commit en español, en infinitivo y describiendo el resultado
+  (p. ej. "Numerar solo cuando dos originales distintos comparten nombre").
+- No se suben `.venv-wsl/`, `.uploads/`, `texto-extraido/` ni `.tmp/`.
