@@ -353,14 +353,40 @@ METHOD_LABELS = {
 }
 
 
+# Qué original ocupa cada nombre de salida en esta ejecución: {(carpeta, nombre sin extensión): nombre del original}
+_claims = {}
+
+
+def _owner(folder, stem):
+    """Nombre del original que ya produjo `stem` en `folder`; "?" si hay resultados de origen desconocido."""
+    key = (str(folder), stem)
+    if key in _claims:
+        return _claims[key]
+    md = folder / f"{stem}.md"
+    if md.exists():
+        m = re.search(r"<!-- origen: (.*?) \|", md.read_text(encoding="utf-8", errors="replace")[:4000])
+        if m:
+            return re.split(r"[\\/]", m.group(1))[-1]
+    if any((folder / f"{stem}.{fmt}").exists() for fmt in FORMATS):
+        return "?"
+    return None
+
+
 def output_paths(src, out_dir, formats):
     """Mismo nombre que el original con la extensión del formato, p. ej. 'Factura Nº 12.pdf' -> 'Factura Nº 12.epub'.
 
     Por defecto en la subcarpeta texto-extraido junto al original (como la app), para no pisar
-    un .txt o .md del usuario que tenga el mismo nombre.
+    un .txt o .md del usuario que tenga el mismo nombre. Solo si otro original distinto ya ocupa
+    ese nombre (factura.pdf y factura.jpg) se añade un número: 'factura (2).md'. Volver a convertir
+    el mismo original reemplaza su resultado.
     """
-    folder = Path(out_dir) if out_dir else Path(src).parent / OUT_DIRNAME
-    return {fmt: folder / f"{Path(src).stem}.{fmt}" for fmt in formats}
+    src = Path(src)
+    folder = Path(out_dir) if out_dir else src.parent / OUT_DIRNAME
+    stem, n = src.stem, 1
+    while _owner(folder, stem) not in (None, "?", src.name):
+        n += 1
+        stem = f"{src.stem} ({n})"
+    return {fmt: folder / f"{stem}.{fmt}" for fmt in formats}
 
 
 def write_outputs(src, result, formats, out_dir=None):
@@ -377,6 +403,8 @@ def write_outputs(src, result, formats, out_dir=None):
             dest.write_text("\n\n\f".join(pages).rstrip() + "\n", encoding="utf-8")
         elif fmt == "epub":
             write_epub(dest, src.stem, pages, result.get("toc") or [])
+    first = next(iter(paths.values()))
+    _claims[(str(first.parent), first.stem)] = src.name
     return {fmt: str(p) for fmt, p in paths.items()}
 
 

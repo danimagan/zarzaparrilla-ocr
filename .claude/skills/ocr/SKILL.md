@@ -7,7 +7,9 @@ description: Extrae texto (OCR) de PDFs, imágenes JPG/PNG/WEBP/TIFF y capturas 
 
 Objetivo: convertir el texto visible en un archivo que sea **fiel al original**. El resultado conserva
 el nombre del original y solo cambia la extensión (`Factura Nº 12.jpg` → `Factura Nº 12.md`), y se guarda
-en la subcarpeta `texto-extraido` junto al original.
+en la subcarpeta `texto-extraido` junto al original. Solo si dos originales distintos comparten nombre
+(`factura.pdf` y `factura.jpg`) el segundo recibe un número: `factura (2).md`. Volver a convertir el
+mismo original reemplaza su resultado.
 Fiel significa: no resumir, no corregir la ortografía del documento, no inventar lo que no se lee
 y mantener el orden de lectura. Así el usuario puede confiar en el resultado y copiarlo tal cual.
 
