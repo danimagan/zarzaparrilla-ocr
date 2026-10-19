@@ -8,9 +8,6 @@ __pycache__/
 .uploads/
 texto-extraido/
 .tmp/
-*.ocr.md
-*.ocr.txt
-*.ocr.epub
 
 # Impeccable: cachés y capturas locales
 .impeccable/hook.cache.json

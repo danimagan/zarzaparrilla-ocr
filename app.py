@@ -26,7 +26,7 @@ import ocr  # noqa: E402
 
 UPLOADS = ROOT / ".uploads"
 DROP_OUTPUT = ROOT / "texto-extraido"
-OUT_DIRNAME = "texto-extraido"
+OUT_DIRNAME = ocr.OUT_DIRNAME
 HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
 DEV = "--dev" in sys.argv
 # En WSL la app corre en Linux, pero el usuario ve y escribe rutas de Windows

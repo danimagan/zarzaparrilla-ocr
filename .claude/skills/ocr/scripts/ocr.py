@@ -44,6 +44,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".jfif", ".webp", ".bmp", ".tif", ".tiff"
 PDF_EXTS = {".pdf"}
 SUPPORTED_EXTS = IMAGE_EXTS | PDF_EXTS
 FORMATS = ("md", "txt", "epub")
+OUT_DIRNAME = "texto-extraido"
 # Por debajo de estos caracteres una página se considera escaneada y se le aplica OCR
 MIN_CHARS_PER_PAGE = 40
 # Las capturas más estrechas que esto se amplían 2x: Tesseract falla con letra de pantalla
@@ -353,9 +354,13 @@ METHOD_LABELS = {
 
 
 def output_paths(src, out_dir, formats):
-    folder = Path(out_dir) if out_dir else Path(src).parent
-    suffix = "" if out_dir else ".ocr"  # junto al original, evitar pisar archivos
-    return {fmt: folder / f"{Path(src).stem}{suffix}.{fmt}" for fmt in formats}
+    """Mismo nombre que el original con la extensión del formato, p. ej. 'Factura Nº 12.pdf' -> 'Factura Nº 12.epub'.
+
+    Por defecto en la subcarpeta texto-extraido junto al original (como la app), para no pisar
+    un .txt o .md del usuario que tenga el mismo nombre.
+    """
+    folder = Path(out_dir) if out_dir else Path(src).parent / OUT_DIRNAME
+    return {fmt: folder / f"{Path(src).stem}.{fmt}" for fmt in formats}
 
 
 def write_outputs(src, result, formats, out_dir=None):
@@ -510,8 +515,8 @@ def expand(paths, recursive=True):
         if p.is_dir():
             files = p.rglob("*") if recursive else p.glob("*")
             for f in sorted(files):
-                if (f.is_file() and f.suffix.lower() in SUPPORTED_EXTS and ".ocr." not in f.name
-                        and "texto-extraido" not in f.parts):
+                if (f.is_file() and f.suffix.lower() in SUPPORTED_EXTS
+                        and OUT_DIRNAME not in f.parts):
                     yield f
         else:
             yield p
@@ -552,7 +557,7 @@ def main():
         try:
             searchable = None
             if args.searchable_pdf:
-                searchable = Path(args.out_dir or src.parent) / f"{src.stem}.searchable.pdf"
+                searchable = Path(args.out_dir or src.parent / OUT_DIRNAME) / f"{src.stem}.pdf"
             res = extract(src, tools, langs, args.lang, min_conf=args.min_conf,
                           searchable_pdf=searchable)
             entry.update({k: v for k, v in res.items() if k not in ("pages", "toc")})

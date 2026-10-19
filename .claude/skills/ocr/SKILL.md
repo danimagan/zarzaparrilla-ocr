@@ -5,7 +5,9 @@ description: Extrae texto (OCR) de PDFs, imágenes JPG/PNG/WEBP/TIFF y capturas 
 
 # OCR: extraer texto de PDFs e imágenes
 
-Objetivo: convertir el texto visible en un archivo (`<nombre>.ocr.md` por defecto) que sea **fiel al original**.
+Objetivo: convertir el texto visible en un archivo que sea **fiel al original**. El resultado conserva
+el nombre del original y solo cambia la extensión (`Factura Nº 12.jpg` → `Factura Nº 12.md`), y se guarda
+en la subcarpeta `texto-extraido` junto al original.
 Fiel significa: no resumir, no corregir la ortografía del documento, no inventar lo que no se lee
 y mantener el orden de lectura. Así el usuario puede confiar en el resultado y copiarlo tal cual.
 
@@ -20,7 +22,7 @@ python "<ruta-de-esta-skill>/scripts/ocr.py" ARCHIVO_O_CARPETA [...] [opciones]
 Opciones útiles:
 - `--format txt`, `--format epub` o `--format all` (md + txt + epub): por defecto Markdown.
   El EPUB fluye como un libro y usa los marcadores del PDF como capítulos.
-- `--out-dir DIR`: dónde guardar los resultados (por defecto, junto al original).
+- `--out-dir DIR`: dónde guardar los resultados (por defecto, `texto-extraido/` junto al original).
 - `--lang spa+eng`: idiomas de Tesseract (por defecto español + inglés).
 - `--searchable-pdf`: con OCRmyPDF, guarda además un PDF con texto seleccionable.
 - `--check`: solo muestra qué herramientas hay instaladas.
