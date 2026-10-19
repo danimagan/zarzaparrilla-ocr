@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;background:#F6F7FA;color:#0E1E52;font-size:19px}
+header{display:flex;align-items:center;justify-content:space-between;padding:28px 56px}
+.plaque{display:flex;align-items:center;gap:18px;background:#fff;border:4px solid #1F3A93;outline:2px solid #1F3A93;outline-offset:4px;padding:10px 26px}
+.plaque b{font-size:34px;font-weight:800;letter-spacing:.02em;color:#1F3A93}
+.plaque span{font-size:15px;color:#0E1E52}
+.toggle{width:84px;height:44px;border:3px solid #1F3A93;border-radius:22px;background:#fff;position:relative}
+.toggle i{position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#1F3A93}
+main{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:12px 56px}
+.tab{display:inline-block;background:#1F3A93;color:#fff;font-weight:800;font-size:22px;padding:8px 18px}
+.drop{border:4px dashed #1F3A93;background:#fff;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.drop h2{font-size:44px;font-weight:800;line-height:1.1}
+.drop p{font-size:22px}
+.btn{background:#1F3A93;color:#fff;font-weight:800;font-size:24px;padding:16px 30px}
+.folder{margin-top:22px;border-top:4px solid #1F3A93;padding-top:16px;display:flex;gap:12px}
+.folder .in{flex:1;border:3px solid #0E1E52;background:#fff;height:58px;padding:16px;font-size:20px}
+.folder .btn{font-size:22px;padding:14px 22px}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:4px solid #1F3A93;background:#1F3A93}
+.tile{aspect-ratio:1;background:#fff;border:2px solid #1F3A93;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.tile .m{position:absolute;inset:14px 14px 70px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tile .m i{background:#1F3A93}
+.tile .m i.o{background:#E3E8F4}
+.tile .m i.w{background:#E0A42B}
+.tile strong{font-size:22px;font-weight:800}
+.tile small{font-size:16px}
+.tile.ok{background:#fff}
+.legend{display:flex;gap:26px;margin-top:16px;font-size:18px}
+.legend span::before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px;background:var(--c)}
+</style></head><body>
+<header>
+  <div class="plaque"><b>ZARZAPARRILLA OCR</b><span>Del papel al texto</span></div>
+  <div class="toggle"><i></i></div>
+</header>
+<main>
+  <section>
+    <span class="tab">1 · Soltar archivos</span>
+    <div class="drop">
+      <h2>Suelta aquí tus archivos</h2>
+      <p>PDF, fotos o capturas de pantalla. Uno o muchos.</p>
+      <span class="btn">Elegir archivos</span>
+    </div>
+    <div class="folder"><div class="in">C:\Users\tu-nombre\Documents\Escaneos</div><span class="btn">Leer carpeta</span></div>
+  </section>
+  <section>
+    <span class="tab">2 · En marcha y listos</span>
+    <div class="wall">
+      <div class="tile"><div class="m"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>contrato.pdf</strong><small>16 págs · listo</small></div>
+      <div class="tile"><div class="m"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><strong>libro.pdf</strong><small>Página 9 de 16</small></div>
+      <div class="tile"><div class="m"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i></div><strong>ticket.jpg</strong><small>Revisa el texto</small></div>
+      <div class="tile"><div class="m"><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><strong>captura.png</strong><small>En cola</small></div>
+      <div class="tile"><div class="m"><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><strong>receta.png</strong><small>En cola</small></div>
+      <div class="tile"><div class="m"><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div><strong>carta.pdf</strong><small>En cola</small></div>
+    </div>
+    <div class="legend"><span style="--c:#1F3A93">Leído</span><span style="--c:#E3E8F4">Pendiente</span><span style="--c:#E0A42B">Revisar</span></div>
+  </section>
+</main>
+</body></html>

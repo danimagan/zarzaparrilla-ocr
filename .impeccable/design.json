@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-19T00:00:00Z",
+  "title": "Design System: Zarzaparrilla OCR",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "White Enamel",
+        "canonical": "oklch(97.6% 0.004 271.4)",
+        "tonalRamp": [
+          "oklch(15% 0.004 271.4)",
+          "oklch(26% 0.004 271.4)",
+          "oklch(38% 0.004 271.4)",
+          "oklch(49% 0.004 271.4)",
+          "oklch(61% 0.004 271.4)",
+          "oklch(72% 0.004 271.4)",
+          "oklch(84% 0.004 271.4)",
+          "oklch(95% 0.004 271.4)"
+        ]
+      },
+      "glaze": {
+        "role": "neutral",
+        "displayName": "Glaze",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.004 271.4)",
+          "oklch(26% 0.004 271.4)",
+          "oklch(38% 0.004 271.4)",
+          "oklch(49% 0.004 271.4)",
+          "oklch(61% 0.004 271.4)",
+          "oklch(72% 0.004 271.4)",
+          "oklch(84% 0.004 271.4)",
+          "oklch(95% 0.004 271.4)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Night Cobalt Ink",
+        "canonical": "oklch(25.9% 0.097 266.4)",
+        "tonalRamp": [
+          "oklch(15% 0.097 266.4)",
+          "oklch(26% 0.097 266.4)",
+          "oklch(38% 0.097 266.4)",
+          "oklch(49% 0.097 266.4)",
+          "oklch(61% 0.097 266.4)",
+          "oklch(72% 0.097 266.4)",
+          "oklch(84% 0.097 266.4)",
+          "oklch(95% 0.097 266.4)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(39.6% 0.096 270.2)",
+        "tonalRamp": [
+          "oklch(15% 0.096 270.2)",
+          "oklch(26% 0.096 270.2)",
+          "oklch(38% 0.096 270.2)",
+          "oklch(49% 0.096 270.2)",
+          "oklch(61% 0.096 270.2)",
+          "oklch(72% 0.096 270.2)",
+          "oklch(84% 0.096 270.2)",
+          "oklch(95% 0.096 270.2)"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Azulejo Cobalt",
+        "canonical": "oklch(38.7% 0.150 266.4)",
+        "tonalRamp": [
+          "oklch(15% 0.150 266.4)",
+          "oklch(26% 0.150 266.4)",
+          "oklch(38% 0.150 266.4)",
+          "oklch(49% 0.150 266.4)",
+          "oklch(61% 0.150 266.4)",
+          "oklch(72% 0.150 266.4)",
+          "oklch(84% 0.150 266.4)",
+          "oklch(95% 0.120 266.4)"
+        ]
+      },
+      "cobalt-hover": {
+        "role": "primary",
+        "displayName": "Kiln Cobalt",
+        "canonical": "#17307E",
+        "tonalRamp": [
+          "oklch(15% 0.150 266.4)",
+          "oklch(26% 0.150 266.4)",
+          "oklch(38% 0.150 266.4)",
+          "oklch(49% 0.150 266.4)",
+          "oklch(61% 0.150 266.4)",
+          "oklch(72% 0.150 266.4)",
+          "oklch(84% 0.150 266.4)",
+          "oklch(95% 0.120 266.4)"
+        ]
+      },
+      "pending": {
+        "role": "neutral",
+        "displayName": "Pending Glaze",
+        "canonical": "oklch(93.1% 0.017 267.8)",
+        "tonalRamp": [
+          "oklch(15% 0.017 267.8)",
+          "oklch(26% 0.017 267.8)",
+          "oklch(38% 0.017 267.8)",
+          "oklch(49% 0.017 267.8)",
+          "oklch(61% 0.017 267.8)",
+          "oklch(72% 0.017 267.8)",
+          "oklch(84% 0.017 267.8)",
+          "oklch(95% 0.017 267.8)"
+        ]
+      },
+      "line": {
+        "role": "primary",
+        "displayName": "Joint Rule",
+        "canonical": "oklch(38.7% 0.150 266.4)",
+        "tonalRamp": [
+          "oklch(15% 0.150 266.4)",
+          "oklch(26% 0.150 266.4)",
+          "oklch(38% 0.150 266.4)",
+          "oklch(49% 0.150 266.4)",
+          "oklch(61% 0.150 266.4)",
+          "oklch(72% 0.150 266.4)",
+          "oklch(84% 0.150 266.4)",
+          "oklch(95% 0.120 266.4)"
+        ]
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "Review Ochre",
+        "canonical": "oklch(75.7% 0.145 79.7)",
+        "tonalRamp": [
+          "oklch(15% 0.145 79.7)",
+          "oklch(26% 0.145 79.7)",
+          "oklch(38% 0.145 79.7)",
+          "oklch(49% 0.145 79.7)",
+          "oklch(61% 0.145 79.7)",
+          "oklch(72% 0.145 79.7)",
+          "oklch(84% 0.145 79.7)",
+          "oklch(95% 0.120 79.7)"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Ready Green",
+        "canonical": "oklch(53.2% 0.094 161.7)",
+        "tonalRamp": [
+          "oklch(15% 0.094 161.7)",
+          "oklch(26% 0.094 161.7)",
+          "oklch(38% 0.094 161.7)",
+          "oklch(49% 0.094 161.7)",
+          "oklch(61% 0.094 161.7)",
+          "oklch(72% 0.094 161.7)",
+          "oklch(84% 0.094 161.7)",
+          "oklch(95% 0.094 161.7)"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Fault Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "oklch(15% 0.178 28.7)",
+          "oklch(26% 0.178 28.7)",
+          "oklch(38% 0.178 28.7)",
+          "oklch(49% 0.178 28.7)",
+          "oklch(61% 0.178 28.7)",
+          "oklch(72% 0.178 28.7)",
+          "oklch(84% 0.178 28.7)",
+          "oklch(95% 0.120 28.7)"
+        ]
+      },
+      "on-cobalt": {
+        "role": "neutral",
+        "displayName": "On Cobalt"
+      },
+      "on-ochre": {
+        "role": "neutral",
+        "displayName": "On Ochre"
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Ring"
+      },
+      "dark-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "mode": "dark"
+      },
+      "dark-glaze": {
+        "role": "neutral",
+        "displayName": "Dark Enamel",
+        "mode": "dark"
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark-mode Ink",
+        "mode": "dark"
+      },
+      "dark-ink-soft": {
+        "role": "neutral",
+        "displayName": "Dark-mode Soft Ink",
+        "mode": "dark"
+      },
+      "dark-cobalt": {
+        "role": "primary",
+        "displayName": "Dark-mode Cobalt",
+        "mode": "dark"
+      },
+      "dark-cobalt-hover": {
+        "role": "primary",
+        "displayName": "Dark-mode Kiln Cobalt",
+        "mode": "dark"
+      },
+      "dark-pending": {
+        "role": "neutral",
+        "displayName": "Dark-mode Pending Glaze",
+        "mode": "dark"
+      },
+      "dark-line": {
+        "role": "primary",
+        "displayName": "Periwinkle Joint",
+        "mode": "dark"
+      },
+      "dark-ochre": {
+        "role": "secondary",
+        "displayName": "Dark-mode Ochre",
+        "mode": "dark"
+      },
+      "dark-on-ochre": {
+        "role": "secondary",
+        "displayName": "Dark-mode On Ochre",
+        "mode": "dark"
+      },
+      "dark-green": {
+        "role": "tertiary",
+        "displayName": "Dark-mode Green",
+        "mode": "dark"
+      },
+      "dark-red": {
+        "role": "tertiary",
+        "displayName": "Dark-mode Red",
+        "mode": "dark"
+      },
+      "dark-focus": {
+        "role": "neutral",
+        "displayName": "Dark-mode Focus Ring",
+        "mode": "dark"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Drop-zone call. One per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Untabbed section headings such as the help band."
+      },
+      "plaque": {
+        "displayName": "Plaque",
+        "purpose": "Product name inside the street plaque only, set in capitals."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Zone tabs, tile file names, folder-row label, help terms."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text, 19px. Text viewer capped at 75ch."
+      },
+      "body-secondary": {
+        "displayName": "Body Secondary",
+        "purpose": "State lines, descriptions, help paragraphs, counts."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Tile metadata with tabular figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Control labels: 18px primary, 17px quiet, 16px format keys."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fault-inset",
+        "value": "inset 0 0 0 2px var(--red)",
+        "purpose": "Draws the failed tessera and its legend swatch as an empty outlined square. Not elevation; the system has no drop shadows."
+      }
+    ],
+    "motion": [
+      {
+        "name": "glaze",
+        "value": "background-color 450ms cubic-bezier(.16,1,.3,1)",
+        "purpose": "A tessera taking its color as a page is read."
+      },
+      {
+        "name": "reading-pulse",
+        "value": "1.2s ease-in-out infinite; 50% = color-mix(in srgb, cobalt 45%, pending)",
+        "purpose": "The tessera currently being read."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity + translateY(14px) 700ms cubic-bezier(.16,1,.3,1)",
+        "purpose": "Sections fade up once on first scroll into view."
+      },
+      {
+        "name": "state-change",
+        "value": "background-color 150ms ease-out",
+        "purpose": "Button and format-key hover."
+      },
+      {
+        "name": "drop-over",
+        "value": "background-color, border-color 200ms ease-out",
+        "purpose": "Drop zone reacting to a drag."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "prefers-reduced-motion disables glaze, pulse and reveal; content shows immediately."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tile-2col",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "max",
+        "value": "1440px"
+      },
+      {
+        "name": "sticky-min-height",
+        "value": "820px (viewport height)"
+      }
+    ],
+    "focus": {
+      "value": "outline: 3px solid var(--focus); outline-offset: 3px",
+      "purpose": "Global keyboard focus ring; the drop zone shows it when its hidden file input has focus."
+    },
+    "knownLimitations": [
+      "Long file names in tiles use a middle ellipsis with a fixed 10-character tail; at 320px and in the three-column wall the start of the name can shrink to a few letters. Accepted by the user as-is; not a rule to reuse."
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid cobalt field for the single next action in a zone.",
+      "html": "<button class=\"ds-btn\">Elegir archivos</button>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.25rem;padding:.75rem 1.4rem;font-family:inherit;font-weight:800;font-size:1.125rem;line-height:1.2;background:var(--cobalt);color:var(--on-cobalt);border:0;border-radius:0;cursor:pointer;transition:background-color .15s ease-out;} .ds-btn:hover{background:var(--cobalt-hover);} .ds-btn:disabled{opacity:.5;cursor:not-allowed;} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Glaze button with a 2px line border for secondary actions.",
+      "html": "<button class=\"ds-btn-quiet\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v12M7 11l5 5 5-5M4 20h16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"/></svg>Descargar todo</button>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.6rem 1.1rem;font-family:inherit;font-weight:800;font-size:1.0625rem;border:2px solid var(--line);border-radius:0;color:var(--ink);background:var(--glaze);cursor:pointer;transition:background-color .15s ease-out;} .ds-btn-quiet:hover{background:var(--pending);} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    },
+    {
+      "name": "Format Keys",
+      "kind": "chip",
+      "refersTo": "format-key",
+      "description": "Segmented download group; keys share borders and fill cobalt on hover.",
+      "html": "<div class=\"ds-seg\" role=\"group\"><a class=\"ds-fmt\" href=\"#\">.md</a><a class=\"ds-fmt\" href=\"#\">.txt</a><a class=\"ds-fmt\" href=\"#\">.epub</a></div>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-seg{display:inline-flex;} .ds-seg .ds-fmt+.ds-fmt{margin-left:-2px;} .ds-fmt{display:inline-flex;align-items:center;min-height:2.75rem;padding:.45rem .6rem;font-weight:800;font-size:1rem;border:2px solid var(--line);background:var(--glaze);color:var(--ink);text-decoration:none;} .ds-fmt:hover{background:var(--cobalt);color:var(--on-cobalt);} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Square text field with a 2px ink border, 52px tall.",
+      "html": "<input class=\"ds-field\" placeholder=\"Por ejemplo: C:\\Users\\tu-nombre\\Documents\">",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-field{box-sizing:border-box;min-height:3.25rem;padding:.7rem 1rem;width:100%;background:var(--glaze);color:var(--ink);border:2px solid var(--ink);border-radius:0;font-family:inherit;font-size:1.0625rem;} .ds-field::placeholder{color:var(--ink-soft);opacity:1;} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    },
+    {
+      "name": "Zone Tab",
+      "kind": "custom",
+      "refersTo": "zone-tab",
+      "description": "Numbered cobalt tab that is each work zone's heading.",
+      "html": "<h2 class=\"ds-tab\">1 · Elige qué leer</h2>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-tab{display:inline-block;margin:0;padding:.5rem 1rem;background:var(--cobalt);color:var(--on-cobalt);font-size:1.25rem;font-weight:800;line-height:1.4;}"
+    },
+    {
+      "name": "Street Plaque",
+      "kind": "custom",
+      "refersTo": "plaque",
+      "description": "Double cobalt rule framing the product name.",
+      "html": "<a class=\"ds-plaque\" href=\"#\"><span class=\"ds-plaque-name\">ZARZAPARRILLA OCR</span><span class=\"ds-plaque-sub\">Del papel al texto</span></a>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-plaque{display:inline-flex;align-items:baseline;gap:1rem;padding:.5rem 1.5rem;margin:8px;border:3px solid var(--line);outline:2px solid var(--line);outline-offset:4px;background:var(--glaze);text-decoration:none;} .ds-plaque-name{font-size:2.125rem;font-weight:800;line-height:1.25;letter-spacing:.02em;color:var(--cobalt);} .ds-plaque-sub{font-size:1rem;color:var(--ink-soft);}"
+    },
+    {
+      "name": "Drop Zone",
+      "kind": "custom",
+      "refersTo": "drop-zone",
+      "description": "Dashed cobalt field; fills with pending glaze and turns solid while files are dragged over (hover stands in for drag here).",
+      "html": "<label class=\"ds-drop\"><svg width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"/></svg><span class=\"ds-drop-title\">Suelta aquí tus archivos</span><span class=\"ds-drop-hint\">PDF, fotos o capturas de pantalla.</span><input type=\"file\" class=\"ds-sr\"></label>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;min-height:19rem;padding:2.5rem 1.25rem;text-align:center;border:3px dashed var(--line);background:var(--glaze);color:var(--cobalt);cursor:pointer;transition:background-color .2s ease-out,border-color .2s ease-out;} .ds-drop:hover{background:var(--pending);border-style:solid;} .ds-drop:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px;} .ds-drop-title{font-size:2.75rem;font-weight:800;line-height:1.1;color:var(--ink);} .ds-drop-hint{font-size:1.125rem;color:var(--ink-soft);} .ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}"
+    },
+    {
+      "name": "Tile with Tesserae",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "One file as one azulejo: tesserae glaze cobalt as pages are read; the current one pulses; ochre means review.",
+      "html": "<ul class=\"ds-wall\"><li class=\"ds-tile\"><div class=\"ds-tesserae\"><span class=\"ds-t on\"></span><span class=\"ds-t on\"></span><span class=\"ds-t on\"></span><span class=\"ds-t on\"></span><span class=\"ds-t now\"></span><span class=\"ds-t\"></span><span class=\"ds-t\"></span><span class=\"ds-t\"></span><span class=\"ds-t\"></span></div><p class=\"ds-name\">libro_texto.pdf</p><p class=\"ds-state\">Leyendo página 5 de 9</p></li><li class=\"ds-tile\"><div class=\"ds-tesserae\"><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span><span class=\"ds-t warn\"></span></div><p class=\"ds-name\">carta.jpg</p><p class=\"ds-state\">Listo · revisa el texto</p></li></ul>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:3px solid var(--line);border-left:3px solid var(--line);} .ds-tile{padding:1rem;background:var(--glaze);border-right:3px solid var(--line);border-bottom:3px solid var(--line);} .ds-tesserae{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;aspect-ratio:1;} .ds-t{background:var(--pending);transition:background-color .45s cubic-bezier(.16,1,.3,1);} .ds-t.on{background:var(--cobalt);} .ds-t.warn{background:var(--ochre);} .ds-t.err{background:transparent;box-shadow:inset 0 0 0 2px var(--red);} .ds-t.now{animation:ds-glaze 1.2s ease-in-out infinite;} @keyframes ds-glaze{50%{background:color-mix(in srgb,var(--cobalt) 45%,var(--pending));}} .ds-name{margin:.75rem 0 0;font-size:1.25rem;font-weight:800;line-height:1.375;} .ds-state{margin:0;font-size:1.125rem;font-variant-numeric:tabular-nums;} @media (prefers-reduced-motion:reduce){.ds-t,.ds-t.now{transition:none;animation:none;}}"
+    },
+    {
+      "name": "Checkbox",
+      "kind": "input",
+      "refersTo": "checkbox-checked",
+      "description": "Square 24px checkbox; checked fills cobalt with a drawn white tick.",
+      "html": "<label class=\"ds-check-row\"><input type=\"checkbox\" class=\"ds-check\" checked> Incluir subcarpetas</label>",
+      "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-check-row{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;font-size:1.125rem;cursor:pointer;} .ds-check{appearance:none;margin:0;flex-shrink:0;width:1.5rem;height:1.5rem;border:2px solid var(--line);background:var(--glaze);display:grid;place-content:center;} .ds-check::after{content:\"\";width:.8rem;height:.45rem;margin-top:-.2rem;border-left:3px solid var(--on-cobalt);border-bottom:3px solid var(--on-cobalt);transform:rotate(-45deg);opacity:0;} .ds-check:checked{background:var(--cobalt);border-color:var(--cobalt);} .ds-check:checked::after{opacity:1;} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glazed Tile Panel",
+    "overview": "The interface is a wall of Spanish glazed tiles. Every file is one tile; its small square tesserae are its pages, and they turn from pale pending glaze to solid cobalt as each page is read. Cobalt is not an accent here: it fills whole zones (title tabs, primary buttons, the joints of the tile wall, the live status bar), the way cobalt fills an azulejo. The ground is white enamel; the ink is night cobalt. The page name sits in a street-name plaque with a double cobalt rule, the one ornamental gesture of the world.\n\nThe density is calm and large. Body text is 19px, controls are at least 44px tall, and the type is Atkinson Hyperlegible Next throughout, because the people using it are family members, often older, reading on a home PC. Color is flat and always means something: cobalt is read or actionable, pale pending glaze is waiting, ochre is caution, green is the word \"Listo\", red is failure. Nothing is decorated with gradients or soft shadows.\n\nIn dark mode the ground becomes night cobalt, tiles become dark enamel, and the joints lighten so the wall keeps its grid.",
+    "keyCharacteristics": [
+      "Flat color in whole zones; cobalt carries both structure and meaning.",
+      "Square everywhere: no rounded corners on any surface or control.",
+      "Thick 3px cobalt rules as structure; 2px rules on controls.",
+      "One typeface (Atkinson Hyperlegible Next 400/600/800), 19px base, heavy 800 for every title and button.",
+      "Progress is shown as tesserae being glazed, not as progress bars."
+    ],
+    "rules": [
+      {
+        "name": "The One Color, One Meaning Rule",
+        "body": "Cobalt means read or actionable, pending glaze means waiting, ochre means check this, green means ready, red means it failed. Never use a signal color decoratively, and never let two colors share a meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Whole-Zone Rule",
+        "body": "Cobalt is applied as solid fields (tabs, buttons, bars, tesserae), not as thin accents or tints. There are no gradients anywhere.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Title Rule",
+        "body": "Every title and every button label is weight 800; running text is 400; 600 is reserved for status and alert sentences. No light or thin weights.",
+        "section": "typography"
+      },
+      {
+        "name": "The Counting Figures Rule",
+        "body": "Any line with page counts, progress or percentages uses tabular figures so numbers do not jitter while they update.",
+        "section": "typography"
+      },
+      {
+        "name": "The Enamel Rule",
+        "body": "Surfaces are flat glaze separated by rules, never lifted by shadows. If something needs emphasis, give it a solid cobalt field or a heavier rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** fill whole zones with cobalt (tabs, primary buttons, status bar, read tesserae) rather than tinting or outlining with it.",
+      "**Do** keep every corner square (0px) and draw structure with 3px rules and controls with 2px rules.",
+      "**Do** keep body text at 19px and every interactive target at least 44px tall.",
+      "**Do** title each work zone with a numbered cobalt tab.",
+      "**Do** show progress by glazing tesserae, and give long figures tabular numerals.",
+      "**Do** remap every color for dark mode through the `dark-*` tokens; keep the joints a distinct lighter blue there.",
+      "**Do** switch off the tessera glaze, the reading pulse and the scroll fade under reduced motion."
+    ],
+    "donts": [
+      "**Don't** use gradients, soft or diffuse drop shadows, or blur.",
+      "**Don't** round corners on surfaces or controls.",
+      "**Don't** use ochre, green or red for anything other than caution, ready and failure.",
+      "**Don't** replace the tessera grid with progress bars or spinners.",
+      "**Don't** introduce a second typeface or weights lighter than 400."
+    ]
+  }
+}

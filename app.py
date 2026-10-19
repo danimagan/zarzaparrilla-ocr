@@ -1,0 +1,375 @@
+"""Zarzaparrilla OCR: servidor local.
+
+Sirve la página y procesa una cola de archivos, uno detrás de otro, con el motor de la
+skill `ocr` (.claude/skills/ocr/scripts/ocr.py). Todo funciona en este equipo y es gratis.
+
+    python app.py            -> http://127.0.0.1:5000
+"""
+import io
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import webbrowser
+import zipfile
+from collections import OrderedDict
+from pathlib import Path
+
+from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / ".claude" / "skills" / "ocr" / "scripts"))
+import ocr  # noqa: E402
+
+UPLOADS = ROOT / ".uploads"
+DROP_OUTPUT = ROOT / "texto-extraido"
+OUT_DIRNAME = "texto-extraido"
+HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
+DEV = "--dev" in sys.argv
+# En WSL la app corre en Linux, pero el usuario ve y escribe rutas de Windows
+IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
+
+
+def to_local(raw):
+    """C:\\Users\\x -> /mnt/c/Users/x cuando la app corre en WSL."""
+    m = re.match(r"^([A-Za-z]):[\\/]*(.*)$", raw)
+    if IS_WSL and m:
+        return Path("/mnt") / m.group(1).lower() / m.group(2).replace("\\", "/")
+    return Path(os.path.expandvars(os.path.expanduser(raw)))
+
+
+def to_display(path):
+    """/mnt/c/Users/x -> C:\\Users\\x para que el usuario reconozca la ruta."""
+    m = re.match(r"^/mnt/([a-z])(?:/(.*))?$", str(path))
+    if IS_WSL and m:
+        return f"{m.group(1).upper()}:\\" + (m.group(2) or "").replace("/", "\\")
+    return str(path)
+
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 ** 3  # PDFs pesados
+
+TOOLS, LANGS = ocr.detect_tools()
+LANG, MISSING_LANGS = ocr.pick_langs("spa+eng", LANGS) if TOOLS["tesseract"] else ("", [])
+
+jobs = OrderedDict()
+lock = threading.Lock()
+wake = threading.Event()
+
+
+def new_job(path, origin, out_dir, display_name=None):
+    job = {
+        "id": uuid.uuid4().hex[:12],
+        "name": display_name or path.name,
+        "path": str(path),
+        "origin": origin,  # "drop" | "folder"
+        "out_dir": str(out_dir),
+        "kind": "pdf" if path.suffix.lower() in ocr.PDF_EXTS else "image",
+        "size": path.stat().st_size,
+        "state": "queued",  # queued | working | done | warning | error | cancelled
+        "done": 0,
+        "total": 0,
+        "method": None,
+        "confidence": None,
+        "message": "",
+        "outputs": {},
+        "preview": "",
+        "created": time.time(),
+        "_cancel": False,
+    }
+    with lock:
+        jobs[job["id"]] = job
+    wake.set()
+    return job
+
+
+def public(job):
+    return {k: v for k, v in job.items() if not k.startswith("_") and k != "path"}
+
+
+STATE_MESSAGES = {
+    "needs_vision": "No se ha encontrado texto legible. Puede ser una foto sin texto, letra "
+                    "manuscrita o una imagen muy borrosa.",
+    "skipped": "Este tipo de archivo no es compatible.",
+}
+
+
+def worker():
+    while True:
+        wake.wait()
+        with lock:
+            job = next((j for j in jobs.values() if j["state"] == "queued"), None)
+            if job is None:
+                wake.clear()
+                continue
+            job["state"] = "working"
+
+        def progress(done, total, job=job):
+            job["done"], job["total"] = done, total
+
+        try:
+            res = ocr.extract(job["path"], TOOLS, LANGS, "spa+eng", progress=progress,
+                              cancel=lambda job=job: job["_cancel"])
+            job["method"] = res.get("method")
+            job["confidence"] = res.get("confidence")
+            if not res["pages"] or not any(p.strip() for p in res["pages"]):
+                job["state"] = "error"
+                job["message"] = STATE_MESSAGES.get(res["status"]) or res.get("note") or ""
+                continue
+            job["outputs"] = ocr.write_outputs(job["path"], res, ocr.FORMATS, job["out_dir"])
+            text = "\n\n".join(p.strip() for p in res["pages"] if p.strip())
+            job["preview"] = text[:4000]
+            job["chars"] = len(text)
+            job["pages"] = len(res["pages"])
+            if res["status"] == "low_confidence":
+                job["state"] = "warning"
+                job["message"] = res.get("note") or (
+                    "El texto puede tener errores: la imagen no se lee del todo bien. "
+                    "Revísalo antes de usarlo.")
+            else:
+                job["state"] = "done"
+        except ocr.Cancelled:
+            job["state"] = "cancelled"
+            job["message"] = "Cancelado."
+        except Exception as e:  # un archivo dañado no debe parar la cola
+            job["state"] = "error"
+            job["message"] = friendly_error(e)
+        finally:
+            if job["origin"] == "drop":
+                # el original subido ya no hace falta; los resultados quedan en texto-extraido
+                Path(job["path"]).unlink(missing_ok=True)
+                try:
+                    Path(job["path"]).parent.rmdir()
+                except OSError:
+                    pass
+
+
+def friendly_error(exc):
+    text = str(exc).lower()
+    if "password" in text or "encrypted" in text:
+        return "El PDF está protegido con contraseña."
+    if "cannot open" in text or "format" in text or "broken" in text:
+        return "No se ha podido abrir el archivo. Puede que esté dañado."
+    return "Algo ha fallado al leer este archivo."
+
+
+# ---------- Seguridad: solo este equipo ----------
+
+@app.before_request
+def only_local():
+    host = (request.host or "").split(":")[0]
+    if request.remote_addr not in ("127.0.0.1", "::1") or host not in ("127.0.0.1", "localhost"):
+        abort(403)
+
+
+# ---------- Rutas ----------
+
+@app.get("/")
+def index():
+    return send_from_directory(ROOT / "static", "index.html")
+
+
+@app.get("/static/<path:name>")
+def static_files(name):
+    return send_from_directory(ROOT / "static", name)
+
+
+@app.get("/api/status")
+def status():
+    return jsonify({
+        "ready": bool(TOOLS["tesseract"]),
+        "lang": LANG,
+        "missingLangs": MISSING_LANGS,
+        "pdf": bool(TOOLS["pymupdf"]),
+        "dropOutput": to_display(DROP_OUTPUT),
+        "extensions": sorted(ocr.SUPPORTED_EXTS),
+        "dev": DEV,
+    })
+
+
+@app.get("/api/dev-version")
+def dev_version():
+    """Modo desarrollo: cambia cuando se guarda algún archivo de static/ (la página se recarga)."""
+    if not DEV:
+        abort(404)
+    stamp = max((p.stat().st_mtime for p in (ROOT / "static").rglob("*") if p.is_file()), default=0)
+    return jsonify({"version": stamp})
+
+
+@app.post("/api/upload")
+def upload():
+    files = request.files.getlist("files")
+    if not files:
+        return jsonify({"error": "No ha llegado ningún archivo."}), 400
+    created, rejected = [], []
+    for f in files:
+        name = Path(f.filename or "archivo").name
+        if Path(name).suffix.lower() not in ocr.SUPPORTED_EXTS:
+            rejected.append(name)
+            continue
+        folder = UPLOADS / uuid.uuid4().hex[:8]
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / safe_name(name)
+        f.save(dest)
+        created.append(public(new_job(dest, "drop", DROP_OUTPUT, display_name=name)))
+    return jsonify({"jobs": created, "rejected": rejected})
+
+
+@app.post("/api/folder")
+def folder():
+    data = request.get_json(silent=True) or {}
+    raw = (data.get("path") or "").strip().strip('"')
+    recursive = bool(data.get("recursive"))
+    if not raw:
+        return jsonify({"error": "Escribe o elige una carpeta."}), 400
+    path = to_local(raw)
+    if not path.is_dir():
+        return jsonify({"error": "No encuentro esa carpeta. Revisa que la ruta esté bien escrita."}), 400
+    files = list(ocr.expand([path], recursive=recursive))
+    if not files:
+        return jsonify({"error": "En esa carpeta no hay PDFs ni imágenes compatibles.",
+                        "folder": to_display(path)}), 404
+    created = []
+    for f in files:
+        out = path / OUT_DIRNAME
+        if recursive and f.parent != path:
+            out = out / f.parent.relative_to(path)
+        label = str(f.relative_to(path)) if recursive else f.name
+        created.append(public(new_job(f, "folder", out, display_name=label)))
+    return jsonify({"jobs": created, "folder": to_display(path),
+                    "output": to_display(path / OUT_DIRNAME)})
+
+
+# Selector de carpetas nativo de Windows; desde WSL se lanza a través de powershell.exe
+PICKER_PS = (
+    "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+    "Add-Type -AssemblyName System.Windows.Forms;"
+    "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
+    "$f=New-Object System.Windows.Forms.FolderBrowserDialog;"
+    "$f.Description='Elige la carpeta con tus documentos';"
+    "if($f.ShowDialog($o) -eq 'OK'){$f.SelectedPath}"
+)
+
+
+@app.post("/api/pick-folder")
+def pick_folder():
+    """Abre el selector de carpetas de Windows en este equipo (el servidor es local)."""
+    if IS_WSL:
+        cmd = ["powershell.exe", "-NoProfile", "-STA", "-Command", PICKER_PS]
+    else:
+        code = ("import tkinter as t, tkinter.filedialog as f; r=t.Tk(); r.withdraw(); "
+                "r.attributes('-topmost', True); "
+                "print(f.askdirectory(title='Elige la carpeta con tus documentos') or '')")
+        cmd = [sys.executable, "-c", code]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=600)
+    except Exception:
+        return jsonify({"error": "No se pudo abrir el selector. Escribe la ruta a mano."}), 500
+    chosen = res.stdout.strip()
+    if chosen and not IS_WSL:
+        chosen = str(Path(chosen))
+    return jsonify({"path": chosen})
+
+
+@app.get("/api/jobs")
+def list_jobs():
+    with lock:
+        return jsonify({"jobs": [public(j) for j in jobs.values()]})
+
+
+@app.post("/api/jobs/<jid>/cancel")
+def cancel(jid):
+    job = jobs.get(jid) or abort(404)
+    if job["state"] == "queued":
+        job["state"] = "cancelled"
+        job["message"] = "Cancelado."
+    elif job["state"] == "working":
+        job["_cancel"] = True
+    return jsonify(public(job))
+
+
+@app.post("/api/jobs/clear")
+def clear():
+    with lock:
+        for jid in [k for k, j in jobs.items() if j["state"] not in ("queued", "working")]:
+            del jobs[jid]
+    return jsonify({"ok": True})
+
+
+@app.get("/api/jobs/<jid>/text")
+def full_text(jid):
+    job = jobs.get(jid) or abort(404)
+    txt = job["outputs"].get("txt")
+    if not txt or not Path(txt).exists():
+        abort(404)
+    return Path(txt).read_text(encoding="utf-8").replace("\f", ""), 200, {
+        "Content-Type": "text/plain; charset=utf-8"}
+
+
+@app.get("/api/jobs/<jid>/download/<fmt>")
+def download(jid, fmt):
+    job = jobs.get(jid) or abort(404)
+    path = job["outputs"].get(fmt)
+    if not path or not Path(path).exists():
+        abort(404)
+    return send_file(path, as_attachment=True, download_name=Path(path).name)
+
+
+@app.get("/api/download-all")
+def download_all():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        seen = set()
+        for job in list(jobs.values()):
+            for path in job["outputs"].values():
+                p = Path(path)
+                if p.exists() and p.name not in seen:
+                    seen.add(p.name)
+                    z.write(p, p.name)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True, download_name="texto-extraido.zip",
+                     mimetype="application/zip")
+
+
+@app.post("/api/open-folder")
+def open_folder():
+    """Abre en el Explorador la carpeta donde quedaron los resultados."""
+    data = request.get_json(silent=True) or {}
+    jid = data.get("job")
+    target = Path(jobs[jid]["out_dir"]) if jid in jobs else DROP_OUTPUT
+    target.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(target)  # noqa: S606 - ruta generada por la app
+    elif IS_WSL:
+        subprocess.Popen(["explorer.exe", to_display(target)])
+    return jsonify({"ok": True, "path": to_display(target)})
+
+
+def open_browser(url):
+    if IS_WSL:
+        subprocess.Popen(["explorer.exe", url])  # navegador predeterminado de Windows
+    else:
+        webbrowser.open(url)
+
+
+def safe_name(name):
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")
+    return name or "archivo"
+
+
+if __name__ == "__main__":
+    DROP_OUTPUT.mkdir(exist_ok=True)
+    # Con el recargador de --dev hay un proceso vigilante y otro que sirve: cada uno hace lo suyo
+    serving = not DEV or os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+    if serving:
+        threading.Thread(target=worker, daemon=True).start()
+    url = f"http://{HOST}:{PORT}"
+    if not serving or not DEV:
+        print(f"\n  Zarzaparrilla OCR está en marcha: {url}\n  (cierra esta ventana para apagarla)\n")
+    if "--no-browser" not in sys.argv and (not DEV or not serving):
+        threading.Timer(1.2, lambda: open_browser(url)).start()
+    # Con --dev, Flask reinicia el servidor solo al cambiar el código Python
+    app.run(host=HOST, port=PORT, threaded=True, debug=DEV, use_reloader=DEV)

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;color:#1A1A1A;font-size:19px;
+background-color:#fff;background-image:linear-gradient(#CFE0F2 1px,transparent 1px),linear-gradient(90deg,#CFE0F2 1px,transparent 1px);background-size:24px 24px}
+.margin{position:absolute;left:150px;top:0;bottom:0;width:3px;background:#D8343A}
+header{display:flex;justify-content:space-between;align-items:center;padding:30px 60px 0 190px}
+h1{font-size:40px;font-weight:800;color:#1D3FAF}
+.toggle{width:84px;height:44px;border:3px solid #1A1A1A;border-radius:22px;background:#fff;position:relative}
+.toggle i{position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#1A1A1A}
+main{padding:30px 60px 0 190px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px}
+.drop{background:rgba(255,255,255,.9);border:3px dashed #1D3FAF;height:330px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+.drop h2{font-size:42px;font-weight:800}
+.drop p{font-size:22px}
+.btn{background:#1D3FAF;color:#fff;font-weight:800;font-size:24px;padding:16px 30px;border-radius:6px}
+.row{display:flex;gap:12px;margin-top:22px}
+.row .in{flex:1;background:#fff;border:3px solid #1A1A1A;height:58px;padding:16px;font-size:20px;border-radius:6px}
+ol{list-style:none;display:flex;flex-direction:column;gap:16px}
+li{background:#fff;border-left:6px solid #1D3FAF;padding:16px 20px;box-shadow:0 1px 0 #CFE0F2}
+li b{font-size:24px;display:block}
+li p{font-size:22px;color:#1D3FAF;font-style:italic;margin-top:6px}
+li.warn{border-color:#D8343A}
+.num{font-size:28px;font-weight:800;color:#D8343A;margin-right:10px}
+</style></head><body>
+<div class="margin"></div>
+<header><h1>Zarzaparrilla OCR · pasar a limpio</h1><div class="toggle"><i></i></div></header>
+<main>
+  <section>
+    <div class="drop"><h2>Suelta aquí tus archivos</h2><p>PDF, fotos o capturas. Uno o muchos.</p><span class="btn">Elegir archivos</span></div>
+    <div class="row"><div class="in">C:\Users\tu-nombre\Documents\Escaneos</div><span class="btn">Leer carpeta</span></div>
+  </section>
+  <ol>
+    <li><b><span class="num">1.</span>contrato.pdf</b><p>“Contrato de arrendamiento entre las partes…”</p></li>
+    <li><b><span class="num">2.</span>libro.pdf — página 9 de 16</b><p>Escribiendo…</p></li>
+    <li class="warn"><b><span class="num">3.</span>ticket.jpg</b><p>Revisa el texto: se lee regular</p></li>
+    <li><b><span class="num">4.</span>captura.png</b><p>Esperando turno</p></li>
+  </ol>
+</main>
+</body></html>

@@ -1,0 +1,19 @@
+# Entornos de Python
+.venv/
+.venv-wsl/
+__pycache__/
+*.pyc
+
+# Datos de uso y pruebas locales
+.uploads/
+texto-extraido/
+.tmp/
+*.ocr.md
+*.ocr.txt
+*.ocr.epub
+
+# Impeccable: cachés y capturas locales
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/review/
+.impeccable/questions/

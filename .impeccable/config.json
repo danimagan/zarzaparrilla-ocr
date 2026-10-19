@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "static/index.html"
+        ],
+        "createdAt": "2026-10-19T18:55:31.698Z",
+        "reason": "Claude: los azulejos (.tile) llevan p-4 (16px) de Tailwind y el muro (.wall) solo dibuja juntas; el análisis estático no ve las clases"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;background:#0F8C8C;color:#14201F;font-size:19px;display:grid;grid-template-columns:1fr 120px}
+.board{padding:40px 40px 40px 60px}
+.leaf{background:rgba(244,246,242,.94);height:100%;padding:40px 48px;position:relative;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.leaf::before,.leaf::after{content:"";position:absolute;left:18px;width:16px;height:16px;border-radius:50%;background:#0F8C8C}
+.leaf::before{top:120px}.leaf::after{bottom:120px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:40px;font-weight:800}
+.toggle{width:84px;height:44px;border:3px solid #14201F;border-radius:22px;position:relative}
+.toggle i{position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#14201F}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
+.drop{border:3px dashed #14201F;height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+.drop h2{font-size:40px;font-weight:800}
+.btn{background:#2B3FBF;color:#fff;font-weight:800;font-size:24px;padding:16px 30px}
+.item{border-bottom:2px solid #14201F;padding:16px 0;display:flex;justify-content:space-between;align-items:center}
+.item b{font-size:24px}
+.chips{display:flex;gap:8px}
+.chips span{font-weight:800;font-size:22px;padding:6px 12px;color:#14201F}
+.rail{display:flex;flex-direction:column;padding-top:40px}
+.rail div{writing-mode:vertical-rl;font-weight:800;font-size:24px;padding:22px 16px;color:#14201F}
+</style></head><body>
+<div class="board"><div class="leaf">
+  <header><h1>Zarzaparrilla OCR</h1><div class="toggle"><i></i></div></header>
+  <div class="grid">
+    <div><div class="drop"><h2>Suelta aquí tus archivos</h2><span class="btn">Elegir archivos</span></div></div>
+    <div>
+      <div class="item"><b>contrato.pdf</b><div class="chips"><span style="background:#F2C200">.md</span><span style="background:#0F8C8C;color:#fff">.txt</span><span style="background:#2B3FBF;color:#fff">.epub</span></div></div>
+      <div class="item"><b>libro.pdf · 9/16</b><div class="chips"><span>…</span></div></div>
+      <div class="item"><b>ticket.jpg</b><div class="chips"><span style="background:#C8401E;color:#fff">Revisar</span></div></div>
+      <div class="item"><b>captura.png</b><div class="chips"><span>En cola</span></div></div>
+    </div>
+  </div>
+</div></div>
+<nav class="rail">
+  <div style="background:#F2C200;height:220px">Soltar</div>
+  <div style="background:#F4F6F2;height:300px">En marcha</div>
+  <div style="background:#2B3FBF;color:#fff;height:180px">Listos</div>
+</nav>
+</body></html>

@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zarzaparrilla OCR</title>
+<meta name="description" content="Saca el texto de tus PDF, fotos y capturas de pantalla. Gratis y sin salir de tu ordenador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F3A93'/%3E%3Crect x='3' y='3' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='17' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='3' width='12' height='12' fill='%23E0A42B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+  // Aplicar el tema antes de pintar para que no parpadee
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("zz-theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark);
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @custom-variant dark (&:where(.dark, .dark *));
+
+  :root {
+    --ground: #F6F7FA;
+    --glaze: #FFFFFF;
+    --ink: #0E1E52;
+    --ink-soft: #33427A;
+    --cobalt: #1F3A93;
+    --cobalt-hover: #17307E;
+    --on-cobalt: #FFFFFF;
+    --pending: #E3E8F4;
+    --line: #1F3A93;
+    --ochre: #E0A42B;
+    --on-ochre: #0E1E52;
+    --green: #2F7D5B;
+    --red: #B3261E;
+    --focus: #0E1E52;
+  }
+  .dark {
+    --ground: #0E1E52;
+    --glaze: #182B6E;
+    --ink: #EEF1FA;
+    --ink-soft: #C3CCEA;
+    --cobalt: #3355C9;
+    --cobalt-hover: #4062D6;
+    --on-cobalt: #FFFFFF;
+    --pending: #2A3D82;
+    --line: #6F8AE6;
+    --ochre: #E9B44C;
+    --on-ochre: #0B1640;
+    --green: #4FB286;
+    --red: #F08A80;
+    --focus: #F6F7FA;
+  }
+
+  @theme inline {
+    --font-sans: "Atkinson Hyperlegible Next", system-ui, "Segoe UI", sans-serif;
+    --color-ground: var(--ground);
+    --color-glaze: var(--glaze);
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-cobalt: var(--cobalt);
+    --color-cobalt-hover: var(--cobalt-hover);
+    --color-on-cobalt: var(--on-cobalt);
+    --color-pending: var(--pending);
+    --color-line: var(--line);
+    --color-ochre: var(--ochre);
+    --color-on-ochre: var(--on-ochre);
+    --color-green: var(--green);
+    --color-red: var(--red);
+  }
+
+  html { background: var(--ground); color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.1875rem; /* 19px: letra grande por defecto */
+    line-height: 1.55;
+    caret-color: var(--cobalt);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--cobalt); color: var(--on-cobalt); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  * { scrollbar-color: var(--line) var(--ground); }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* Placa de calle: doble filete cobalto */
+  .plaque { border: 3px solid var(--line); outline: 2px solid var(--line); outline-offset: 4px; background: var(--glaze); }
+
+  /* Pestaña que titula cada zona de trabajo */
+  .tab { background: var(--cobalt); color: var(--on-cobalt); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+    min-height: 3.25rem; padding: .75rem 1.4rem;
+    font-weight: 800; font-size: 1.125rem; line-height: 1.2;
+    background: var(--cobalt); color: var(--on-cobalt);
+    transition: background-color .15s ease-out;
+  }
+  .btn:hover { background: var(--cobalt-hover); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-quiet {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3rem; padding: .6rem 1.1rem; font-weight: 800; font-size: 1.0625rem;
+    border: 2px solid var(--line); color: var(--ink); background: var(--glaze);
+    transition: background-color .15s ease-out;
+  }
+  .btn-quiet:hover { background: var(--pending); }
+
+  .field {
+    min-height: 3.25rem; padding: .7rem 1rem; width: 100%;
+    background: var(--glaze); color: var(--ink);
+    border: 2px solid var(--ink); font-size: 1.0625rem;
+  }
+  .field::placeholder { color: var(--ink-soft); opacity: 1; }
+
+  .drop { border: 3px dashed var(--line); background: var(--glaze); transition: background-color .2s ease-out, border-color .2s ease-out; }
+  .drop.is-over { background: var(--pending); border-style: solid; }
+  .drop:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  .check {
+    appearance: none; flex-shrink: 0; width: 1.5rem; height: 1.5rem;
+    border: 2px solid var(--line); background: var(--glaze); display: grid; place-content: center;
+  }
+  .check::after {
+    content: ""; width: .8rem; height: .45rem; margin-top: -.2rem;
+    border-left: 3px solid var(--on-cobalt); border-bottom: 3px solid var(--on-cobalt);
+    transform: rotate(-45deg); opacity: 0;
+  }
+  .check:checked { background: var(--cobalt); border-color: var(--cobalt); }
+  .check:checked::after { opacity: 1; }
+
+  /* Panel de azulejos */
+  /* Juntas: cada azulejo pone su borde derecho e inferior, así un hueco queda vacío */
+  .wall { border-top: 3px solid var(--line); border-left: 3px solid var(--line); }
+  .tile { background: var(--glaze); border-right: 3px solid var(--line); border-bottom: 3px solid var(--line); }
+  .tesserae { display: grid; gap: 3px; aspect-ratio: 1; }
+  .tessera { background: var(--pending); transition: background-color .45s cubic-bezier(.16,1,.3,1); }
+  .tessera.on { background: var(--cobalt); }
+  .tessera.warn { background: var(--ochre); }
+  .tessera.err { background: transparent; box-shadow: inset 0 0 0 2px var(--red); }
+  .tessera.now { animation: glaze 1.2s ease-in-out infinite; }
+  @keyframes glaze { 50% { background: color-mix(in srgb, var(--cobalt) 45%, var(--pending)); } }
+
+  .seg { display: inline-flex; }
+  .seg .fmt + .fmt { margin-left: -2px; }
+  .fmt { min-height: 2.75rem; padding: .45rem .6rem; font-weight: 800; font-size: 1rem; border: 2px solid var(--line); background: var(--glaze); color: var(--ink); }
+  .fmt:hover { background: var(--cobalt); color: var(--on-cobalt); }
+
+  .swatch::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .5rem; vertical-align: -.15rem; background: var(--c); border: 1px solid var(--line); }
+  .swatch-err::before { background: transparent; border: 0; box-shadow: inset 0 0 0 2px var(--red); }
+
+  /* Aparición suave al hacer scroll (solo si hay JS y el usuario no pide menos movimiento) */
+  .reveal-ready .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal-ready .reveal.shown { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-ready .reveal { opacity: 1; transform: none; transition: none; }
+    .tessera, .tessera.now { transition: none; animation: none; }
+  }
+  [x-cloak] { display: none !important; }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data="app()" x-init="init()" @dragover.window.prevent="dragOver = true" @dragleave.window="onDragLeave($event)" @drop.window.prevent="onDrop($event)">
+
+<!-- Iconos dibujados: trazo de 2px, 24px -->
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<header class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 pt-6 pb-4 sm:px-8 lg:px-14 lg:pt-8">
+  <a href="/" class="plaque flex min-w-0 items-baseline gap-4 px-4 py-2 sm:px-6 no-underline">
+    <span class="text-[clamp(1.25rem,5.4vw,2.125rem)] font-extrabold leading-tight tracking-[.02em] text-cobalt dark:text-ink">ZARZAPARRILLA OCR</span>
+    <span class="hidden text-base text-ink-soft md:inline">Del papel al texto</span>
+  </a>
+  <button type="button" @click="toggleTheme()" class="btn-quiet shrink-0 !px-3 sm:!px-4"
+          :aria-label="dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'" :aria-pressed="dark.toString()">
+    <svg class="size-6" aria-hidden="true"><use :href="dark ? '#i-sun' : '#i-moon'"/></svg>
+    <span class="hidden sm:inline" x-text="dark ? 'Modo claro' : 'Modo oscuro'"></span>
+  </button>
+</header>
+
+<!-- Avisos de instalación -->
+<div x-cloak x-show="status && !status.ready" class="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+  <p role="alert" class="flex gap-3 bg-ochre p-4 font-semibold text-on-ochre">
+    <svg class="size-6 shrink-0" aria-hidden="true"><use href="#i-alert"/></svg>
+    Falta el lector de texto (Tesseract). Los PDF con texto funcionan, pero las fotos y escaneos no. Pide a quien instaló la app que ejecute: winget install UB-Mannheim.TesseractOCR
+  </p>
+</div>
+
+<main class="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-4 sm:px-8 lg:grid-cols-2 lg:px-14">
+
+  <!-- 1 · Entrada -->
+  <section aria-labelledby="t-in" class="reveal min-w-0 lg:self-start lg:[@media(min-height:820px)]:sticky lg:[@media(min-height:820px)]:top-6">
+    <h2 id="t-in" class="tab inline-block px-4 py-2 text-xl font-extrabold">1 · Elige qué leer</h2>
+
+    <label for="files" class="drop mt-0 flex min-h-[19rem] cursor-pointer flex-col items-center justify-center gap-5 px-5 py-10 text-center lg:min-h-[26rem]"
+           :class="dragOver && 'is-over'">
+      <svg class="size-12 text-cobalt dark:text-line" aria-hidden="true"><use href="#i-up"/></svg>
+      <span class="text-balance text-[clamp(1.875rem,4vw,2.75rem)] font-extrabold leading-[1.1]"
+            x-text="dragOver ? 'Suéltalos ya' : 'Suelta aquí tus archivos'"></span>
+      <span class="max-w-[34ch] text-lg text-ink-soft">PDF, fotos o capturas de pantalla. Uno o muchos: se leen en orden.</span>
+      <span class="btn pointer-events-none" aria-hidden="true">Elegir archivos</span>
+      <input id="files" type="file" multiple class="sr-only" @change="onPick($event)"
+             accept=".pdf,.png,.jpg,.jpeg,.jfif,.bmp,.gif,.webp,.tif,.tiff,application/pdf,image/*">
+    </label>
+    <p x-cloak x-show="uploading" class="mt-3 font-semibold" role="status">Subiendo archivos…</p>
+    <p x-cloak x-show="rejected.length" class="mt-3 font-semibold text-red" role="alert"
+       x-text="'Estos no se pueden leer (formato no compatible): ' + rejected.join(', ')"></p>
+
+    <form class="mt-6 border-t-[3px] border-line pt-5" @submit.prevent="readFolder()">
+      <label for="folder" class="block text-xl font-extrabold">O lee una carpeta entera</label>
+      <p id="folder-help" class="mt-1 text-lg text-ink-soft">Leeré todos los PDF e imágenes que haya. El texto se guarda en una carpeta nueva llamada <b>texto-extraido</b> dentro de ella.</p>
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+        <input id="folder" x-model="folder" class="field min-w-0 flex-1" aria-describedby="folder-help"
+               placeholder="Por ejemplo: C:\Users\tu-nombre\Documents" spellcheck="false" autocomplete="off">
+        <button type="button" class="btn-quiet" @click="pickFolder()" :disabled="picking">
+          <svg class="size-6" aria-hidden="true"><use href="#i-folder"/></svg>
+          <span x-text="picking ? 'Abriendo…' : 'Examinar…'"></span>
+        </button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex min-h-11 cursor-pointer items-center gap-3 text-lg">
+          <input type="checkbox" x-model="recursive" class="check">
+          Incluir subcarpetas
+        </label>
+        <button type="submit" class="btn" :disabled="!folder.trim() || scanning" x-text="scanning ? 'Buscando…' : 'Leer carpeta'"></button>
+      </div>
+      <p x-cloak x-show="folderMsg" class="mt-3 font-semibold" :class="folderErr ? 'text-red' : ''" role="status" x-text="folderMsg"></p>
+    </form>
+  </section>
+
+  <!-- 2 · Panel de azulejos -->
+  <section aria-labelledby="t-wall" class="reveal min-w-0">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="t-wall" class="tab inline-block px-4 py-2 text-xl font-extrabold">2 · En marcha y listos</h2>
+      <p class="tnum pb-1 text-lg text-ink-soft" x-show="jobs.length" x-text="summary()"></p>
+    </div>
+    <p class="tnum border-x-[3px] border-t-[3px] border-line bg-cobalt px-4 py-3 text-lg font-semibold text-on-cobalt"
+       x-show="current()" x-text="currentLine()" role="status"></p>
+
+    <ul class="wall grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-3" aria-live="polite">
+      <template x-for="job in jobs" :key="job.id">
+        <li class="tile grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] content-start gap-x-4 gap-y-3 p-4 min-[420px]:flex min-[420px]:flex-col">
+          <div class="tesserae w-full self-start min-[420px]:self-stretch" :style="'grid-template-columns:repeat(' + cols(job) + ',1fr)'" aria-hidden="true">
+            <template x-for="(t, i) in tesserae(job)" :key="i">
+              <span class="tessera" :class="t"></span>
+            </template>
+          </div>
+          <div class="min-w-0">
+            <!-- Elipsis en medio: el final del nombre (fecha de la captura, extensión) siempre queda visible -->
+            <p class="flex min-w-0 text-xl font-extrabold leading-snug" :title="job.name" :aria-label="job.name">
+              <span class="truncate" aria-hidden="true" x-text="nameHead(job.name)"></span><span class="shrink-0 whitespace-nowrap" aria-hidden="true" x-text="nameTail(job.name)"></span>
+            </p>
+            <p class="tnum text-lg" :class="{'text-red font-semibold': job.state === 'error', 'font-semibold': job.state === 'warning', 'text-green font-semibold': job.state === 'done'}"
+               x-text="stateLine(job)"></p>
+            <p class="tnum text-[1.0625rem] leading-snug text-ink-soft" x-show="details(job)" x-text="details(job)"></p>
+            <p class="mt-1 text-[1.0625rem] leading-snug" x-show="job.message && job.state !== 'error'" x-text="job.message"></p>
+          </div>
+          <div class="col-span-2 mt-auto flex flex-wrap gap-2" x-show="hasOutputs(job)">
+            <div class="seg" role="group" :aria-label="'Descargar ' + job.name">
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/md'" :aria-label="'Descargar ' + job.name + ' en Markdown'">.md</a>
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/txt'" :aria-label="'Descargar ' + job.name + ' en texto plano'">.txt</a>
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/epub'" :aria-label="'Descargar ' + job.name + ' como libro electrónico'">.epub</a>
+            </div>
+            <button type="button" class="fmt inline-flex items-center gap-1" @click="showText(job)" :aria-label="'Ver el texto de ' + job.name">
+              <svg class="size-5" aria-hidden="true"><use href="#i-eye"/></svg>Ver
+            </button>
+          </div>
+          <button type="button" class="fmt col-span-2 mt-auto inline-flex items-center gap-1 self-start justify-self-start" x-show="job.state === 'queued' || job.state === 'working'"
+                  @click="cancel(job)" :aria-label="'Cancelar ' + job.name">
+            <svg class="size-5" aria-hidden="true"><use href="#i-x"/></svg>Cancelar
+          </button>
+        </li>
+      </template>
+      <li x-show="!jobs.length" class="tile flex flex-col items-start gap-4 p-6 min-[420px]:col-span-2 xl:col-span-3">
+        <div class="grid w-full max-w-[16rem] grid-cols-4 gap-[3px]" aria-hidden="true">
+          <template x-for="i in 8"><span class="tessera aspect-square"></span></template>
+        </div>
+        <p class="text-xl font-extrabold">Aquí irán apareciendo tus archivos</p>
+        <p class="max-w-[46ch] text-ink-soft">Cada archivo es un azulejo. Sus cuadraditos son las páginas y se van pintando de azul a medida que se leen.</p>
+      </li>
+    </ul>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-x-6 gap-y-1 text-base">
+        <span class="swatch" style="--c:var(--cobalt)">Leído</span>
+        <span class="swatch" style="--c:var(--pending)">Pendiente</span>
+        <span class="swatch" style="--c:var(--ochre)">Revisar</span>
+        <span class="swatch swatch-err" x-show="jobs.some(j => j.state === 'error' || j.state === 'cancelled')">No se pudo leer</span>
+      </div>
+      <div class="flex flex-wrap gap-2" x-show="doneCount()">
+        <a class="btn-quiet" href="/api/download-all"><svg class="size-6" aria-hidden="true"><use href="#i-down"/></svg>Descargar todo</a>
+        <button type="button" class="btn-quiet" @click="openFolder()"><svg class="size-6" aria-hidden="true"><use href="#i-folder"/></svg>Abrir carpeta</button>
+        <button type="button" class="btn-quiet" @click="clearDone()">Quitar terminados</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Texto -->
+  <section x-cloak x-show="viewer" id="viewer" aria-labelledby="t-text" class="min-w-0 lg:col-span-2">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="t-text" class="tab inline-block max-w-full truncate px-4 py-2 text-xl font-extrabold" x-text="'3 · Texto de ' + (viewer?.name || '')"></h2>
+      <div class="flex gap-2 pb-1">
+        <button type="button" class="btn" @click="copyText()">
+          <svg class="size-6" aria-hidden="true"><use href="#i-copy"/></svg>
+          <span x-text="copied ? 'Copiado' : 'Copiar todo'"></span>
+        </button>
+        <button type="button" class="btn-quiet" @click="viewer = null" aria-label="Cerrar el texto">
+          <svg class="size-6" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="border-[3px] border-line bg-glaze p-5 sm:p-8">
+      <p x-show="viewer?.loading" class="font-semibold">Cargando texto…</p>
+      <pre x-show="!viewer?.loading" class="max-h-[70vh] max-w-[75ch] overflow-auto whitespace-pre-wrap font-sans text-lg leading-relaxed" x-text="viewer?.text"></pre>
+    </div>
+  </section>
+</main>
+
+<!-- Ayuda -->
+<section aria-labelledby="t-help" class="reveal border-t-[3px] border-line bg-glaze">
+  <div class="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-14">
+    <h2 id="t-help" class="text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-tight">Lo que conviene saber</h2>
+    <dl class="grid gap-6 md:grid-cols-2">
+      <div>
+        <dt class="text-xl font-extrabold">Dónde queda el texto</dt>
+        <dd class="mt-1 text-ink-soft">Cada archivo da tres con el mismo nombre: <b>.md</b> y <b>.txt</b> para buscar y copiar, y <b>.epub</b> para leerlo como libro en el móvil o en un lector electrónico. Los archivos que sueltas se guardan en <span class="break-all" x-text="status?.dropOutput || 'la carpeta texto-extraido de la app'"></span>.</dd>
+      </div>
+      <div>
+        <dt class="text-xl font-extrabold">Gratis y privado</dt>
+        <dd class="mt-1 text-ink-soft">Todo ocurre en este ordenador. Nada se sube a internet y no hay límites ni cuentas.</dd>
+      </div>
+      <div>
+        <dt class="text-xl font-extrabold">Si sale en ocre, revísalo</dt>
+        <dd class="mt-1 text-ink-soft">Significa que la imagen no se leía del todo bien: letra a mano, foto torcida o borrosa. El texto está, pero puede tener errores.</dd>
+      </div>
+      <div>
+        <dt class="text-xl font-extrabold">Los PDF grandes tardan</dt>
+        <dd class="mt-1 text-ink-soft">Un libro escaneado de 300 páginas puede llevar varios minutos. Puedes dejar la página abierta y seguir con otra cosa.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<footer class="mx-auto max-w-[1440px] px-4 py-6 text-base text-ink-soft sm:px-8 lg:px-14">
+  Zarzaparrilla OCR · funciona con Tesseract, de código abierto.
+</footer>
+
+<script>
+function app() {
+  return {
+    dark: document.documentElement.classList.contains("dark"),
+    status: null,
+    jobs: [],
+    dragOver: false,
+    uploading: false,
+    rejected: [],
+    folder: "",
+    recursive: false,
+    picking: false,
+    scanning: false,
+    folderMsg: "",
+    folderErr: false,
+    viewer: null,
+    copied: false,
+    timer: null,
+
+    async init() {
+      this.revealOnScroll();
+      try { this.status = await (await fetch("/api/status")).json(); } catch (e) {}
+      this.poll();
+      if (this.status?.dev) this.watchChanges();
+    },
+
+    // Solo en modo desarrollo (python app.py --dev): recarga al guardar cambios
+    async watchChanges() {
+      let seen = null;
+      setInterval(async () => {
+        try {
+          const { version } = await (await fetch("/api/dev-version")).json();
+          if (seen && version !== seen) location.reload();
+          seen = version;
+        } catch (e) {}
+      }, 1000);
+    },
+
+    toggleTheme() {
+      this.dark = !this.dark;
+      document.documentElement.classList.toggle("dark", this.dark);
+      try { localStorage.setItem("zz-theme", this.dark ? "dark" : "light"); } catch (e) {}
+    },
+
+    revealOnScroll() {
+      if (!("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("reveal-ready");
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    },
+
+    async poll() {
+      clearTimeout(this.timer);
+      try {
+        const data = await (await fetch("/api/jobs")).json();
+        this.jobs = data.jobs;
+      } catch (e) {}
+      const busy = this.jobs.some((j) => j.state === "queued" || j.state === "working");
+      this.timer = setTimeout(() => this.poll(), busy ? 700 : 3000);
+    },
+
+    onDragLeave(e) {
+      if (!e.relatedTarget || e.relatedTarget === document.documentElement) this.dragOver = false;
+    },
+    onDrop(e) { this.dragOver = false; this.upload([...e.dataTransfer.files]); },
+    onPick(e) { this.upload([...e.target.files]); e.target.value = ""; },
+
+    async upload(files) {
+      if (!files.length) return;
+      this.rejected = [];
+      this.uploading = true;
+      const form = new FormData();
+      files.forEach((f) => form.append("files", f, f.name));
+      try {
+        const res = await (await fetch("/api/upload", { method: "POST", body: form })).json();
+        this.rejected = res.rejected || [];
+      } catch (e) {
+        this.rejected = ["no se pudieron subir: ¿sigue abierta la ventana de la app?"];
+      }
+      this.uploading = false;
+      this.poll();
+    },
+
+    async pickFolder() {
+      this.picking = true;
+      try {
+        const res = await (await fetch("/api/pick-folder", { method: "POST" })).json();
+        if (res.path) this.folder = res.path;
+        if (res.error) { this.folderMsg = res.error; this.folderErr = true; }
+      } catch (e) {}
+      this.picking = false;
+    },
+
+    async readFolder() {
+      this.scanning = true;
+      this.folderMsg = "";
+      try {
+        const r = await fetch("/api/folder", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: this.folder, recursive: this.recursive }),
+        });
+        const res = await r.json();
+        this.folderErr = !r.ok;
+        this.folderMsg = r.ok
+          ? `He encontrado ${res.jobs.length} ${res.jobs.length === 1 ? "archivo" : "archivos"}. El texto se guardará en ${res.output}`
+          : res.error;
+      } catch (e) {
+        this.folderErr = true;
+        this.folderMsg = "No he podido hablar con la app. ¿Sigue abierta su ventana?";
+      }
+      this.scanning = false;
+      this.poll();
+    },
+
+    // --- azulejos ---
+    count(job) {
+      if (job.total) return Math.min(job.total, 100);
+      return job.kind === "pdf" ? 16 : 1;
+    },
+    cols(job) { return Math.max(1, Math.ceil(Math.sqrt(this.count(job)))); },
+    tesserae(job) {
+      const n = this.count(job);
+      const fill = { done: "on", warning: "warn" }[job.state];
+      if (fill) return Array(n).fill(fill);
+      if (job.state === "error" || job.state === "cancelled") return Array(n).fill("err");
+      if (job.state !== "working") return Array(n).fill("");
+      const lit = job.total ? Math.floor((job.done / job.total) * n) : 0;
+      return Array.from({ length: n }, (_, i) => (i < lit ? "on" : i === lit ? "now" : ""));
+    },
+    stateLine(job) {
+      switch (job.state) {
+        case "queued": return "En cola";
+        case "working":
+          if (job.kind === "pdf" && job.total) return `Leyendo página ${Math.min(job.done + 1, job.total)} de ${job.total}`;
+          return "Leyendo…";
+        case "done": return "Listo";
+        case "warning": return "Listo · revisa el texto";
+        case "cancelled": return "Cancelado";
+        default: return job.message || "No se ha podido leer";
+      }
+    },
+    details(job) {
+      if (!this.hasOutputs(job)) return "";
+      const parts = [];
+      if (job.pages > 1) parts.push(`${job.pages} páginas`);
+      const how = { "pdf-text-layer": "texto del PDF", tesseract: "leído de la imagen", mixto: "texto del PDF + imagen" }[job.method];
+      if (how) parts.push(how);
+      if (job.confidence != null) parts.push(`fiabilidad ${Math.round(job.confidence)} %`);
+      return parts.join(" · ");
+    },
+    hasOutputs(job) { return job.outputs && Object.keys(job.outputs).length > 0; },
+    nameHead(name) { return name.length > 10 ? name.slice(0, -10) : ""; },
+    nameTail(name) { return name.length > 10 ? name.slice(-10) : name; },
+    current() { return this.jobs.find((j) => j.state === "working"); },
+    currentLine() {
+      const job = this.current();
+      if (!job) return "";
+      return job.kind === "pdf" && job.total
+        ? `Leyendo «${job.name}»: página ${Math.min(job.done + 1, job.total)} de ${job.total}`
+        : `Leyendo «${job.name}»…`;
+    },
+    doneCount() { return this.jobs.filter((j) => this.hasOutputs(j)).length; },
+    summary() {
+      const left = this.jobs.filter((j) => j.state === "queued" || j.state === "working").length;
+      const done = this.doneCount();
+      return left ? `${done} listos · ${left} por leer` : `${done} listos`;
+    },
+
+    async cancel(job) { await fetch(`/api/jobs/${job.id}/cancel`, { method: "POST" }); this.poll(); },
+    async clearDone() { await fetch("/api/jobs/clear", { method: "POST" }); if (this.viewer) this.viewer = null; this.poll(); },
+    async openFolder() {
+      const last = [...this.jobs].reverse().find((j) => this.hasOutputs(j));
+      await fetch("/api/open-folder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job: last?.id }) });
+    },
+
+    async showText(job) {
+      this.copied = false;
+      this.viewer = { name: job.name, text: "", loading: true };
+      this.$nextTick(() => document.getElementById("viewer").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+      try {
+        this.viewer.text = await (await fetch(`/api/jobs/${job.id}/text`)).text();
+      } catch (e) {
+        this.viewer.text = "No se ha podido cargar el texto.";
+      }
+      this.viewer.loading = false;
+    },
+    async copyText() {
+      try { await navigator.clipboard.writeText(this.viewer.text); this.copied = true; setTimeout(() => (this.copied = false), 2000); } catch (e) {}
+    },
+  };
+}
+</script>
+</body>
+</html>
