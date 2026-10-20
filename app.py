@@ -5,6 +5,7 @@ skill `ocr` (.claude/skills/ocr/scripts/ocr.py). Todo funciona en este equipo y 
 
     python app.py            -> http://127.0.0.1:5000
 """
+import hmac
 import io
 import os
 import re
@@ -18,7 +19,8 @@ import zipfile
 from collections import OrderedDict
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import (Flask, Response, abort, g, jsonify, request, send_file,
+                   send_from_directory)
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "ocr" / "scripts"))
@@ -29,6 +31,12 @@ DROP_OUTPUT = ROOT / "texto-extraido"
 OUT_DIRNAME = ocr.OUT_DIRNAME
 HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
 DEV = "--dev" in sys.argv
+# Modo compartir: SHARE=<clave> abre la app a través de un túnel (p. ej. ngrok).
+# Pide esa clave, y desactiva lo que tocaría el disco de este equipo.
+SHARE_KEY = os.environ.get("SHARE") or ""
+SHARE = bool(SHARE_KEY)
+# Endpoints que acceden al disco del anfitrión: se bloquean al compartir
+SHARE_BLOCKED = {"folder", "pick_folder", "open_folder"}
 # En WSL la app corre en Linux, pero el usuario ve y escribe rutas de Windows
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
 
@@ -155,13 +163,62 @@ def friendly_error(exc):
     return "Algo ha fallado al leer este archivo."
 
 
-# ---------- Seguridad: solo este equipo ----------
+# ---------- Seguridad ----------
+
+LOGIN_HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zarzaparrilla OCR</title>
+<style>
+  :root{color-scheme:light dark}
+  body{font-family:system-ui,Segoe UI,sans-serif;background:#0E1E52;color:#EEF1FA;
+       display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+  form{background:#182B6E;padding:28px;border-radius:14px;max-width:340px;width:100%;
+       box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  p{color:#C3CCEA;font-size:.95rem;margin:.2rem 0 1.1rem}
+  input{width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border-radius:8px;
+        border:1px solid #6F8AE6;background:#0E1E52;color:#EEF1FA;margin-bottom:12px}
+  button{width:100%;padding:12px;font-size:1rem;font-weight:700;border:0;border-radius:8px;
+         background:#3355C9;color:#fff;cursor:pointer}
+</style></head><body>
+<form method="get" action="/">
+  <h1>Zarzaparrilla OCR</h1>
+  <p>Introduce la clave de acceso para probar la aplicación.</p>
+  <input type="password" name="key" placeholder="Clave de acceso" autofocus>
+  <button type="submit">Entrar</button>
+</form></body></html>"""
+
 
 @app.before_request
-def only_local():
-    host = (request.host or "").split(":")[0]
-    if request.remote_addr not in ("127.0.0.1", "::1") or host not in ("127.0.0.1", "localhost"):
+def guard():
+    # Modo local (por defecto): solo este equipo.
+    if not SHARE:
+        host = (request.host or "").split(":")[0]
+        if (request.remote_addr not in ("127.0.0.1", "::1")
+                or host not in ("127.0.0.1", "localhost")):
+            abort(403)
+        return
+    # Modo compartir: no dejar que nadie toque el disco de este equipo.
+    if request.endpoint in SHARE_BLOCKED:
         abort(403)
+    # Acceso con clave compartida (por cookie o ?key=...).
+    provided = request.args.get("key") or request.cookies.get("share_key") or ""
+    if provided and hmac.compare_digest(provided, SHARE_KEY):
+        g.share_ok = True
+        return
+    # Sin clave válida: mostrar la pantalla de acceso; las APIs devuelven 403.
+    if request.endpoint == "index":
+        return Response(LOGIN_HTML, mimetype="text/html")
+    abort(403)
+
+
+@app.after_request
+def share_cookie(resp):
+    # Al validar por ?key=, recuerda la clave en una cookie para no repetirla.
+    if SHARE and getattr(g, "share_ok", False):
+        resp.set_cookie("share_key", SHARE_KEY, httponly=True, samesite="Lax",
+                        secure=True, max_age=86400)
+    return resp
 
 
 # ---------- Rutas ----------
@@ -186,6 +243,7 @@ def status():
         "dropOutput": to_display(DROP_OUTPUT),
         "extensions": sorted(ocr.SUPPORTED_EXTS),
         "dev": DEV,
+        "share": SHARE,
     })
 
 
