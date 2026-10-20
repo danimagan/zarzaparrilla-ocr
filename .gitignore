@@ -14,3 +14,5 @@ texto-extraido/
 .impeccable/config.local.json
 .impeccable/review/
 .impeccable/questions/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
