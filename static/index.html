@@ -202,7 +202,10 @@
   </p>
 </div>
 
-<main class="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-4 sm:px-8 lg:grid-cols-2 lg:px-14">
+<main class="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-4 sm:px-8 lg:px-14">
+
+  <!-- 1 y 2 en su propia rejilla: así la columna fija (sticky) no baja hasta tapar el texto (3) -->
+  <div class="grid gap-10 lg:grid-cols-2">
 
   <!-- 1 · Entrada -->
   <section aria-labelledby="t-in" class="reveal min-w-0 lg:self-start lg:[@media(min-height:820px)]:sticky lg:[@media(min-height:820px)]:top-6">
@@ -311,8 +314,10 @@
     </div>
   </section>
 
+  </div>
+
   <!-- 3 · Texto -->
-  <section x-cloak x-show="viewer" id="viewer" aria-labelledby="t-text" class="min-w-0 lg:col-span-2">
+  <section x-cloak x-show="viewer" id="viewer" aria-labelledby="t-text" class="min-w-0">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <h2 id="t-text" class="tab inline-block max-w-full truncate px-4 py-2 text-xl font-extrabold" x-text="'3 · Texto de ' + (viewer?.name || '')"></h2>
       <div class="flex gap-2 pb-1">
