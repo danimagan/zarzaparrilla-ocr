@@ -411,7 +411,8 @@ def write_outputs(src, result, formats, out_dir=None):
 def to_markdown(src, pages, method):
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     parts = [f"# Texto extraído: {src.name}", "",
-             f"<!-- origen: {src} | método: {method} | fecha: {stamp} -->", ""]
+             # Solo el nombre: la ruta completa podría ser /mnt/c/... o una carpeta temporal de la app
+             f"<!-- origen: {src.name} | método: {method} | fecha: {stamp} -->", ""]
     if len(pages) == 1:
         parts.append(pages[0])
     else:
