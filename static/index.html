@@ -154,6 +154,16 @@
   .swatch::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .5rem; vertical-align: -.15rem; background: var(--c); border: 1px solid var(--line); }
   .swatch-err::before { background: transparent; border: 0; box-shadow: inset 0 0 0 2px var(--red); }
 
+  /* Alto contraste de Windows: los colores se pierden, así que cada estado se distingue por su forma
+     (lleno, vacío, rayado, borde discontinuo) con los colores del sistema */
+  @media (forced-colors: active) {
+    .tessera, .swatch::before { forced-color-adjust: none; background: Canvas; border: 0; box-shadow: none; outline: 1px solid CanvasText; outline-offset: -1px; }
+    .tessera.on, .swatch-on::before { background: CanvasText; }
+    .tessera.warn, .swatch-warn::before { background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px); }
+    .tessera.err, .swatch-err::before { background: Canvas; outline: 2px dashed CanvasText; outline-offset: -2px; }
+    .tessera.now { animation: none; background: Highlight; }
+  }
+
   /* Aparición suave al hacer scroll (solo si hay JS y el usuario no pide menos movimiento) */
   .reveal-ready .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
   .reveal-ready .reveal.shown { opacity: 1; transform: none; }
@@ -265,9 +275,10 @@
             </template>
           </div>
           <div class="min-w-0">
-            <!-- Elipsis en medio: el final del nombre (fecha de la captura, extensión) siempre queda visible -->
+            <!-- Elipsis en medio: el final del nombre (fecha de la captura, extensión) siempre queda visible.
+                 whitespace-pre conserva el espacio si el corte cae justo en uno ("nota a mano.jpg") -->
             <p class="flex min-w-0 text-xl font-extrabold leading-snug" :title="job.name" :aria-label="job.name">
-              <span class="truncate" aria-hidden="true" x-text="nameHead(job.name)"></span><span class="shrink-0 whitespace-nowrap" aria-hidden="true" x-text="nameTail(job.name)"></span>
+              <span class="overflow-hidden text-ellipsis whitespace-pre" aria-hidden="true" x-text="nameHead(job.name)"></span><span class="shrink-0 whitespace-pre" aria-hidden="true" x-text="nameTail(job.name)"></span>
             </p>
             <p class="tnum text-lg" :class="{'text-red font-semibold': job.state === 'error', 'font-semibold': job.state === 'warning', 'text-green font-semibold': job.state === 'done'}"
                x-text="stateLine(job)"></p>
@@ -301,9 +312,9 @@
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-wrap gap-x-6 gap-y-1 text-base">
-        <span class="swatch" style="--c:var(--cobalt)">Leído</span>
+        <span class="swatch swatch-on" style="--c:var(--cobalt)">Leído</span>
         <span class="swatch" style="--c:var(--pending)">Pendiente</span>
-        <span class="swatch" style="--c:var(--ochre)">Revisar</span>
+        <span class="swatch swatch-warn" style="--c:var(--ochre)">Revisar</span>
         <span class="swatch swatch-err" x-show="jobs.some(j => j.state === 'error' || j.state === 'cancelled')">No se pudo leer</span>
       </div>
       <div class="flex flex-wrap gap-2" x-show="doneCount()">
