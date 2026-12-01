@@ -75,6 +75,20 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
   `tests/test_compartir.py`), que GitHub Actions ejecuta en cada cambio y en cada actualización de
   dependencias. El flujo de tests solo tiene permisos de lectura y usa acciones fijadas a un commit concreto.
 
+## Revisiones y pruebas realizadas
+
+- **Revisión del código (diciembre de 2026):** se revisaron las rutas del servidor, la cola de trabajos, el motor de
+  OCR, la generación del EPUB, la interfaz y los lanzadores buscando caminos reales de abuso. De ahí salieron las
+  medidas de esta página: la más importante fue bloquear las órdenes enviadas desde otras webs (CSRF).
+- **Tests de seguridad:** 17 en `tests/test_seguridad.py` y 5 en `tests/test_compartir.py`. Se ejecutan en Windows y
+  Ubuntu en cada cambio. Resultado actual: todos pasan.
+- **Comprobación de que los tests detectan los fallos:** al quitar a propósito la protección CSRF fallan 7 tests, y al
+  hacer que la API vuelva a enviar rutas del disco fallan los tests de "sin rutas". Después se restauró el código.
+- **Repositorio:** antes de hacerlo público se revisaron el código y todo el historial para que no contuvieran datos
+  personales ni secretos.
+
+Más detalles en las [notas técnicas](docs/NOTAS-TECNICAS.md).
+
 ## Recomendaciones para quien comparte la app
 
 - Usa `SHARE=auto` o una clave larga e imposible de adivinar, y envíala por un canal distinto al de la

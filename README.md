@@ -17,6 +17,9 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Lee español e inglés.
 - Funciona sin internet: todo lo que necesita la página viene incluido.
 
+> **Próximamente:** una aplicación instalable para Windows y Linux, para que cualquiera pueda instalarla sin
+> conocimientos técnicos. Mira la [hoja de ruta](#hoja-de-ruta).
+
 ![Zarzaparrilla OCR en modo oscuro, con cuatro archivos leídos](docs/capturas/04-modo-oscuro.png)
 
 ## Índice
@@ -34,8 +37,10 @@ sin subir nada a internet, sin cuentas y sin límites.
 - [Tests](#tests)
 - [Problemas frecuentes](#problemas-frecuentes)
 - [Limitaciones](#limitaciones)
+- [Hoja de ruta](#hoja-de-ruta)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Seguridad](#seguridad)
+- [Documentación técnica](#documentación-técnica)
 - [Licencia](#licencia)
 
 ## Vídeo tutorial
@@ -146,9 +151,9 @@ En Linux y macOS el botón **Abrir carpeta** no hace nada: abre a mano la carpet
 1. Descarga la última versión desde [Releases](../../releases) y descomprímela **encima** de la carpeta
    que ya tienes, aceptando reemplazar los archivos. Tus resultados de `texto-extraido` no se tocan.
 2. Ábrela como siempre:
-   - **`Abrir en Windows.bat`** detecta si han cambiado los paquetes de Python y, solo entonces, prepara de
+   - **`Abrir en Windows.bat`** detecta si han cambiado los paquetes de [Python](https://github.com/python/cpython) y, solo entonces, prepara de
      nuevo su entorno (necesita internet esa vez).
-   - **Con WSL, Linux o macOS**, vuelve a instalar los paquetes:
+   - **Con [WSL](https://github.com/microsoft/WSL), Linux o macOS**, vuelve a instalar los paquetes:
      `.venv-wsl/bin/pip install -r requirements.txt` (o `.venv/bin/pip ...`).
 
 Si usas git, basta con `git pull` en la carpeta del proyecto.
@@ -325,7 +330,7 @@ todo se pueda usar con el teclado.
 .venv\Scripts\python.exe -m pytest
 ```
 
-En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.txt` y `.venv-wsl/bin/python -m pytest`
+En [WSL](https://github.com/microsoft/WSL), Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.txt` y `.venv-wsl/bin/python -m pytest`
 (o `.venv/bin/...`).
 
 - Los tests usan carpetas temporales: no tocan tus resultados de `texto-extraido`.
@@ -362,6 +367,18 @@ En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.
 - Lee español e inglés. Para otros idiomas, añade sus modelos de
   [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) a `tessdata/` y usa `--lang` en la terminal.
 
+## Hoja de ruta
+
+Lo que está previsto para las próximas versiones:
+
+- **Aplicación instalable para Windows y Linux.** Convertir el proyecto en una aplicación que se instale como
+  cualquier otro programa, con [Python](https://github.com/python/cpython), [Tesseract](https://github.com/tesseract-ocr/tesseract) y los idiomas ya incluidos: descargar, instalar y abrirla desde el
+  menú o el escritorio. Así cualquier persona sin conocimientos técnicos podrá instalarla y usarla en su equipo, sin
+  terminal ni pasos previos.
+
+¿Tienes una idea o has encontrado un fallo? Abre un [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues)
+(los fallos de seguridad, de forma privada como explica [SECURITY.md](SECURITY.md)).
+
 ## Estructura del proyecto
 
 | Ruta | Qué es |
@@ -378,12 +395,25 @@ En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
 | `docs/capturas/` | Capturas de pantalla de este README |
+| `docs/NOTAS-TECNICAS.md` | Cómo está construido, decisiones, mediciones y pruebas realizadas |
+| `CHANGELOG.md` | Cambios de cada versión |
+| `SECURITY.md` | Medidas de seguridad y cómo avisar de un fallo |
+| `.github/` | Tests automáticos en GitHub Actions y configuración de Dependabot |
 
 ## Seguridad
 
 La app solo atiende a tu propio equipo y rechaza las órdenes que lleguen desde otras webs. Las medidas de
 protección, las recomendaciones para compartirla y cómo avisar de un fallo de forma privada están en
 [SECURITY.md](SECURITY.md).
+
+## Documentación técnica
+
+- **[Notas técnicas](docs/NOTAS-TECNICAS.md):** arquitectura, parámetros del motor de OCR, decisiones (por ejemplo,
+  por qué [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 1.28 y no 2.x), mediciones, la lista completa de pruebas automáticas y manuales con sus resultados,
+  y cómo se hizo el vídeo tutorial.
+- **[Registro de cambios](CHANGELOG.md):** qué cambió en cada versión.
+- **[Seguridad](SECURITY.md):** todas las medidas de protección.
+- **[Sistema de diseño](DESIGN.md)** y **[contexto de producto](PRODUCT.md)**.
 
 ## Licencia
 

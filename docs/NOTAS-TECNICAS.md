@@ -1,0 +1,213 @@
+# Notas técnicas
+
+Constancia de cómo está construido Zarzaparrilla OCR, por qué se tomó cada decisión y qué pruebas se han hecho.
+Para el uso diario, mira el [README](../README.md); para la seguridad, [SECURITY.md](../SECURITY.md); para los
+cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
+
+## Índice
+
+- [Arquitectura](#arquitectura)
+- [Motor de OCR](#motor-de-ocr)
+- [Nombres de los resultados](#nombres-de-los-resultados)
+- [EPUB](#epub)
+- [Interfaz](#interfaz)
+- [Accesibilidad](#accesibilidad)
+- [Seguridad](#seguridad)
+- [Dependencias y tamaño de la instalación](#dependencias-y-tamaño-de-la-instalación)
+- [Lanzadores](#lanzadores)
+- [Pruebas automáticas](#pruebas-automáticas)
+- [Comprobaciones de que los tests detectan fallos](#comprobaciones-de-que-los-tests-detectan-fallos)
+- [Verificaciones manuales](#verificaciones-manuales)
+- [Vídeo tutorial](#vídeo-tutorial)
+- [Repositorio y forma de trabajar](#repositorio-y-forma-de-trabajar)
+
+## Arquitectura
+
+| Pieza | Qué hace |
+|---|---|
+| `app.py` | Servidor [Flask](https://github.com/pallets/flask). Sirve la página, recibe archivos o rutas de carpeta y los mete en una cola que procesa **un hilo** de uno en uno. Solo escucha en `127.0.0.1`. |
+| `.claude/skills/ocr/scripts/ocr.py` | Motor de OCR. Lo usan la app (lo importa directamente) y la skill `ocr` de [Claude Code](https://github.com/anthropics/claude-code); también funciona por línea de comandos. |
+| `static/index.html` | Toda la interfaz en un solo archivo: HTML + [Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin paso de compilación. |
+| `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía: la página no carga nada de internet. |
+| `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) incluidos en el repositorio. |
+| `tests/` | 58 tests automáticos (pytest + Playwright + axe). |
+
+Recorrido de un archivo: la página lo sube (`POST /api/upload`) → se guarda en `.uploads/` con un nombre limpio →
+el hilo de trabajo llama a `ocr.extract()` (con progreso por página y posibilidad de cancelar) → `ocr.write_outputs()`
+escribe `.md`, `.txt` y `.epub` en `texto-extraido/` → se borra la copia subida. La página pregunta el estado cada
+0,7 s mientras hay trabajo y cada 3 s cuando no lo hay.
+
+En [WSL](https://github.com/microsoft/WSL) la app corre en Linux, pero el usuario ve y escribe rutas de Windows: `to_local()` y `to_display()` convierten
+`C:\...` ↔ `/mnt/c/...`. La página nunca recibe rutas del disco.
+
+## Motor de OCR
+
+Orden de lectura de un PDF, página a página (con [PyMuPDF](https://github.com/pymupdf/PyMuPDF)):
+
+1. Si la página tiene texto incrustado con al menos **40 caracteres** visibles (`MIN_CHARS_PER_PAGE`), se usa tal cual:
+   es instantáneo y exacto.
+2. Si no, se renderiza a **300 ppp en escala de grises** (`PDF_DPI`) y pasa por [Tesseract](https://github.com/tesseract-ocr/tesseract).
+3. Las páginas que necesitan OCR se leen **en paralelo**: tantos hilos como la mitad de los núcleos, con un máximo de 8
+   (`default_workers()`), y [Tesseract](https://github.com/tesseract-ocr/tesseract) en modo de un solo hilo para no saturar el equipo.
+
+Sin [PyMuPDF](https://github.com/pymupdf/PyMuPDF), el motor prueba `pdftotext`, [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF) o `pdftoppm` + [Tesseract](https://github.com/tesseract-ocr/tesseract). Para imágenes:
+
+- Las capturas de pantalla estrechas (menos de **1600 px**, `UPSCALE_BELOW_PX`) se amplían al doble antes del OCR,
+  porque [Tesseract](https://github.com/tesseract-ocr/tesseract) falla con la letra pequeña de pantalla.
+- La **confianza** es la media de la que da [Tesseract](https://github.com/tesseract-ocr/tesseract) por palabra. Por debajo de **60** (`min_conf`) el resultado se
+  marca como "revisar" (ocre en la app). Nunca se oculta ni se corrige el texto.
+
+Idiomas: español + inglés con los modelos *best* de [tessdata_best](https://github.com/tesseract-ocr/tessdata_best):
+`spa` (13,6 MB), `eng` (15,4 MB) y `osd` (10,6 MB, orientación). Se buscan, por orden, en `TESSDATA_PREFIX`, en
+`tessdata/` del proyecto y en `~/.tessdata`.
+
+**Fidelidad:** el texto no se resume, no se corrige la ortografía y no se inventa lo que no se lee. Un test comprueba
+que el texto extraído de un PDF es exactamente el original.
+
+Ejemplos medidos con los archivos de prueba: una captura limpia da una confianza del 96–97 %; una foto de un ticket
+borrosa a propósito, del 43 % (sale como "revisar"); un libro escaneado de 10 páginas, del 96 %.
+
+## Nombres de los resultados
+
+- Mismo nombre que el original, cambiando solo la extensión: `Factura 12.pdf` → `Factura 12.md`, `.txt` y `.epub`.
+- Se guardan en la subcarpeta `texto-extraido/` (junto al original al leer una carpeta, respetando las subcarpetas;
+  en la carpeta de la app para los archivos sueltos).
+- Solo se numera cuando dos originales **distintos** comparten nombre (`factura.pdf` y `factura.jpg` →
+  `factura.md` y `factura (2).md`). Para saber de qué original es cada resultado, la cabecera del `.md` guarda el
+  nombre del original (sin rutas). Volver a convertir el mismo original reemplaza su resultado.
+
+## EPUB
+
+- EPUB 3 con `toc.ncx` para lectores antiguos, escrito solo con la biblioteca estándar de [Python](https://github.com/python/cpython).
+- Capítulos: los marcadores de primer nivel del PDF; si no tiene, bloques de 10 páginas.
+- Todo el texto y los títulos se escapan (`html.escape`): un nombre o un marcador "trampa" no puede inyectar HTML.
+- Contiene solo texto, sin las imágenes del original.
+
+## Interfaz
+
+- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 4.1.11 (versión para navegador), [Alpine.js](https://github.com/alpinejs/alpine) 3.14.9 y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next)
+  (400–800), copiados en `static/vendor/` con sus licencias.
+- **Sin internet:** comprobado bloqueando todas las conexiones externas en el navegador: la página no pide nada fuera
+  de la app y la tipografía, los estilos y [Alpine.js](https://github.com/alpinejs/alpine) funcionan.
+- Diseño "panel de azulejos" (ver `DESIGN.md`): cada archivo es un azulejo y sus cuadraditos son las páginas.
+- Letra base de 19 px, controles de al menos 44 px, de 320 a 1440 px sin desbordes (comprobado por un test).
+- Modo claro y oscuro: sigue en directo al de Windows hasta que se pulsa el botón; entonces recuerda la elección.
+- Alto contraste de Windows (`forced-colors`): los estados se distinguen por su forma (lleno, vacío, rayado, borde
+  discontinuo), no solo por el color.
+
+## Accesibilidad
+
+- Revisión automática con [axe](https://github.com/dequelabs/axe-core) 4.14 contra **WCAG 2.0, 2.1 y 2.2 A y AA**, en
+  modo claro y oscuro: página vacía, panel con archivos leídos y con error, visor de texto abierto y pantalla de acceso
+  del modo compartir. **0 fallos.**
+- Recorrido completo con la tecla Tab: se llega a todos los controles en orden y el foco se ve en todos (el test
+  comprueba que el contorno cambia al recibir el foco y mide al menos 2 px).
+- Fallos que encontraron estos tests y se corrigieron:
+  - la placa del título no mostraba el foco, porque su marco doble tapaba el contorno;
+  - el nombre del archivo usaba `aria-label` en un párrafo (no permitido) y algunos lectores de pantalla podían leer
+    el nombre recortado;
+  - los botones `.md`, `.txt` y `.epub` no incluían su texto visible en el nombre accesible, así que no se podían
+    activar por voz (WCAG 2.5.3).
+
+## Seguridad
+
+Todas las medidas están en [SECURITY.md](../SECURITY.md). Resumen: solo atiende a este equipo (también frente a
+*DNS rebinding*); rechaza las órdenes que vengan de otras webs (CSRF); en modo compartir exige una clave de al menos
+16 caracteres (o la genera), limita los intentos fallidos, no muestra rutas y bloquea el disco del anfitrión; límites
+de subida; cabeceras de protección; sin inyección de órdenes ni de HTML. En GitHub: Dependabot, detección de secretos,
+avisos privados de fallos y rama `main` protegida.
+
+## Dependencias y tamaño de la instalación
+
+| Paquete | Versión | Para qué |
+|---|---|---|
+| [Flask](https://github.com/pallets/flask) | 3.1.3 | Servidor local |
+| [PyMuPDF](https://github.com/pymupdf/PyMuPDF) | 1.28.2 | Leer PDF y renderizar páginas |
+| [pytest](https://github.com/pytest-dev/pytest) | 9.2.0 | Tests (solo desarrollo) |
+| [Playwright](https://github.com/microsoft/playwright-python) | 1.65.2 | Tests en navegador (solo desarrollo) |
+| [axe-playwright-python](https://github.com/pamelafox/axe-playwright-python) | 0.1.10 | Tests de accesibilidad (solo desarrollo) |
+
+Versiones fijadas en `requirements.txt` y `requirements-dev.txt`; Dependabot propone las actualizaciones.
+
+**Por qué [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 1.28.2 y no 2.x:** la rama 2.x arrastra `onnxruntime`, `numpy`, `networkx`, `pymupdf_layout` y
+otros paquetes que la app no usa. Medido en Windows con [Python](https://github.com/python/cpython) 3.14:
+
+| Entorno de la app (`site-packages`) | Tamaño |
+|---|---|
+| Con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 2.2 | unos 275 MB (`onnxruntime` 54 MB, `numpy` 35 MB, `networkx` 19 MB…) |
+| Con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 1.28.2 | **73 MB** |
+
+Dependabot está configurado para no proponer [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 2.x (`.github/dependabot.yml`).
+
+## Lanzadores
+
+- **`Abrir en Windows.bat`**: busca [Python](https://github.com/python/cpython) (`py` o `python`), crea el entorno `.venv`, instala `requirements.txt` y
+  guarda una copia de ese archivo. Las siguientes veces compara la copia: si no ha cambiado, abre la app directamente;
+  si ha cambiado (una versión nueva), crea el entorno de cero para que no queden paquetes antiguos. Probado en tres
+  casos: instalación desde cero, actualización (sin mensajes de error) y apertura normal (arranca en unos 2 s).
+- **`Abrir en WSL.bat`**: ejecuta la app con el entorno `.venv-wsl` dentro de [WSL](https://github.com/microsoft/WSL).
+- Los `.bat` se guardan con saltos de línea de Windows (`.gitattributes`), o sus etiquetas podrían fallar.
+
+## Pruebas automáticas
+
+58 tests, en unos 10–15 s en local y unos 20–25 s en GitHub Actions:
+
+| Archivo | Tests | Qué comprueba |
+|---|---|---|
+| `tests/test_motor.py` | 9 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract) |
+| `tests/test_api.py` | 13 | Subir y descargar, `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar, archivos no compatibles, la página no recibe rutas, solo responde en este equipo |
+| `tests/test_compartir.py` | 5 | Pide la clave, clave incorrecta, sin rutas, disco del anfitrión bloqueado, subir y descargar con clave |
+| `tests/test_seguridad.py` | 17 | CSRF (otras webs no pueden subir ni dar órdenes), cabeceras, límites de tamaño y de cola, clave corta, `--dev` al compartir, `SHARE=auto`, formulario de acceso, la clave no se queda en la dirección, límite de intentos |
+| `tests/test_interfaz.py` | 6 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, tema automático, sin desbordes de 320 a 1440 px, modo compartir |
+| `tests/test_accesibilidad.py` | 8 | axe (WCAG 2.2 AA) en modo claro y oscuro y recorrido con el teclado |
+
+- Usan carpetas temporales (`ZZ_DATA_DIR`): nunca tocan `texto-extraido/` ni los archivos del usuario.
+- Los archivos de prueba se generan al vuelo con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (texto de dominio público de *El Quijote*).
+- **GitHub Actions** (`.github/workflows/tests.yml`) los ejecuta en **Windows y Ubuntu** con [Python](https://github.com/python/cpython) 3.13 en cada
+  cambio de `main`, en cada pull request y en cada actualización de Dependabot. Allí no se salta ninguno: si falta
+  [Tesseract](https://github.com/tesseract-ocr/tesseract) o el navegador, fallan. El flujo tiene permisos de solo lectura y usa acciones fijadas a un commit.
+- Resultado actual: **58 de 58 en Windows y 58 de 58 en Ubuntu.** Que pasen en Ubuntu confirma también que la app
+  funciona en Linux.
+
+## Comprobaciones de que los tests detectan fallos
+
+Para cada protección importante se rompió el código a propósito, se comprobó que los tests fallaban y se restauró:
+
+| Se rompió… | Resultado |
+|---|---|
+| El seguimiento del tema de Windows | Falla el test del tema |
+| La tipografía local (volviendo a [Google Fonts](https://github.com/google/fonts)) | Falla el test sin internet |
+| La API enviando la carpeta de resultados | Fallan los tests de "sin rutas" (normal y compartir) |
+| La protección CSRF | Fallan 7 tests de seguridad |
+| Los tres arreglos de accesibilidad | Fallan 4 tests de accesibilidad |
+
+## Verificaciones manuales
+
+- Uso completo en el navegador con archivos de ejemplo: subida, progreso, ocre de "revisar", visor, copiar,
+  descargas, leer una carpeta con subcarpetas, modo oscuro.
+- Modo compartir con clave: se ocultan las opciones del disco y la página no muestra rutas del anfitrión.
+- `Abrir en Windows.bat` desde cero, al actualizar y en uso normal; `Abrir en WSL.bat` y el botón **Examinar…**
+  (selector de carpetas de Windows), comprobados por el propietario.
+- El vídeo del README se reproduce dentro de la página en GitHub (comprobado por el propietario).
+
+## Vídeo tutorial
+
+- Grabado con Playwright (`page.screencast`) recorriendo la app real con archivos de ejemplo inventados o de dominio
+  público; donde la app mostraría una ruta del equipo, sale `C:\Users\tu-nombre\...`.
+- Resolución 1920×1200: la ventana mide 1920×1200 y la página se amplía al 150 %, porque la grabación captura píxeles
+  CSS (un `deviceScaleFactor` de 2 no aumenta el detalle).
+- Música **original**, compuesta para el proyecto con [Python](https://github.com/python/cpython) y [NumPy](https://github.com/numpy/numpy): ukelele
+  sintetizado (Karplus-Strong) con los acordes Do–Sol–Lam–Fa a 112 pulsaciones, bajo, glockenspiel, maracas y palmas.
+  Sin licencias de terceros.
+- Montaje con [FFmpeg](https://github.com/FFmpeg/FFmpeg): H.264 en dos pasadas (~720 kbps), AAC 96 kbps, volumen
+  normalizado a −18 LUFS, fundidos de entrada y salida. Resultado: 1:32, **8,8 MB** (GitHub admite hasta 10 MB en
+  cuentas gratuitas).
+- Subido como adjunto de GitHub: un vídeo guardado en el repositorio no se reproduce dentro del README.
+
+## Repositorio y forma de trabajar
+
+- Commits en español, en infinitivo y describiendo el resultado. Licencia MIT.
+- Antes de hacerlo público se revisaron el código y todo el historial para que no contuvieran datos personales.
+- Rama `main` protegida (no se puede borrar ni reescribir su historial); detección de secretos activada.
+- Las versiones se publican en [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases); los cambios de cada
+  una están en [CHANGELOG.md](../CHANGELOG.md).

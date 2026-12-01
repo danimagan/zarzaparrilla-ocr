@@ -1,0 +1,60 @@
+# Registro de cambios
+
+Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
+[Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
+[docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
+
+## Sin publicar
+
+- Tests de accesibilidad con axe (WCAG 2.2 AA) en modo claro y oscuro, y recorrido completo con el teclado.
+- Corregido: la placa del título no mostraba el foco del teclado.
+- Corregido: el nombre de cada archivo se anunciaba mal en algunos lectores de pantalla.
+- Corregido: los botones `.md`, `.txt` y `.epub` no se podían activar por voz.
+- Notas técnicas (`docs/NOTAS-TECNICAS.md`), este registro de cambios y la hoja de ruta en el README.
+
+## 1.3.1
+
+- Instalación mucho más ligera: [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 1.28.2 en lugar de 2.2 (entorno de 73 MB en vez de unos 275 MB).
+- `Abrir en Windows.bat` detecta cuándo cambian los paquetes al actualizar y prepara de nuevo el entorno.
+- Tests automáticos en GitHub Actions, en Windows y Ubuntu.
+- Dependabot no propone [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 2.x.
+
+## 1.3.0
+
+- Seguridad: la app rechaza las órdenes enviadas desde otras webs (CSRF).
+- Modo compartir: clave de al menos 16 caracteres o `SHARE=auto`, límite de intentos fallidos, clave por formulario y
+  nunca junto con `--dev`.
+- Límites de tamaño de subida y de archivos en cola; cabeceras de protección.
+- Versiones de las dependencias fijadas, Dependabot, detección de secretos y `SECURITY.md`.
+- Vídeo tutorial reproducible dentro del README, en 1920×1200 y con música original.
+
+## 1.2.0
+
+- El modo claro u oscuro sigue en directo al de Windows hasta que se elige uno.
+- Primeros 33 tests automáticos (motor, app, modo compartir y página en un navegador real).
+- Primer vídeo tutorial.
+
+## 1.1.1
+
+- Modo compartir: se ocultan las opciones que no se pueden usar y la página ya no recibe rutas del ordenador anfitrión.
+- Corregido "1 listos" → "1 listo".
+- Las librerías y herramientas de terceros enlazan con su repositorio de GitHub.
+
+## 1.1.0
+
+- Funciona sin internet: [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía vienen incluidos.
+- Nuevo `Abrir en Windows.bat` (sin [WSL](https://github.com/microsoft/WSL)); el lanzador de [WSL](https://github.com/microsoft/WSL) pasa a llamarse `Abrir en WSL.bat`.
+- README con capturas de pantalla.
+
+## 1.0.0
+
+Primera versión pública:
+
+- Saca el texto de PDF e imágenes (PNG, JPG, JFIF, BMP, GIF, WEBP, TIFF) con [Tesseract](https://github.com/tesseract-ocr/tesseract) y lo guarda en `.md`, `.txt`
+  y `.epub` con el mismo nombre que el original.
+- Archivos sueltos o carpetas enteras (con subcarpetas); los PDF con texto se leen al instante y las páginas escaneadas
+  pasan por OCR en paralelo; los marcadores del PDF se convierten en capítulos del EPUB.
+- Aviso de confianza baja, cancelar, ver y copiar el texto, descargar todo en `.zip`.
+- Modo claro y oscuro, alto contraste, letra grande, de 320 a 1440 px.
+- Modo compartir por un túnel con clave.
+- Licencia MIT.
