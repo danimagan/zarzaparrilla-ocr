@@ -55,3 +55,7 @@ python app.py
 - La interfaz carga Tailwind, Alpine y la tipografía desde CDN: necesita internet (el OCR no).
 - La letra manuscrita y las fotos muy malas se leen mal; la app lo avisa.
 - El EPUB contiene solo texto, sin las imágenes del original.
+
+## Licencia
+
+[MIT](LICENSE). Los modelos de idioma de `tessdata/` son de Tesseract y tienen su propia licencia (Apache 2.0).
