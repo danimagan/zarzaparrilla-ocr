@@ -26,8 +26,11 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "ocr" / "scripts"))
 import ocr  # noqa: E402
 
-UPLOADS = ROOT / ".uploads"
-DROP_OUTPUT = ROOT / "texto-extraido"
+# Dónde quedan las subidas y los resultados de los archivos soltados. Los tests usan
+# ZZ_DATA_DIR para trabajar en una carpeta temporal sin tocar la del usuario.
+DATA_DIR = Path(os.environ.get("ZZ_DATA_DIR") or ROOT)
+UPLOADS = DATA_DIR / ".uploads"
+DROP_OUTPUT = DATA_DIR / "texto-extraido"
 OUT_DIRNAME = ocr.OUT_DIRNAME
 HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
 DEV = "--dev" in sys.argv

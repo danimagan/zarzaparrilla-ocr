@@ -19,8 +19,10 @@ Desde PowerShell, antepón `wsl --cd . -e`. En Windows sin [WSL](https://github.
 Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirements.txt` la primera vez) y
 `Abrir en WSL.bat`. Los `.bat` llevan saltos de línea CRLF (`.gitattributes`).
 
-No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen de prueba con
-`ocr.py` y abre los resultados, o arranca la app y pruébala en el navegador.
+No hay build. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
+Cubren el motor, la API, el modo compartir y la página en un navegador real con Playwright, y usan
+carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
+test cuando arregles un fallo o cambies un comportamiento.
 
 ## Arquitectura
 

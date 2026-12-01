@@ -2,6 +2,7 @@
 .venv/
 .venv-wsl/
 __pycache__/
+.pytest_cache/
 *.pyc
 
 # Datos de uso y pruebas locales

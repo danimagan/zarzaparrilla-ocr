@@ -27,6 +27,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 - [Compartir la app con otra persona](#compartir-la-app-con-otra-persona)
 - [Usarla desde la terminal](#usarla-desde-la-terminal)
 - [Usarla con Claude Code](#usarla-con-claude-code)
+- [Tests](#tests)
 - [Problemas frecuentes](#problemas-frecuentes)
 - [Limitaciones](#limitaciones)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -282,6 +283,25 @@ carpeta del proyecto y pídele, por ejemplo, *"saca el texto de esta captura"* o
 de esta carpeta"*. Usa el mismo motor que la app y, si [Tesseract](https://github.com/tesseract-ocr/tesseract) no puede leer algo (letra a mano, fotos
 malas), Claude lo transcribe con su visión.
 
+## Tests
+
+Para quien modifique el código: el proyecto tiene tests automáticos con [pytest](https://github.com/pytest-dev/pytest) y [Playwright](https://github.com/microsoft/playwright-python). Comprueban
+el motor de OCR, la app (subir, leer carpetas, nombres repetidos, descargas, modo compartir) y la página en un
+navegador real (que funcione sin internet, el tema, los anchos de 320 a 1440 px).
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pytest
+```
+
+En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.txt` y `.venv-wsl/bin/python -m pytest`
+(o `.venv/bin/...`).
+
+- Los tests usan carpetas temporales: no tocan tus resultados de `texto-extraido`.
+- Los de la página usan Chrome o Edge si están instalados. Si no hay ninguno, instala el navegador de
+  [Playwright](https://github.com/microsoft/playwright-python) con `python -m playwright install chromium`.
+- Sin [Tesseract](https://github.com/tesseract-ocr/tesseract), los tests que leen imágenes se saltan.
+
 ## Problemas frecuentes
 
 - **"Falta el lector de texto ([Tesseract](https://github.com/tesseract-ocr/tesseract))".** [Tesseract](https://github.com/tesseract-ocr/tesseract) no está instalado o la app no lo encuentra.
@@ -318,6 +338,7 @@ malas), Claude lo transcribe con su visión.
 | `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) |
 | `Abrir en Windows.bat` | Lanzador de doble clic para Windows |
 | `Abrir en WSL.bat` | Lanzador de doble clic para Windows con [WSL](https://github.com/microsoft/WSL) |
+| `tests/`, `pytest.ini`, `requirements-dev.txt` | Tests automáticos y lo que necesitan |
 | `requirements.txt` | Paquetes de [Python](https://github.com/python/cpython) que necesita la app |
 | `.claude/skills/ocr/` | Skill de [Claude Code](https://github.com/anthropics/claude-code) con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |

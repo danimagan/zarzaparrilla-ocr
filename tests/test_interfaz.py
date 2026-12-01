@@ -1,0 +1,120 @@
+"""La página en un navegador real (Playwright): sin internet, subir y leer, tema y modo compartir.
+
+Usa Chrome o Edge si están instalados; si no, el Chromium de Playwright
+(python -m playwright install chromium). Sin Playwright, estos tests se saltan.
+"""
+import re
+
+import pytest
+
+playwright = pytest.importorskip("playwright.sync_api")
+expect = playwright.expect
+OSCURO = re.compile(r"(^|\s)dark(\s|$)")  # la clase "dark" en <html>, entre otras
+
+
+@pytest.fixture(scope="session")
+def navegador():
+    with playwright.sync_playwright() as p:
+        for opciones in ({"channel": "chrome"}, {"channel": "msedge"}, {}):
+            try:
+                browser = p.chromium.launch(**opciones)
+                break
+            except Exception:
+                continue
+        else:
+            pytest.skip("No hay ningún navegador para Playwright")
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def pagina(navegador, servidor):
+    servidor.limpiar()
+    context = navegador.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light")
+    page = context.new_page()
+    yield page
+    context.close()
+
+
+def test_funciona_sin_internet(pagina, servidor):
+    fuera = []
+
+    def solo_local(route):
+        if route.request.url.startswith(servidor.base):
+            route.continue_()
+        else:
+            fuera.append(route.request.url)
+            route.abort()
+
+    pagina.route("**/*", solo_local)
+    pagina.goto(servidor.base)
+    expect(pagina.get_by_text("Suelta aquí tus archivos")).to_be_visible()  # Alpine funciona
+    assert fuera == []
+    assert pagina.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(246, 247, 250)"  # Tailwind
+    pagina.evaluate("document.fonts.ready")
+    assert pagina.evaluate("document.fonts.check('800 20px \"Atkinson Hyperlegible Next\"')")
+    assert pagina.evaluate("[...document.fonts].some(f => f.status === 'loaded')")
+
+
+def test_subir_ver_y_copiar(pagina, servidor, muestras):
+    pagina.goto(servidor.base)
+    pagina.set_input_files("#files", str(muestras["texto"]))
+    azulejo = pagina.locator("li.tile", has_text="aviso.pdf")
+    expect(azulejo.get_by_text("Listo", exact=True)).to_be_visible(timeout=30_000)
+    expect(pagina.get_by_text("1 listo", exact=True)).to_be_visible()
+    with pagina.expect_download() as descarga:
+        azulejo.get_by_role("link", name="Descargar aviso.pdf en Markdown").click()
+    assert descarga.value.suggested_filename == "aviso.md"
+
+    azulejo.get_by_role("button", name="Ver el texto de aviso.pdf").click()
+    expect(pagina.locator("#viewer")).to_contain_text("lugar de la Mancha")
+    expect(pagina.get_by_role("heading", name="3 · Texto de aviso.pdf")).to_be_visible()
+
+
+def test_rechaza_lo_no_compatible(pagina, servidor, muestras):
+    pagina.goto(servidor.base)
+    pagina.set_input_files("#files", str(muestras["no_compatible"]))
+    expect(pagina.get_by_role("alert")).to_contain_text("notas.docx")
+
+
+def test_tema_sigue_a_windows_hasta_elegir_uno(pagina, servidor):
+    html = pagina.locator("html")
+    pagina.goto(servidor.base)
+    expect(html).not_to_have_class(OSCURO)
+
+    pagina.emulate_media(color_scheme="dark")  # Windows pasa a oscuro, sin recargar
+    expect(html).to_have_class(OSCURO)
+    expect(pagina.get_by_role("button", name="Cambiar a modo claro")).to_be_visible()
+
+    pagina.get_by_role("button", name="Cambiar a modo claro").click()  # elección propia
+    expect(html).not_to_have_class(OSCURO)
+    pagina.emulate_media(color_scheme="light")
+    pagina.emulate_media(color_scheme="dark")
+    expect(html).not_to_have_class(OSCURO)
+
+    pagina.reload()  # la elección se recuerda
+    expect(html).not_to_have_class(OSCURO)
+
+
+def test_sin_desbordes_de_320_a_1440(pagina, servidor):
+    pagina.goto(servidor.base)
+    for ancho in (320, 375, 768, 1024, 1440):
+        pagina.set_viewport_size({"width": ancho, "height": 900})
+        assert pagina.evaluate("document.documentElement.scrollWidth") <= ancho, ancho
+
+
+def test_compartir_oculta_lo_que_no_funciona(navegador, servidor_compartido, muestras):
+    context = navegador.new_context(viewport={"width": 1280, "height": 900})
+    pagina = context.new_page()
+    try:
+        pagina.goto(servidor_compartido.url("/"))
+        expect(pagina.get_by_text("Suelta aquí tus archivos")).to_be_visible()
+        expect(pagina.get_by_text("O lee una carpeta entera")).to_be_hidden()
+        pagina.set_input_files("#files", str(muestras["texto"]))
+        expect(pagina.get_by_role("link", name="Descargar todo")).to_be_visible(timeout=30_000)
+        expect(pagina.get_by_role("button", name="Abrir carpeta")).to_be_hidden()
+        texto = pagina.locator("body").inner_text()
+        assert str(servidor_compartido.datos) not in texto
+        assert "quien te ha compartido la app" in texto
+    finally:
+        context.close()
