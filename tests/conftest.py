@@ -24,6 +24,12 @@ TOOLS, LANGS = ocr.detect_tools()
 HAS_TESSERACT = bool(TOOLS["tesseract"])
 needs_tesseract = pytest.mark.skipif(not HAS_TESSERACT, reason="Tesseract no está instalado")
 
+
+def pytest_sessionstart(session):
+    # En GitHub Actions no se salta nada: si falta Tesseract, es un error del flujo de tests
+    if os.environ.get("CI") and not HAS_TESSERACT:
+        raise pytest.UsageError("Tesseract no está instalado en el entorno de CI")
+
 TEXTO_PDF = ("En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo "
              "que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.")
 

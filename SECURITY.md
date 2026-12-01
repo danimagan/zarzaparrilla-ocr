@@ -72,7 +72,8 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - Detección de secretos (contraseñas, tokens) y bloqueo de subidas que los contengan.
 - La rama `main` está protegida: no se puede borrar ni reescribir su historial.
 - Las protecciones de esta lista se comprueban con tests automáticos (`tests/test_seguridad.py`,
-  `tests/test_compartir.py`).
+  `tests/test_compartir.py`), que GitHub Actions ejecuta en cada cambio y en cada actualización de
+  dependencias. El flujo de tests solo tiene permisos de lectura y usa acciones fijadas a un commit concreto.
 
 ## Recomendaciones para quien comparte la app
 

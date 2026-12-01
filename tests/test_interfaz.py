@@ -3,6 +3,7 @@
 Usa Chrome o Edge si están instalados; si no, el Chromium de Playwright
 (python -m playwright install chromium). Sin Playwright, estos tests se saltan.
 """
+import os
 import re
 
 import pytest
@@ -22,6 +23,8 @@ def navegador():
             except Exception:
                 continue
         else:
+            if os.environ.get("CI"):  # en GitHub Actions estos tests tienen que ejecutarse
+                pytest.fail("No hay ningún navegador para Playwright")
             pytest.skip("No hay ningún navegador para Playwright")
         yield browser
         browser.close()

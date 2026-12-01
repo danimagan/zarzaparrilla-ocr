@@ -1,5 +1,7 @@
 # Zarzaparrilla OCR
 
+[![Tests](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml)
+
 Saca el texto de tus PDF, fotos y capturas de pantalla, y lo guarda con el mismo nombre en tres formatos:
 **Markdown (.md)**, **texto plano (.txt)** y **libro electrónico (.epub)**.
 
@@ -328,6 +330,8 @@ En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.
 - Los de la página usan Chrome o Edge si están instalados. Si no hay ninguno, instala el navegador de
   [Playwright](https://github.com/microsoft/playwright-python) con `python -m playwright install chromium`.
 - Sin [Tesseract](https://github.com/tesseract-ocr/tesseract), los tests que leen imágenes se saltan.
+- En GitHub se ejecutan solos, en Windows y en Ubuntu, en cada cambio y en cada actualización que propone
+  [Dependabot](https://github.com/dependabot) (`.github/workflows/tests.yml`). Allí no se salta ninguno.
 
 ## Problemas frecuentes
 
