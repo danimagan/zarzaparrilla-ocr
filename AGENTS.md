@@ -46,6 +46,10 @@ test cuando arregles un fallo o cambies un comportamiento.
   nombre. Volver a convertir el mismo original reemplaza su resultado.
 - **Fidelidad**: el texto extraído no se resume, no se corrige y no se inventa. Si la confianza es
   baja, la app lo avisa en lugar de ocultarlo.
+- **Seguridad**: lee `SECURITY.md` antes de tocar `app.py`. Todas las rutas pasan por `guard()`: no añadas
+  excepciones. Las órdenes nuevas van por POST (así heredan la protección CSRF) y, si tocan el disco del
+  anfitrión, se añaden a `SHARE_BLOCKED`. Si cambias una medida de seguridad, actualiza `SECURITY.md` y
+  `tests/test_seguridad.py`.
 - **Sin servicios en la nube** ni IA de pago en la app. El OCR y la interfaz tienen que funcionar sin internet.
 - **Interfaz**: español cercano y sin jerga ("Suelta aquí tus archivos", no "Upload"). Letra grande,
   contraste AA como mínimo, modo claro y oscuro, de 320 px a 1440 px. Antes de tocar la interfaz,

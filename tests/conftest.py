@@ -84,23 +84,39 @@ def _escribir(path, data):
 
 # ---------- Servidor de la app ----------
 
+CLAVE = "clave-de-prueba-bastante-larga"
+
 def _puerto_libre():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
 
 
+class _SinRedirecciones(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_sin_redirecciones = urllib.request.build_opener(_SinRedirecciones)
+
+
+def entorno(port, datos, share="", extra=None):
+    env = {**os.environ, "PORT": str(port), "ZZ_DATA_DIR": str(datos), "PYTHONIOENCODING": "utf-8",
+           "PYTHONUNBUFFERED": "1"}
+    env.pop("SHARE", None)
+    if share:
+        env["SHARE"] = share
+    env.update(extra or {})
+    return env
+
+
 class Servidor:
-    def __init__(self, datos, share=""):
+    def __init__(self, datos, share="", extra_env=None):
         self.datos = Path(datos)
         self.share = share
         self.port = _puerto_libre()
         self.base = f"http://127.0.0.1:{self.port}"
-        env = {**os.environ, "PORT": str(self.port), "ZZ_DATA_DIR": str(self.datos),
-               "PYTHONIOENCODING": "utf-8"}
-        env.pop("SHARE", None)
-        if share:
-            env["SHARE"] = share
+        env = entorno(self.port, self.datos, share, extra_env)
         self.log = open(self.datos / "servidor.log", "w", encoding="utf-8")
         self.proc = subprocess.Popen([sys.executable, "app.py", "--no-browser"], cwd=ROOT, env=env,
                                      stdout=self.log, stderr=subprocess.STDOUT)
@@ -121,11 +137,12 @@ class Servidor:
         sep = "&" if "?" in path else "?"
         return self.base + path + (f"{sep}key={self.share}" if self.share else "")
 
-    def pedir(self, method, path, data=None, headers=None, con_clave=True):
+    def pedir(self, method, path, data=None, headers=None, con_clave=True, redirigir=True):
         url = self.url(path) if con_clave else self.base + path
         req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+        abrir = urllib.request.urlopen if redirigir else _sin_redirecciones.open
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with abrir(req, timeout=30) as r:
                 return r.status, r.read(), dict(r.headers)
         except urllib.error.HTTPError as e:
             return e.code, e.read(), dict(e.headers)
@@ -138,7 +155,7 @@ class Servidor:
         status, raw, _ = self.pedir(method, path, data, {"Content-Type": "application/json"}, **kw)
         return status, json.loads(raw) if raw.strip().startswith((b"{", b"[")) else raw
 
-    def subir(self, *paths):
+    def subir(self, *paths, headers=None):
         boundary = uuid.uuid4().hex
         body = b""
         for p in paths:
@@ -148,8 +165,9 @@ class Servidor:
             body += p.read_bytes() + b"\r\n"
         body += f"--{boundary}--\r\n".encode()
         status, raw, _ = self.pedir("POST", "/api/upload", body,
-                                    {"Content-Type": f"multipart/form-data; boundary={boundary}"})
-        return status, json.loads(raw)
+                                    {"Content-Type": f"multipart/form-data; boundary={boundary}",
+                                     **(headers or {})})
+        return status, json.loads(raw) if raw.strip().startswith(b"{") else raw
 
     def esperar_trabajos(self, timeout=120):
         fin = time.time() + timeout
@@ -182,6 +200,6 @@ def servidor(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def servidor_compartido(tmp_path_factory):
-    s = Servidor(tmp_path_factory.mktemp("datos-compartido"), share="clave-de-prueba")
+    s = Servidor(tmp_path_factory.mktemp("datos-compartido"), share=CLAVE)
     yield s
     s.parar()

@@ -1,0 +1,8 @@
+# Avisos y propuestas de actualización de las dependencias de Python (requirements*.txt)
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

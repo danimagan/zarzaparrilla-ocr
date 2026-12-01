@@ -32,6 +32,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 - [Problemas frecuentes](#problemas-frecuentes)
 - [Limitaciones](#limitaciones)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [Seguridad](#seguridad)
 - [Licencia](#licencia)
 
 ## Vídeo tutorial
@@ -207,21 +208,23 @@ La primera imagen de este README muestra la app en modo oscuro.
 ## Compartir la app con otra persona
 
 Puedes dejar que alguien use la app desde su navegador, a través de internet, sin instalar nada. La app
-sigue funcionando en tu ordenador y se protege con una clave que eliges tú.
+sigue funcionando en tu ordenador y se protege con una clave.
 
 1. Instala un túnel como [ngrok](https://ngrok.com/download) (cuenta gratuita) o
    [cloudflared](https://github.com/cloudflare/cloudflared).
-2. Arranca la app con la variable `SHARE` y una clave larga y difícil de adivinar:
+2. Arranca la app con `SHARE=auto`: la app genera una clave segura y la muestra en la ventana negra.
 
    ```powershell
    # Windows (PowerShell, en la carpeta del proyecto)
-   $env:SHARE = 'una-clave-larga'; & '.\Abrir en Windows.bat' --no-browser
+   $env:SHARE = 'auto'; & '.\Abrir en Windows.bat' --no-browser
    ```
 
    ```bash
    # WSL (terminal de Ubuntu). En Linux o macOS, usa .venv/bin/python
-   SHARE='una-clave-larga' .venv-wsl/bin/python app.py --no-browser
+   SHARE=auto .venv-wsl/bin/python app.py --no-browser
    ```
+
+   Si prefieres tu propia clave, ponla en lugar de `auto`: tiene que tener al menos 16 caracteres.
 
 3. En otra terminal, abre el túnel hacia el puerto 5000:
 
@@ -232,7 +235,8 @@ sigue funcionando en tu ordenador y se protege con una clave que eliges tú.
    ```
 
 4. Envía a la otra persona la dirección `https://…` que muestra el túnel y, por otro canal, la clave.
-   Al entrar, la app le pide la clave y la recuerda durante 24 horas.
+   Al entrar, la app le pide la clave en un formulario y la recuerda durante 24 horas. Tras 10 claves
+   equivocadas en un minuto, deja de aceptar claves durante un minuto.
 
 Mientras compartes:
 - **Lectura de carpetas desactivada:** nadie puede leer carpetas de tu equipo ni abrir el Explorador.
@@ -240,6 +244,9 @@ Mientras compartes:
 - **Panel compartido:** todas las personas conectadas ven el mismo panel y pueden descargar todos los
   resultados. Compártela solo con gente de confianza.
 - **Para cerrar el acceso,** apaga el túnel o la app.
+- **El modo desarrollo (`--dev`) no se puede usar al compartir.**
+
+Todas las medidas de seguridad, y cómo avisar de un fallo, están en [SECURITY.md](SECURITY.md).
 
 ## Usarla desde la terminal
 
@@ -356,6 +363,12 @@ En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
 | `docs/capturas/`, `docs/video/` | Capturas de pantalla y vídeo tutorial de este README |
+
+## Seguridad
+
+La app solo atiende a tu propio equipo y rechaza las órdenes que lleguen desde otras webs. Las medidas de
+protección, las recomendaciones para compartirla y cómo avisar de un fallo de forma privada están en
+[SECURITY.md](SECURITY.md).
 
 ## Licencia
 

@@ -9,6 +9,7 @@ import hmac
 import io
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -16,10 +17,11 @@ import time
 import uuid
 import webbrowser
 import zipfile
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from flask import (Flask, Response, abort, g, jsonify, request, send_file,
+from flask import (Flask, Response, abort, g, jsonify, redirect, request, send_file,
                    send_from_directory)
 
 ROOT = Path(__file__).resolve().parent
@@ -36,10 +38,21 @@ HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
 DEV = "--dev" in sys.argv
 # Modo compartir: SHARE=<clave> abre la app a través de un túnel (p. ej. ngrok).
 # Pide esa clave, y desactiva lo que tocaría el disco de este equipo.
+# SHARE=auto genera una clave aleatoria y la muestra al arrancar.
 SHARE_KEY = os.environ.get("SHARE") or ""
+if SHARE_KEY.lower() == "auto":
+    SHARE_KEY = secrets.token_urlsafe(18)
 SHARE = bool(SHARE_KEY)
+SHARE_MIN_KEY = 16
 # Endpoints que acceden al disco del anfitrión: se bloquean al compartir
 SHARE_BLOCKED = {"folder", "pick_folder", "open_folder"}
+# Intentos de clave fallidos: como mucho LOGIN_MAX_FAILS por LOGIN_WINDOW segundos (en total,
+# porque tras un túnel todas las peticiones llegan desde 127.0.0.1)
+LOGIN_MAX_FAILS, LOGIN_WINDOW = 10, 60
+login_fails = deque()
+# Límites de subida: más estrictos al compartir, porque suben personas de fuera
+MAX_UPLOAD_MB = int(os.environ.get("ZZ_MAX_UPLOAD_MB") or (300 if SHARE else 2048))
+MAX_PENDING = 30 if SHARE else 1000
 # En WSL la app corre en Linux, pero el usuario ve y escribe rutas de Windows
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
 
@@ -60,7 +73,7 @@ def to_display(path):
     return str(path)
 
 app = Flask(__name__, static_folder=None)
-app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 ** 3  # PDFs pesados
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 ** 2  # por petición de subida
 
 TOOLS, LANGS = ocr.detect_tools()
 LANG, MISSING_LANGS = ocr.pick_langs("spa+eng", LANGS) if TOOLS["tesseract"] else ("", [])
@@ -187,17 +200,47 @@ LOGIN_HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8">
         border:1px solid #6F8AE6;background:#0E1E52;color:#EEF1FA;margin-bottom:12px}
   button{width:100%;padding:12px;font-size:1rem;font-weight:700;border:0;border-radius:8px;
          background:#3355C9;color:#fff;cursor:pointer}
+  .error{color:#F6C26B;font-weight:700}
 </style></head><body>
-<form method="get" action="/">
+<form method="post" action="/">
   <h1>Zarzaparrilla OCR</h1>
   <p>Introduce la clave de acceso para probar la aplicación.</p>
-  <input type="password" name="key" placeholder="Clave de acceso" autofocus>
+  {error}
+  <input type="password" name="key" placeholder="Clave de acceso" autocomplete="current-password" autofocus>
   <button type="submit">Entrar</button>
 </form></body></html>"""
 
 
+def login_page(error="", status=200):
+    msg = f'<p class="error" role="alert">{error}</p>' if error else ""
+    return Response(LOGIN_HTML.replace("{error}", msg), status=status, mimetype="text/html")
+
+
+def same_origin():
+    """¿La petición viene de la propia página? Bloquea las órdenes enviadas desde otras webs (CSRF).
+
+    Los navegadores indican el origen con Sec-Fetch-Site u Origin. Los clientes que no son un
+    navegador (curl, los tests) no envían ninguna de las dos y no corren el riesgo de CSRF.
+    """
+    site = request.headers.get("Sec-Fetch-Site")
+    if site:
+        return site in ("same-origin", "none")
+    origin = request.headers.get("Origin")
+    return not origin or urlsplit(origin).netloc == request.host
+
+
+def too_many_fails():
+    now = time.monotonic()
+    while login_fails and now - login_fails[0] > LOGIN_WINDOW:
+        login_fails.popleft()
+    return len(login_fails) >= LOGIN_MAX_FAILS
+
+
 @app.before_request
 def guard():
+    # Ninguna web ajena puede dar órdenes a la app (subir, cancelar, abrir carpetas...).
+    if request.method not in ("GET", "HEAD", "OPTIONS") and not same_origin():
+        abort(403)
     # Modo local (por defecto): solo este equipo.
     if not SHARE:
         host = (request.host or "").split(":")[0]
@@ -208,24 +251,47 @@ def guard():
     # Modo compartir: no dejar que nadie toque el disco de este equipo.
     if request.endpoint in SHARE_BLOCKED:
         abort(403)
-    # Acceso con clave compartida (por cookie o ?key=...).
-    provided = request.args.get("key") or request.cookies.get("share_key") or ""
-    if provided and hmac.compare_digest(provided, SHARE_KEY):
-        g.share_ok = True
-        return
+    # Clave: del formulario de acceso, de la cookie o de ?key= (para scripts).
+    if request.endpoint == "login":
+        provided = request.form.get("key", "")
+    else:
+        provided = request.args.get("key") or request.cookies.get("share_key") or ""
+    if provided:
+        # Con demasiados intentos fallidos se bloquea todo un rato, también la clave buena:
+        # así nadie puede seguir probando claves.
+        if too_many_fails():
+            if request.endpoint in ("index", "login"):
+                return login_page("Demasiados intentos. Espera un minuto y vuelve a probar.", 429)
+            abort(429)
+        if hmac.compare_digest(provided.encode(), SHARE_KEY.encode()):
+            g.share_ok = True
+            if request.endpoint == "index" and "key" in request.args:
+                return redirect("/", code=303)  # quitar la clave de la dirección
+            return
+        login_fails.append(time.monotonic())
+        if request.endpoint == "login":
+            return login_page("La clave no es correcta.", 401)
     # Sin clave válida: mostrar la pantalla de acceso; las APIs devuelven 403.
     if request.endpoint == "index":
-        return Response(LOGIN_HTML, mimetype="text/html")
+        return login_page()
     abort(403)
 
 
 @app.after_request
-def share_cookie(resp):
-    # Al validar por ?key=, recuerda la clave en una cookie para no repetirla.
+def security_headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")  # nadie puede meter la app dentro de otra web
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    # Con una clave válida, recordarla en una cookie para no repetirla.
     if SHARE and getattr(g, "share_ok", False):
         resp.set_cookie("share_key", SHARE_KEY, httponly=True, samesite="Lax",
                         secure=True, max_age=86400)
     return resp
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return jsonify({"error": f"Es demasiado grande: como máximo {MAX_UPLOAD_MB} MB de una vez."}), 413
 
 
 # ---------- Rutas ----------
@@ -233,6 +299,12 @@ def share_cookie(resp):
 @app.get("/")
 def index():
     return send_from_directory(ROOT / "static", "index.html")
+
+
+@app.post("/")
+def login():
+    """Formulario de acceso del modo compartir: si la clave es buena (lo comprueba guard), entrar."""
+    return redirect("/", code=303)
 
 
 @app.get("/static/<path:name>")
@@ -268,6 +340,11 @@ def upload():
     files = request.files.getlist("files")
     if not files:
         return jsonify({"error": "No ha llegado ningún archivo."}), 400
+    with lock:
+        pending = sum(j["state"] in ("queued", "working") for j in jobs.values())
+    if pending + len(files) > MAX_PENDING:
+        return jsonify({"error": f"Hay demasiados archivos esperando (como máximo {MAX_PENDING}). "
+                                 "Espera a que terminen y vuelve a probar."}), 429
     created, rejected = [], []
     for f in files:
         name = Path(f.filename or "archivo").name
@@ -425,7 +502,21 @@ def safe_name(name):
     return name or "archivo"
 
 
+def check_share_config():
+    """Al compartir por internet: clave larga y nunca el modo desarrollo (su depurador quedaría expuesto)."""
+    if not SHARE:
+        return
+    if DEV:
+        sys.exit("\n  No se puede usar --dev en modo compartir: el depurador quedaría abierto a internet.\n")
+    if len(SHARE_KEY) < SHARE_MIN_KEY:
+        sys.exit(f"\n  La clave de SHARE es demasiado corta: usa al menos {SHARE_MIN_KEY} caracteres,\n"
+                 f"  o SHARE=auto para que la app genere una. Por ejemplo: {secrets.token_urlsafe(18)}\n")
+
+
 if __name__ == "__main__":
+    check_share_config()
+    if SHARE and os.environ.get("SHARE", "").lower() == "auto":
+        print(f"\n  Modo compartir. Clave de acceso generada: {SHARE_KEY}")
     DROP_OUTPUT.mkdir(exist_ok=True)
     # Con el recargador de --dev hay un proceso vigilante y otro que sirve: cada uno hace lo suyo
     serving = not DEV or os.environ.get("WERKZEUG_RUN_MAIN") == "true"

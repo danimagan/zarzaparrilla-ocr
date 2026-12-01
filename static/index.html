@@ -233,6 +233,7 @@
     <p x-cloak x-show="uploading" class="mt-3 font-semibold" role="status">Subiendo archivos…</p>
     <p x-cloak x-show="rejected.length" class="mt-3 font-semibold text-red" role="alert"
        x-text="'Estos no se pueden leer (formato no compatible): ' + rejected.join(', ')"></p>
+    <p x-cloak x-show="uploadError" class="mt-3 font-semibold text-red" role="alert" x-text="uploadError"></p>
 
     <!-- Al compartir (SHARE) no se puede leer el disco del anfitrión: se oculta -->
     <form x-show="!status?.share" class="mt-6 border-t-[3px] border-line pt-5" @submit.prevent="readFolder()">
@@ -389,6 +390,7 @@ function app() {
     dragOver: false,
     uploading: false,
     rejected: [],
+    uploadError: "",
     folder: "",
     recursive: false,
     picking: false,
@@ -465,14 +467,17 @@ function app() {
     async upload(files) {
       if (!files.length) return;
       this.rejected = [];
+      this.uploadError = "";
       this.uploading = true;
       const form = new FormData();
       files.forEach((f) => form.append("files", f, f.name));
       try {
-        const res = await (await fetch("/api/upload", { method: "POST", body: form })).json();
-        this.rejected = res.rejected || [];
+        const r = await fetch("/api/upload", { method: "POST", body: form });
+        const res = await r.json().catch(() => ({}));
+        if (r.ok) this.rejected = res.rejected || [];
+        else this.uploadError = res.error || "No se han podido subir los archivos.";
       } catch (e) {
-        this.rejected = ["no se pudieron subir: ¿sigue abierta la ventana de la app?"];
+        this.uploadError = "No se han podido subir. Puede que sean demasiado grandes o que la ventana de la app esté cerrada.";
       }
       this.uploading = false;
       this.poll();
