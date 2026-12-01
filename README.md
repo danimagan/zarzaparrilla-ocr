@@ -24,6 +24,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 - [Instalación en Windows (la más sencilla)](#instalación-en-windows-la-más-sencilla)
 - [Instalación en Windows con WSL](#instalación-en-windows-con-wsl)
 - [Instalación en Linux o macOS](#instalación-en-linux-o-macos)
+- [Actualizar a una versión nueva](#actualizar-a-una-versión-nueva)
 - [Cómo se usa](#cómo-se-usa)
 - [Compartir la app con otra persona](#compartir-la-app-con-otra-persona)
 - [Usarla desde la terminal](#usarla-desde-la-terminal)
@@ -137,6 +138,18 @@ python3 -m venv .venv
 ```
 
 En Linux y macOS el botón **Abrir carpeta** no hace nada: abre a mano la carpeta `texto-extraido`.
+
+## Actualizar a una versión nueva
+
+1. Descarga la última versión desde [Releases](../../releases) y descomprímela **encima** de la carpeta
+   que ya tienes, aceptando reemplazar los archivos. Tus resultados de `texto-extraido` no se tocan.
+2. Ábrela como siempre:
+   - **`Abrir en Windows.bat`** detecta si han cambiado los paquetes de Python y, solo entonces, prepara de
+     nuevo su entorno (necesita internet esa vez).
+   - **Con WSL, Linux o macOS**, vuelve a instalar los paquetes:
+     `.venv-wsl/bin/pip install -r requirements.txt` (o `.venv/bin/pip ...`).
+
+Si usas git, basta con `git pull` en la carpeta del proyecto.
 
 ## Cómo se usa
 
