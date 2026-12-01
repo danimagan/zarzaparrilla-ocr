@@ -16,3 +16,6 @@ texto-extraido/
 .impeccable/questions/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Notas personales: no se suben
+prompts-para-ocr-wsl-claude.txt
