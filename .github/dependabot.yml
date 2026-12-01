@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # PyMuPDF 2.x arrastra onnxruntime, numpy y otros ~200 MB que la app no usa.
+      # Se siguen recibiendo las actualizaciones de 1.x (y las alertas de seguridad).
+      - dependency-name: "pymupdf"
+        versions: [">=2"]
 
   # Las acciones de GitHub del flujo de tests (.github/workflows/)
   - package-ecosystem: "github-actions"
