@@ -15,7 +15,7 @@ Estados que importan: sin herramientas ([Tesseract](https://github.com/tesseract
 
 THESIS: Cada archivo es un azulejo que se va pintando a medida que se lee. Rechaza el conversor típico de zona para soltar centrada + lista gris con barras de progreso.
 
-OWN-WORLD: Blanco esmaltado (#F6F7FA) con cobalto (#1F3A93) que ocupa zonas enteras (pestañas, botones, rejilla del panel) y cobalto noche (#0E1E52) como tinta. Ocre (#E0A42B) solo para "revisar" y verde (#2F7D5B) solo para "listo". Color plano, sin degradados ni sombras difusas. Doble filete cobalto como marco de placa de calle. Tipografía Atkinson Hyperlegible Next con texto base de 19–20 px. En modo oscuro, el fondo pasa a cobalto noche y los azulejos a esmalte oscuro.
+OWN-WORLD: Blanco esmaltado (#F6F7FA) con cobalto (#1F3A93) que ocupa zonas enteras (pestañas, botones, rejilla del panel) y cobalto noche (#0E1E52) como tinta. Ocre (#E0A42B) solo para "revisar" y verde (#2F7D5B) solo para "listo". Color plano, sin degradados ni sombras difusas. Doble filete cobalto como marco de placa de calle. Tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) con texto base de 19–20 px. En modo oscuro, el fondo pasa a cobalto noche y los azulejos a esmalte oscuro.
 
 STORY: El usuario entiende en un vistazo dónde soltar o qué carpeta indicar, ve cómo su archivo pasa de pendiente a pintado y descarga o copia el texto sin dudar.
 

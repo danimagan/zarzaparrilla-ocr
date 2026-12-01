@@ -26,13 +26,13 @@ Opciones útiles:
   El EPUB fluye como un libro y usa los marcadores del PDF como capítulos.
 - `--out-dir DIR`: dónde guardar los resultados (por defecto, `texto-extraido/` junto al original).
 - `--lang spa+eng`: idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract) (por defecto español + inglés).
-- `--searchable-pdf`: con OCRmyPDF, guarda además un PDF con texto seleccionable.
+- `--searchable-pdf`: con [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF), guarda además un PDF con texto seleccionable.
 - `--check`: solo muestra qué herramientas hay instaladas.
 
-El script prueba, por orden: capa de texto del PDF → OCRmyPDF → [Tesseract](https://github.com/tesseract-ocr/tesseract) → visión.
-Con PyMuPDF instalado decide página a página (texto incrustado o OCR) y hace el OCR en paralelo.
+El script prueba, por orden: capa de texto del PDF → [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF) → [Tesseract](https://github.com/tesseract-ocr/tesseract) → visión.
+Con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) instalado decide página a página (texto incrustado o OCR) y hace el OCR en paralelo.
 Los idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract) los busca en `TESSDATA_PREFIX`, luego en `tessdata/` en la raíz del
-proyecto (junto a `.claude/`) y luego en `~/.tessdata`. Funciona igual en Windows y en WSL.
+proyecto (junto a `.claude/`) y luego en `~/.tessdata`. Funciona igual en Windows y en [WSL](https://github.com/microsoft/WSL).
 Al final imprime un informe JSON con el `status` de cada archivo:
 
 | status | Qué hacer |
@@ -92,4 +92,4 @@ github.com/tesseract-ocr/tessdata_best (reconoce mejor las tildes que el modelo 
 `tessdata/` del proyecto, junto con una subcarpeta `configs/` que contenga los archivos `txt`
 (`tessedit_create_txt 1`) y `tsv` (`tessedit_create_tsv 1`).
 
-En WSL/Linux: `sudo apt-get install -y tesseract-ocr` y `pip install pymupdf` en un entorno virtual.
+En [WSL](https://github.com/microsoft/WSL)/Linux: `sudo apt-get install -y tesseract-ocr` y `pip install pymupdf` en un entorno virtual.

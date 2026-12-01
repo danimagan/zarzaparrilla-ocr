@@ -34,7 +34,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 
 ## Qué necesitas
 
-- **Python 3** con los paquetes `flask` y `pymupdf`.
+- **[Python](https://github.com/python/cpython) 3** con los paquetes `flask` y `pymupdf`.
 - **[Tesseract](https://github.com/tesseract-ocr/tesseract) OCR**, el programa que lee el texto de las imágenes.
 - Un navegador web.
 
@@ -45,7 +45,7 @@ Los modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract)
 en la carpeta `tessdata/`: no hace falta descargarlos.
 
 Para descargar el proyecto, entra en [Releases](../../releases), descarga **Source code (zip)** de la última
-versión y descomprímelo en una carpeta, por ejemplo `Documentos\zarzaparrilla-ocr`. Si usas git:
+versión y descomprímelo en una carpeta, por ejemplo `Documentos\zarzaparrilla-ocr`. Si usas [git](https://github.com/git/git):
 
 ```bash
 git clone https://github.com/danimagan/zarzaparrilla-ocr.git
@@ -53,7 +53,7 @@ git clone https://github.com/danimagan/zarzaparrilla-ocr.git
 
 ## Instalación en Windows (la más sencilla)
 
-1. **Instala Python** desde [python.org](https://www.python.org/downloads/). En el instalador, marca
+1. **Instala [Python](https://github.com/python/cpython)** desde [python.org](https://www.python.org/downloads/). En el instalador, marca
    *Add python.exe to PATH*.
 2. **Instala [Tesseract](https://github.com/tesseract-ocr/tesseract).** Descarga el instalador de
    [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki) o, en PowerShell:
@@ -66,7 +66,7 @@ git clone https://github.com/danimagan/zarzaparrilla-ocr.git
    el inglés ya vienen con el proyecto.
 
 3. **Ábrela** con doble clic en **`Abrir en Windows.bat`**, en la carpeta del proyecto. La primera vez tarda
-   un poco más: crea un entorno de Python en la carpeta `.venv` e instala Flask y PyMuPDF (necesita internet).
+   un poco más: crea un entorno de [Python](https://github.com/python/cpython) en la carpeta `.venv` e instala [Flask](https://github.com/pallets/flask) y [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (necesita internet).
    Las siguientes veces se abre al momento, sin conexión.
 
    Se abre una ventana negra y, enseguida, la app en tu navegador en http://127.0.0.1:5000.
@@ -81,11 +81,11 @@ pip install -r requirements.txt
 python app.py
 ```
 
-## Instalación en Windows con WSL
+## Instalación en Windows con [WSL](https://github.com/microsoft/WSL)
 
-WSL permite ejecutar Ubuntu dentro de Windows. Usa esta opción si ya trabajas con WSL.
+[WSL](https://github.com/microsoft/WSL) permite ejecutar Ubuntu dentro de Windows. Usa esta opción si ya trabajas con [WSL](https://github.com/microsoft/WSL).
 
-1. **Instala WSL**, si no lo tienes. Abre PowerShell como administrador, ejecuta lo siguiente y reinicia el equipo:
+1. **Instala [WSL](https://github.com/microsoft/WSL)**, si no lo tienes. Abre PowerShell como administrador, ejecuta lo siguiente y reinicia el equipo:
 
    ```powershell
    wsl --install
@@ -93,13 +93,13 @@ WSL permite ejecutar Ubuntu dentro de Windows. Usa esta opción si ya trabajas c
 
    Al terminar, abre **Ubuntu** desde el menú Inicio y crea tu usuario de Linux.
 
-2. **Instala [Tesseract](https://github.com/tesseract-ocr/tesseract) y Python** en la terminal de Ubuntu:
+2. **Instala [Tesseract](https://github.com/tesseract-ocr/tesseract) y [Python](https://github.com/python/cpython)** en la terminal de Ubuntu:
 
    ```bash
    sudo apt-get update && sudo apt-get install -y tesseract-ocr python3-venv python3-pip
    ```
 
-3. **Prepara la app.** Entra en la carpeta del proyecto. En WSL, el disco `C:` está en `/mnt/c`; por ejemplo,
+3. **Prepara la app.** Entra en la carpeta del proyecto. En [WSL](https://github.com/microsoft/WSL), el disco `C:` está en `/mnt/c`; por ejemplo,
    `C:\Users\tu-nombre\Documents\zarzaparrilla-ocr` es `/mnt/c/Users/tu-nombre/Documents/zarzaparrilla-ocr`.
 
    ```bash
@@ -197,7 +197,7 @@ Puedes dejar que alguien use la app desde su navegador, a través de internet, s
 sigue funcionando en tu ordenador y se protege con una clave que eliges tú.
 
 1. Instala un túnel como [ngrok](https://ngrok.com/download) (cuenta gratuita) o
-   [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
+   [cloudflared](https://github.com/cloudflare/cloudflared).
 2. Arranca la app con la variable `SHARE` y una clave larga y difícil de adivinar:
 
    ```powershell
@@ -241,7 +241,7 @@ El motor de OCR también funciona sin la página web. En Windows, con el entorno
 .venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py "$HOME\Documents\Escaneos" --format all
 ```
 
-En WSL, desde la terminal de Ubuntu:
+En [WSL](https://github.com/microsoft/WSL), desde la terminal de Ubuntu:
 
 ```bash
 # Qué herramientas encuentra (Tesseract, idiomas, PyMuPDF…)
@@ -260,7 +260,7 @@ En Linux o macOS, cambia `.venv-wsl/bin/python` por `.venv/bin/python`.
 | `--out-dir CARPETA` | Dónde guardar los resultados. Por defecto, `texto-extraido/` junto al original. |
 | `--lang spa+eng` | Idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract). Por defecto, español e inglés. |
 | `--min-conf 60` | Confianza mínima (0–100); por debajo, el archivo se marca para revisar. |
-| `--searchable-pdf` | Guarda además un PDF con texto seleccionable. Necesita [OCRmyPDF](https://ocrmypdf.readthedocs.io/). |
+| `--searchable-pdf` | Guarda además un PDF con texto seleccionable. Necesita [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF). |
 | `--check` | Solo muestra qué herramientas hay instaladas. |
 
 Al terminar imprime un informe JSON con el resultado de cada archivo.
@@ -270,13 +270,13 @@ Opciones del servidor (`app.py`):
 | Opción | Para qué sirve |
 |---|---|
 | `--no-browser` | No abre el navegador al arrancar. |
-| `--dev` | Recarga la página sola al editar `static/` y el servidor al editar el código Python. |
+| `--dev` | Recarga la página sola al editar `static/` y el servidor al editar el código [Python](https://github.com/python/cpython). |
 | `PORT=5001` (variable de entorno) | Usa otro puerto si el 5000 está ocupado. |
 | `SHARE=clave` (variable de entorno) | Modo compartir (ver arriba). |
 
-## Usarla con Claude Code
+## Usarla con [Claude Code](https://github.com/anthropics/claude-code)
 
-El proyecto incluye la skill `ocr` para [Claude Code](https://claude.com/claude-code). Abre Claude Code en la
+El proyecto incluye la skill `ocr` para [Claude Code](https://github.com/anthropics/claude-code). Abre [Claude Code](https://github.com/anthropics/claude-code) en la
 carpeta del proyecto y pídele, por ejemplo, *"saca el texto de esta captura"* o *"pasa a texto todos los PDF
 de esta carpeta"*. Usa el mismo motor que la app y, si [Tesseract](https://github.com/tesseract-ocr/tesseract) no puede leer algo (letra a mano, fotos
 malas), Claude lo transcribe con su visión.
@@ -285,15 +285,15 @@ malas), Claude lo transcribe con su visión.
 
 - **"Falta el lector de texto ([Tesseract](https://github.com/tesseract-ocr/tesseract))".** [Tesseract](https://github.com/tesseract-ocr/tesseract) no está instalado o la app no lo encuentra.
   Instálalo como se indica arriba y vuelve a abrir la app. Comprueba qué detecta con `ocr.py --check`.
-- **`Abrir en Windows.bat` dice que no encuentra Python.** Instálalo desde python.org marcando
+- **`Abrir en Windows.bat` dice que no encuentra [Python](https://github.com/python/cpython).** Instálalo desde python.org marcando
   *Add python.exe to PATH* y vuelve a abrirlo.
-- **`Abrir en Windows.bat` no puede instalar Flask y PyMuPDF.** La primera vez necesita internet. Si se cortó
+- **`Abrir en Windows.bat` no puede instalar [Flask](https://github.com/pallets/flask) y [PyMuPDF](https://github.com/pymupdf/PyMuPDF).** La primera vez necesita internet. Si se cortó
   a medias, borra la carpeta `.venv` y vuelve a abrirlo.
-- **La ventana negra de `Abrir en WSL.bat` se cierra o muestra un error.** Revisa que WSL esté instalado y que
-  la carpeta `.venv-wsl` exista dentro del proyecto (paso 3 de la instalación con WSL).
+- **La ventana negra de `Abrir en WSL.bat` se cierra o muestra un error.** Revisa que [WSL](https://github.com/microsoft/WSL) esté instalado y que
+  la carpeta `.venv-wsl` exista dentro del proyecto (paso 3 de la instalación con [WSL](https://github.com/microsoft/WSL)).
 - **El navegador no se abre solo.** Entra a mano en http://127.0.0.1:5000.
 - **El puerto 5000 está ocupado.** Arranca con otro puerto. En PowerShell:
-  `$env:PORT = '5001'; & '.\Abrir en Windows.bat'`. En WSL: `PORT=5001 .venv-wsl/bin/python app.py`.
+  `$env:PORT = '5001'; & '.\Abrir en Windows.bat'`. En [WSL](https://github.com/microsoft/WSL): `PORT=5001 .venv-wsl/bin/python app.py`.
 - **"No encuentro esa carpeta".** Escribe la ruta completa de Windows (`C:\...`) o usa **Examinar…**.
 - **"El PDF está protegido con contraseña".** Quita la contraseña del PDF y vuelve a intentarlo.
 - **Sale en ocre o con errores.** Prueba con una foto más nítida, recta y con buena luz, o con un escaneo de
@@ -312,13 +312,13 @@ malas), Claude lo transcribe con su visión.
 
 | Ruta | Qué es |
 |---|---|
-| `app.py` | Servidor local (Flask) y cola de trabajos |
-| `static/index.html` | Interfaz (HTML + Tailwind + Alpine.js, sin paso de compilación) |
-| `static/vendor/` | Copias locales de Tailwind, Alpine.js y la tipografía Atkinson Hyperlegible Next |
+| `app.py` | Servidor local ([Flask](https://github.com/pallets/flask)) y cola de trabajos |
+| `static/index.html` | Interfaz (HTML + [Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin paso de compilación) |
+| `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) |
 | `Abrir en Windows.bat` | Lanzador de doble clic para Windows |
-| `Abrir en WSL.bat` | Lanzador de doble clic para Windows con WSL |
-| `requirements.txt` | Paquetes de Python que necesita la app |
-| `.claude/skills/ocr/` | Skill de Claude Code con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
+| `Abrir en WSL.bat` | Lanzador de doble clic para Windows con [WSL](https://github.com/microsoft/WSL) |
+| `requirements.txt` | Paquetes de [Python](https://github.com/python/cpython) que necesita la app |
+| `.claude/skills/ocr/` | Skill de [Claude Code](https://github.com/anthropics/claude-code) con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
@@ -327,5 +327,5 @@ malas), Claude lo transcribe con su visión.
 ## Licencia
 
 [MIT](LICENSE). Los modelos de idioma de `tessdata/` son de [Tesseract](https://github.com/tesseract-ocr/tesseract) y tienen su propia licencia (Apache 2.0).
-Tailwind CSS y Alpine.js (MIT) y la tipografía Atkinson Hyperlegible Next (SIL OFL 1.1) incluyen sus licencias
+[Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) y [Alpine.js](https://github.com/alpinejs/alpine) (MIT) y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) (SIL OFL 1.1) incluyen sus licencias
 en `static/vendor/`.

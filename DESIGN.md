@@ -168,7 +168,7 @@ components:
 
 The interface is a wall of Spanish glazed tiles. Every file is one tile; its small square tesserae are its pages, and they turn from pale pending glaze to solid cobalt as each page is read. Cobalt is not an accent here: it fills whole zones (title tabs, primary buttons, the joints of the tile wall, the live status bar), the way cobalt fills an azulejo. The ground is white enamel; the ink is night cobalt. The page name sits in a street-name plaque with a double cobalt rule, the one ornamental gesture of the world.
 
-The density is calm and large. Body text is 19px, controls are at least 44px tall, and the type is Atkinson Hyperlegible Next throughout, because many of the people using it are older and read on a home PC. Color is flat and always means something: cobalt is read or actionable, pale pending glaze is waiting, ochre is caution, green is the word "Listo", red is failure. Nothing is decorated with gradients or soft shadows.
+The density is calm and large. Body text is 19px, controls are at least 44px tall, and the type is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) throughout, because many of the people using it are older and read on a home PC. Color is flat and always means something: cobalt is read or actionable, pale pending glaze is waiting, ochre is caution, green is the word "Listo", red is failure. Nothing is decorated with gradients or soft shadows.
 
 In dark mode the ground becomes night cobalt, tiles become dark enamel, and the joints lighten so the wall keeps its grid.
 
@@ -176,7 +176,7 @@ In dark mode the ground becomes night cobalt, tiles become dark enamel, and the 
 - Flat color in whole zones; cobalt carries both structure and meaning.
 - Square everywhere: no rounded corners on any surface or control.
 - Thick 3px cobalt rules as structure; 2px rules on controls.
-- One typeface (Atkinson Hyperlegible Next 400/600/800), 19px base, heavy 800 for every title and button.
+- One typeface ([Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) 400/600/800), 19px base, heavy 800 for every title and button.
 - Progress is shown as tesserae being glazed, not as progress bars.
 
 ## Colors
@@ -209,8 +209,8 @@ Dark mode remaps every role (`dark-*` tokens) rather than inverting: ground goes
 
 ## Typography
 
-**Display Font:** Atkinson Hyperlegible Next (with system-ui, Segoe UI, sans-serif)
-**Body Font:** Atkinson Hyperlegible Next (same stack)
+**Display Font:** [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) (with system-ui, Segoe UI, sans-serif)
+**Body Font:** [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) (same stack)
 
 **Character:** One legibility-first family does everything. Hierarchy comes from weight (800 against 400) and size, not from a second face.
 

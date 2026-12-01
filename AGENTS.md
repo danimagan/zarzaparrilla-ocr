@@ -6,7 +6,7 @@ sin conocimientos técnicos. Lee `README.md` para la visión general.
 
 ## Cómo se ejecuta
 
-La app corre dentro de **WSL (Ubuntu)**, aunque el usuario la abre desde Windows.
+La app corre dentro de **[WSL](https://github.com/microsoft/WSL) (Ubuntu)**, aunque el usuario la abre desde Windows.
 
 ```bash
 .venv-wsl/bin/python app.py          # http://127.0.0.1:5000
@@ -15,7 +15,7 @@ La app corre dentro de **WSL (Ubuntu)**, aunque el usuario la abre desde Windows
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py ARCHIVO --format all
 ```
 
-Desde PowerShell, antepón `wsl --cd . -e`. En Windows sin WSL, la app corre con `.venv\Scripts\python.exe app.py`.
+Desde PowerShell, antepón `wsl --cd . -e`. En Windows sin [WSL](https://github.com/microsoft/WSL), la app corre con `.venv\Scripts\python.exe app.py`.
 Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirements.txt` la primera vez) y
 `Abrir en WSL.bat`. Los `.bat` llevan saltos de línea CRLF (`.gitattributes`).
 
@@ -27,9 +27,9 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
 - `.claude/skills/ocr/scripts/ocr.py`: el **motor de OCR**. Lo comparten la skill `ocr` y la app,
   que lo importa directamente. Un cambio aquí afecta a las dos: mantén compatible su API
   (`detect_tools`, `pick_langs`, `extract`, `write_outputs`, `output_paths`…).
-- `app.py`: servidor Flask con una cola de trabajos en un hilo. Solo acepta peticiones locales.
-- `static/index.html`: toda la interfaz, en un solo archivo (Tailwind + Alpine.js, sin build).
-- `static/vendor/`: copias locales de Tailwind (navegador), Alpine.js y la tipografía. La interfaz no carga nada
+- `app.py`: servidor [Flask](https://github.com/pallets/flask) con una cola de trabajos en un hilo. Solo acepta peticiones locales.
+- `static/index.html`: toda la interfaz, en un solo archivo ([Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin build).
+- `static/vendor/`: copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss) (navegador), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía. La interfaz no carga nada
   de internet: no añadas CDN ni fuentes remotas; descarga el recurso aquí y anótalo en `static/vendor/README.md`.
 - `tessdata/`: modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (spa, eng, osd) incluidos en el repo. No los borres.
 - `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
@@ -37,7 +37,7 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
 
 ## Reglas que no se ven en el código
 
-- **Rutas de Windows ↔ WSL**: el usuario ve y escribe rutas `C:\...`. Usa `to_local()` y
+- **Rutas de Windows ↔ [WSL](https://github.com/microsoft/WSL)**: el usuario ve y escribe rutas `C:\...`. Usa `to_local()` y
   `to_display()` de `app.py`; nunca muestres una ruta `/mnt/c/...`.
 - **Nombres de salida**: mismo nombre que el original, solo cambia la extensión, en la subcarpeta
   `texto-extraido/`. Solo se numera (`factura (2).md`) cuando dos originales distintos comparten

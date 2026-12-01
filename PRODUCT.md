@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-HTML + Tailwind CSS (copia local en `static/vendor/`, sin build) + Alpine.js en el navegador; Python (Flask) como servidor local. Sin frameworks pesados. Elegido por el usuario en el encargo.
+HTML + [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (copia local en `static/vendor/`, sin build) + [Alpine.js](https://github.com/alpinejs/alpine) en el navegador; [Python](https://github.com/python/cpython) ([Flask](https://github.com/pallets/flask)) como servidor local. Sin frameworks pesados. Elegido por el usuario en el encargo.
 
 ## Users
 
