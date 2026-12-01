@@ -19,6 +19,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 
 ## Índice
 
+- [Vídeo tutorial](#vídeo-tutorial)
 - [Qué necesitas](#qué-necesitas)
 - [Instalación en Windows (la más sencilla)](#instalación-en-windows-la-más-sencilla)
 - [Instalación en Windows con WSL](#instalación-en-windows-con-wsl)
@@ -32,6 +33,16 @@ sin subir nada a internet, sin cuentas y sin límites.
 - [Limitaciones](#limitaciones)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Licencia](#licencia)
+
+## Vídeo tutorial
+
+Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar, leer una carpeta y el modo oscuro.
+
+[![Vídeo tutorial de Zarzaparrilla OCR (1:33)](docs/capturas/05-video.png)](docs/video/tutorial.webm)
+
+El vídeo está en [`docs/video/tutorial.webm`](docs/video/tutorial.webm) (8,6 MB, formato WebM). Si GitHub no lo
+reproduce, pulsa el botón de descarga (*Download raw file*) y ábrelo con Chrome, Edge, Firefox o el reproductor
+de Windows 11. Los archivos del vídeo son de ejemplo.
 
 ## Qué necesitas
 
@@ -344,7 +355,7 @@ En WSL, Linux o macOS: `.venv-wsl/bin/python -m pip install -r requirements-dev.
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
-| `docs/capturas/` | Capturas de pantalla de este README |
+| `docs/capturas/`, `docs/video/` | Capturas de pantalla y vídeo tutorial de este README |
 
 ## Licencia
 
