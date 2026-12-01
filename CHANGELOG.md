@@ -4,7 +4,7 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
-## Sin publicar
+## 1.3.2
 
 - Tests de accesibilidad con axe (WCAG 2.2 AA) en modo claro y oscuro, y recorrido completo con el teclado.
 - Corregido: la placa del título no mostraba el foco del teclado.
