@@ -188,8 +188,9 @@ y la **X** cierra el visor.
 
 ### Modo oscuro
 
-Pulsa **Modo oscuro** / **Modo claro** arriba a la derecha. La app recuerda tu elección. La primera imagen de
-este README muestra la app en modo oscuro.
+Al abrirla, la app usa el mismo modo que Windows (claro u oscuro) y cambia con él aunque esté abierta.
+Si prefieres otro, pulsa **Modo oscuro** / **Modo claro** arriba a la derecha: la app recuerda tu elección.
+La primera imagen de este README muestra la app en modo oscuro.
 
 ## Compartir la app con otra persona
 

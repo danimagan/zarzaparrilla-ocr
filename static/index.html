@@ -401,6 +401,7 @@ function app() {
 
     async init() {
       this.revealOnScroll();
+      this.followSystemTheme();
       try { this.status = await (await fetch("/api/status")).json(); } catch (e) {}
       this.poll();
       if (this.status?.dev) this.watchChanges();
@@ -422,6 +423,18 @@ function app() {
       this.dark = !this.dark;
       document.documentElement.classList.toggle("dark", this.dark);
       try { localStorage.setItem("zz-theme", this.dark ? "dark" : "light"); } catch (e) {}
+    },
+
+    // Mientras no se haya pulsado el botón de tema, seguir el modo de Windows en directo
+    followSystemTheme() {
+      const media = matchMedia("(prefers-color-scheme: dark)");
+      media.addEventListener("change", (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem("zz-theme"); } catch (err) {}
+        if (saved) return;
+        this.dark = e.matches;
+        document.documentElement.classList.toggle("dark", this.dark);
+      });
     },
 
     revealOnScroll() {
