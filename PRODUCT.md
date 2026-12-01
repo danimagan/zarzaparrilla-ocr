@@ -26,7 +26,7 @@ Usos principales:
 
 ## Positioning
 
-Es 100 % gratuito y local: nada sale del ordenador, no hay cuentas ni límites. Usa Tesseract (código abierto) en lugar de un servicio en la nube.
+Es 100 % gratuito y local: nada sale del ordenador, no hay cuentas ni límites. Usa [Tesseract](https://github.com/tesseract-ocr/tesseract) (código abierto) en lugar de un servicio en la nube.
 
 ## Operating Context
 

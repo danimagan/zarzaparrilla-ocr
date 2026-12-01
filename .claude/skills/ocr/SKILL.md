@@ -25,20 +25,20 @@ Opciones útiles:
 - `--format txt`, `--format epub` o `--format all` (md + txt + epub): por defecto Markdown.
   El EPUB fluye como un libro y usa los marcadores del PDF como capítulos.
 - `--out-dir DIR`: dónde guardar los resultados (por defecto, `texto-extraido/` junto al original).
-- `--lang spa+eng`: idiomas de Tesseract (por defecto español + inglés).
+- `--lang spa+eng`: idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract) (por defecto español + inglés).
 - `--searchable-pdf`: con OCRmyPDF, guarda además un PDF con texto seleccionable.
 - `--check`: solo muestra qué herramientas hay instaladas.
 
-El script prueba, por orden: capa de texto del PDF → OCRmyPDF → Tesseract → visión.
+El script prueba, por orden: capa de texto del PDF → OCRmyPDF → [Tesseract](https://github.com/tesseract-ocr/tesseract) → visión.
 Con PyMuPDF instalado decide página a página (texto incrustado o OCR) y hace el OCR en paralelo.
-Los idiomas de Tesseract los busca en `TESSDATA_PREFIX`, luego en `tessdata/` en la raíz del
+Los idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract) los busca en `TESSDATA_PREFIX`, luego en `tessdata/` en la raíz del
 proyecto (junto a `.claude/`) y luego en `~/.tessdata`. Funciona igual en Windows y en WSL.
 Al final imprime un informe JSON con el `status` de cada archivo:
 
 | status | Qué hacer |
 |---|---|
 | `ok` | Listo. El archivo ya está escrito en `output`. |
-| `low_confidence` | Tesseract lo escribió, pero con confianza media < 60. Revísalo con visión (paso 2) y corrige el archivo si hace falta. |
+| `low_confidence` | [Tesseract](https://github.com/tesseract-ocr/tesseract) lo escribió, pero con confianza media < 60. Revísalo con visión (paso 2) y corrige el archivo si hace falta. |
 | `needs_vision` | No hay OCR local, o no encontró texto. Transcríbelo tú con visión (paso 2) y guarda el resultado en `output`. |
 | `error` / `skipped` | Avisa al usuario con el motivo indicado en `note`. |
 
@@ -70,9 +70,9 @@ Responde de forma breve: qué archivos se procesaron, con qué método, dónde q
 y si alguno tuvo confianza baja o errores. Si el usuario pidió "solo el texto" o se trata de una única
 captura corta, muestra también el texto en el chat.
 
-## Cuándo preferir la visión aunque Tesseract esté instalado
+## Cuándo preferir la visión aunque [Tesseract](https://github.com/tesseract-ocr/tesseract) esté instalado
 
-Tesseract va bien con texto impreso y limpio, y con lotes grandes (es rápido y no consume tokens).
+[Tesseract](https://github.com/tesseract-ocr/tesseract) va bien con texto impreso y limpio, y con lotes grandes (es rápido y no consume tokens).
 La visión suele dar mejores resultados con: letra manuscrita, capturas con letra pequeña o fondos
 de colores, fotos torcidas o con sombras, tablas complejas y documentos mezclados. Si el usuario solo
 tiene unas pocas imágenes de este tipo, puedes saltarte el script e ir directo al paso 2. Aun así,

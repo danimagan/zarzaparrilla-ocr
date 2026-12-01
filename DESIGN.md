@@ -188,7 +188,7 @@ A two-blue enamel palette (white glaze and cobalt) with three single-meaning sig
 - **Night Cobalt Ink** (`ink`): all primary text, field borders and the focus ring in light mode. It is also the dark-mode ground, so the world inverts within one hue family.
 
 ### Secondary
-- **Review Ochre** (`ochre`, text on it `on-ochre`): caution only. Low-confidence ("revisar") tesserae, the "Revisar" legend swatch, and the missing-Tesseract alert banner.
+- **Review Ochre** (`ochre`, text on it `on-ochre`): caution only. Low-confidence ("revisar") tesserae, the "Revisar" legend swatch, and the missing-[Tesseract](https://github.com/tesseract-ocr/tesseract) alert banner.
 
 ### Tertiary
 - **Ready Green** (`green`): the word "Listo" in a tile's state line. Finished tiles are glazed cobalt, not green; green is a text signal only.

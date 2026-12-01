@@ -1,6 +1,6 @@
 # Zarzaparrilla OCR
 
-App web local que saca el texto de PDFs e imágenes y lo guarda en .md, .txt y .epub con Tesseract.
+App web local que saca el texto de PDFs e imágenes y lo guarda en .md, .txt y .epub con [Tesseract](https://github.com/tesseract-ocr/tesseract).
 Es gratis y privada: nada sale del equipo. Está pensada para personas
 sin conocimientos técnicos. Lee `README.md` para la visión general.
 
@@ -27,7 +27,7 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
   (`detect_tools`, `pick_langs`, `extract`, `write_outputs`, `output_paths`…).
 - `app.py`: servidor Flask con una cola de trabajos en un hilo. Solo acepta peticiones locales.
 - `static/index.html`: toda la interfaz, en un solo archivo (Tailwind CDN + Alpine.js, sin build).
-- `tessdata/`: modelos de idioma de Tesseract (spa, eng, osd) incluidos en el repo. No los borres.
+- `tessdata/`: modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (spa, eng, osd) incluidos en el repo. No los borres.
 - `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
   skill de diseño Impeccable.
 

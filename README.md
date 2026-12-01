@@ -32,11 +32,11 @@ sin subir nada a internet, sin cuentas y sin límites.
 ## Qué necesitas
 
 - **Python 3** con los paquetes `flask` y `pymupdf`.
-- **Tesseract OCR**, el programa que lee el texto de las imágenes.
+- **[Tesseract](https://github.com/tesseract-ocr/tesseract) OCR**, el programa que lee el texto de las imágenes.
 - Un navegador web.
 - Internet solo para cargar el diseño de la página. El OCR funciona sin conexión.
 
-Los modelos de idioma de Tesseract (español, inglés y detección de orientación, versión *best*) ya vienen
+Los modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y detección de orientación, versión *best*) ya vienen
 en la carpeta `tessdata/`: no hace falta descargarlos.
 
 Para descargar el proyecto, entra en [Releases](../../releases), descarga **Source code (zip)** de la última
@@ -58,7 +58,7 @@ WSL permite ejecutar Ubuntu dentro de Windows. Con esta opción funciona el lanz
 
    Al terminar, abre **Ubuntu** desde el menú Inicio y crea tu usuario de Linux.
 
-2. **Instala Tesseract y Python** en la terminal de Ubuntu:
+2. **Instala [Tesseract](https://github.com/tesseract-ocr/tesseract) y Python** en la terminal de Ubuntu:
 
    ```bash
    sudo apt-get update && sudo apt-get install -y tesseract-ocr python3-venv python3-pip
@@ -83,14 +83,14 @@ WSL permite ejecutar Ubuntu dentro de Windows. Con esta opción funciona el lanz
 ## Instalación en Windows sin WSL
 
 1. Instala Python desde [python.org](https://www.python.org/downloads/) y marca *Add python.exe to PATH*.
-2. Instala Tesseract y los paquetes de Python en PowerShell:
+2. Instala [Tesseract](https://github.com/tesseract-ocr/tesseract) y los paquetes de Python en PowerShell:
 
    ```powershell
    winget install UB-Mannheim.TesseractOCR
    pip install flask pymupdf
    ```
 
-   La app encuentra Tesseract sola en `C:\Program Files\Tesseract-OCR`.
+   La app encuentra [Tesseract](https://github.com/tesseract-ocr/tesseract) sola en `C:\Program Files\Tesseract-OCR`.
 
 3. Ábrela desde la carpeta del proyecto:
 
@@ -227,7 +227,7 @@ Sin WSL, cambia `.venv-wsl/bin/python` por `python`.
 |---|---|
 | `--format md\|txt\|epub\|all` | Formato de salida. Por defecto, `md`. |
 | `--out-dir CARPETA` | Dónde guardar los resultados. Por defecto, `texto-extraido/` junto al original. |
-| `--lang spa+eng` | Idiomas de Tesseract. Por defecto, español e inglés. |
+| `--lang spa+eng` | Idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract). Por defecto, español e inglés. |
 | `--min-conf 60` | Confianza mínima (0–100); por debajo, el archivo se marca para revisar. |
 | `--searchable-pdf` | Guarda además un PDF con texto seleccionable. Necesita [OCRmyPDF](https://ocrmypdf.readthedocs.io/). |
 | `--check` | Solo muestra qué herramientas hay instaladas. |
@@ -247,12 +247,12 @@ Opciones del servidor (`app.py`):
 
 El proyecto incluye la skill `ocr` para [Claude Code](https://claude.com/claude-code). Abre Claude Code en la
 carpeta del proyecto y pídele, por ejemplo, *"saca el texto de esta captura"* o *"pasa a texto todos los PDF
-de esta carpeta"*. Usa el mismo motor que la app y, si Tesseract no puede leer algo (letra a mano, fotos
+de esta carpeta"*. Usa el mismo motor que la app y, si [Tesseract](https://github.com/tesseract-ocr/tesseract) no puede leer algo (letra a mano, fotos
 malas), Claude lo transcribe con su visión.
 
 ## Problemas frecuentes
 
-- **"Falta el lector de texto (Tesseract)".** Tesseract no está instalado o la app no lo encuentra.
+- **"Falta el lector de texto ([Tesseract](https://github.com/tesseract-ocr/tesseract))".** [Tesseract](https://github.com/tesseract-ocr/tesseract) no está instalado o la app no lo encuentra.
   Instálalo como se indica arriba y vuelve a abrir la app. Comprueba qué detecta con `ocr.py --check`.
 - **La ventana negra se cierra o muestra un error al abrir el `.bat`.** Revisa que WSL esté instalado y que
   la carpeta `.venv-wsl` exista dentro del proyecto (paso 3 de la instalación con WSL).
@@ -281,10 +281,10 @@ malas), Claude lo transcribe con su visión.
 | `static/index.html` | Interfaz (HTML + Tailwind CDN + Alpine.js) |
 | `Abrir Zarzaparrilla OCR.bat` | Lanzador de doble clic para Windows con WSL |
 | `.claude/skills/ocr/` | Skill de Claude Code con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
-| `tessdata/` | Modelos de idioma de Tesseract (español, inglés y orientación) |
+| `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
 
 ## Licencia
 
-[MIT](LICENSE). Los modelos de idioma de `tessdata/` son de Tesseract y tienen su propia licencia (Apache 2.0).
+[MIT](LICENSE). Los modelos de idioma de `tessdata/` son de [Tesseract](https://github.com/tesseract-ocr/tesseract) y tienen su propia licencia (Apache 2.0).
