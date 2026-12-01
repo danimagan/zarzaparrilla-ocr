@@ -7,7 +7,7 @@ related_targets: []
 
 # Pantalla principal de Zarzaparrilla OCR
 
-Modo: Operate. Una sola página: soltar archivos o indicar una carpeta, seguir la cola y descargar .md/.txt/.epub. Usuarios familiares, no técnicos, con letra grande y alto contraste.
+Modo: Operate. Una sola página: soltar archivos o indicar una carpeta, seguir la cola y descargar .md/.txt/.epub. Usuarios no técnicos, con letra grande y alto contraste.
 
 Estados que importan: sin herramientas (Tesseract ausente), vacío, en cola, trabajando (página N de M), listo, revisar (confianza baja), error, cancelado; carpeta inexistente o sin archivos; archivo no compatible.
 

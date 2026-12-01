@@ -1,7 +1,7 @@
 # Zarzaparrilla OCR
 
 App web local que saca el texto de PDFs e imágenes y lo guarda en .md, .txt y .epub con Tesseract.
-Es gratis y privada: nada sale del equipo. La usan el propietario, su familia y sus amigos, personas
+Es gratis y privada: nada sale del equipo. Está pensada para personas
 sin conocimientos técnicos. Lee `README.md` para la visión general.
 
 ## Cómo se ejecuta

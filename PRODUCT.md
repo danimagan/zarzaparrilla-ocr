@@ -12,7 +12,7 @@ HTML + Tailwind CSS (CDN, sin build) + Alpine.js en el navegador; Python (Flask)
 
 ## Users
 
-El propietario y su familia y amigos, en un PC con Windows de casa. Personas sin conocimientos técnicos y en español. Necesitan sacar el texto de documentos e imágenes sin aprender ninguna herramienta.
+Cualquier persona con un PC con Windows en casa. Personas sin conocimientos técnicos y en español. Necesitan sacar el texto de documentos e imágenes sin aprender ninguna herramienta.
 
 ## Product Purpose
 
