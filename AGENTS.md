@@ -15,7 +15,9 @@ La app corre dentro de **WSL (Ubuntu)**, aunque el usuario la abre desde Windows
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py ARCHIVO --format all
 ```
 
-Desde PowerShell, antepón `wsl --cd . -e`. `Abrir Zarzaparrilla OCR.bat` es el lanzador del usuario.
+Desde PowerShell, antepón `wsl --cd . -e`. En Windows sin WSL, la app corre con `.venv\Scripts\python.exe app.py`.
+Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirements.txt` la primera vez) y
+`Abrir en WSL.bat`. Los `.bat` llevan saltos de línea CRLF (`.gitattributes`).
 
 No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen de prueba con
 `ocr.py` y abre los resultados, o arranca la app y pruébala en el navegador.
@@ -26,7 +28,9 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
   que lo importa directamente. Un cambio aquí afecta a las dos: mantén compatible su API
   (`detect_tools`, `pick_langs`, `extract`, `write_outputs`, `output_paths`…).
 - `app.py`: servidor Flask con una cola de trabajos en un hilo. Solo acepta peticiones locales.
-- `static/index.html`: toda la interfaz, en un solo archivo (Tailwind CDN + Alpine.js, sin build).
+- `static/index.html`: toda la interfaz, en un solo archivo (Tailwind + Alpine.js, sin build).
+- `static/vendor/`: copias locales de Tailwind (navegador), Alpine.js y la tipografía. La interfaz no carga nada
+  de internet: no añadas CDN ni fuentes remotas; descarga el recurso aquí y anótalo en `static/vendor/README.md`.
 - `tessdata/`: modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (spa, eng, osd) incluidos en el repo. No los borres.
 - `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
   skill de diseño Impeccable.
@@ -40,7 +44,7 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
   nombre. Volver a convertir el mismo original reemplaza su resultado.
 - **Fidelidad**: el texto extraído no se resume, no se corrige y no se inventa. Si la confianza es
   baja, la app lo avisa en lugar de ocultarlo.
-- **Sin servicios en la nube** ni IA de pago en la app. El OCR tiene que funcionar sin internet.
+- **Sin servicios en la nube** ni IA de pago en la app. El OCR y la interfaz tienen que funcionar sin internet.
 - **Interfaz**: español cercano y sin jerga ("Suelta aquí tus archivos", no "Upload"). Letra grande,
   contraste AA como mínimo, modo claro y oscuro, de 320 px a 1440 px. Antes de tocar la interfaz,
   sigue `DESIGN.md`.
@@ -49,4 +53,5 @@ No hay tests ni build. Para comprobar un cambio, convierte un PDF o una imagen d
 
 - Mensajes de commit en español, en infinitivo y describiendo el resultado
   (p. ej. "Numerar solo cuando dos originales distintos comparten nombre").
-- No se suben `.venv-wsl/`, `.uploads/`, `texto-extraido/` ni `.tmp/`.
+- No se suben `.venv/`, `.venv-wsl/`, `.uploads/`, `texto-extraido/`, `.tmp/` ni `privado/` (notas personales).
+- El repositorio es público: antes de cada commit, revisa que no haya datos personales.

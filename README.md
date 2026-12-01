@@ -13,12 +13,15 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Si el texto puede tener errores, la app lo avisa en lugar de ocultarlo.
 - Letra grande, modo claro y oscuro, y compatible con el modo de alto contraste de Windows.
 - Lee español e inglés.
+- Funciona sin internet: todo lo que necesita la página viene incluido.
+
+![Zarzaparrilla OCR en modo oscuro, con cuatro archivos leídos](docs/capturas/04-modo-oscuro.png)
 
 ## Índice
 
 - [Qué necesitas](#qué-necesitas)
-- [Instalación en Windows con WSL (recomendada)](#instalación-en-windows-con-wsl-recomendada)
-- [Instalación en Windows sin WSL](#instalación-en-windows-sin-wsl)
+- [Instalación en Windows (la más sencilla)](#instalación-en-windows-la-más-sencilla)
+- [Instalación en Windows con WSL](#instalación-en-windows-con-wsl)
 - [Instalación en Linux o macOS](#instalación-en-linux-o-macos)
 - [Cómo se usa](#cómo-se-usa)
 - [Compartir la app con otra persona](#compartir-la-app-con-otra-persona)
@@ -34,7 +37,9 @@ sin subir nada a internet, sin cuentas y sin límites.
 - **Python 3** con los paquetes `flask` y `pymupdf`.
 - **[Tesseract](https://github.com/tesseract-ocr/tesseract) OCR**, el programa que lee el texto de las imágenes.
 - Un navegador web.
-- Internet solo para cargar el diseño de la página. El OCR funciona sin conexión.
+
+Solo hace falta internet para instalarlo. Después, la app funciona sin conexión: la tipografía, los estilos
+y los scripts de la página están en `static/vendor/`.
 
 Los modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y detección de orientación, versión *best*) ya vienen
 en la carpeta `tessdata/`: no hace falta descargarlos.
@@ -46,9 +51,39 @@ versión y descomprímelo en una carpeta, por ejemplo `Documentos\zarzaparrilla-
 git clone https://github.com/danimagan/zarzaparrilla-ocr.git
 ```
 
-## Instalación en Windows con WSL (recomendada)
+## Instalación en Windows (la más sencilla)
 
-WSL permite ejecutar Ubuntu dentro de Windows. Con esta opción funciona el lanzador de doble clic.
+1. **Instala Python** desde [python.org](https://www.python.org/downloads/). En el instalador, marca
+   *Add python.exe to PATH*.
+2. **Instala [Tesseract](https://github.com/tesseract-ocr/tesseract).** Descarga el instalador de
+   [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki) o, en PowerShell:
+
+   ```powershell
+   winget install UB-Mannheim.TesseractOCR
+   ```
+
+   La app lo encuentra sola en `C:\Program Files\Tesseract-OCR`. No hace falta añadir idiomas: el español y
+   el inglés ya vienen con el proyecto.
+
+3. **Ábrela** con doble clic en **`Abrir en Windows.bat`**, en la carpeta del proyecto. La primera vez tarda
+   un poco más: crea un entorno de Python en la carpeta `.venv` e instala Flask y PyMuPDF (necesita internet).
+   Las siguientes veces se abre al momento, sin conexión.
+
+   Se abre una ventana negra y, enseguida, la app en tu navegador en http://127.0.0.1:5000.
+   Para apagarla, cierra la ventana negra.
+
+   Si quieres, crea un acceso directo del `.bat` en el escritorio (clic derecho → *Enviar a* → *Escritorio*).
+
+Sin el lanzador, desde PowerShell en la carpeta del proyecto:
+
+```powershell
+pip install -r requirements.txt
+python app.py
+```
+
+## Instalación en Windows con WSL
+
+WSL permite ejecutar Ubuntu dentro de Windows. Usa esta opción si ya trabajas con WSL.
 
 1. **Instala WSL**, si no lo tienes. Abre PowerShell como administrador, ejecuta lo siguiente y reinicia el equipo:
 
@@ -70,37 +105,13 @@ WSL permite ejecutar Ubuntu dentro de Windows. Con esta opción funciona el lanz
    ```bash
    cd /mnt/c/Users/tu-nombre/Documents/zarzaparrilla-ocr
    python3 -m venv .venv-wsl
-   .venv-wsl/bin/pip install flask pymupdf
+   .venv-wsl/bin/pip install -r requirements.txt
    ```
 
    El entorno tiene que llamarse `.venv-wsl` y estar dentro de la carpeta del proyecto: el lanzador lo busca ahí.
 
-4. **Ábrela** con doble clic en **`Abrir Zarzaparrilla OCR.bat`**. Se abre una ventana negra y, al momento,
-   la app en tu navegador en http://127.0.0.1:5000. Para apagarla, cierra la ventana negra.
-
-   Si quieres, crea un acceso directo del `.bat` en el escritorio (clic derecho → *Enviar a* → *Escritorio*).
-
-## Instalación en Windows sin WSL
-
-1. Instala Python desde [python.org](https://www.python.org/downloads/) y marca *Add python.exe to PATH*.
-2. Instala [Tesseract](https://github.com/tesseract-ocr/tesseract) y los paquetes de Python en PowerShell:
-
-   ```powershell
-   winget install UB-Mannheim.TesseractOCR
-   pip install flask pymupdf
-   ```
-
-   La app encuentra [Tesseract](https://github.com/tesseract-ocr/tesseract) sola en `C:\Program Files\Tesseract-OCR`.
-
-3. Ábrela desde la carpeta del proyecto:
-
-   ```powershell
-   cd $HOME\Documents\zarzaparrilla-ocr
-   python app.py
-   ```
-
-   El lanzador `Abrir Zarzaparrilla OCR.bat` solo sirve con WSL. Sin WSL, usa este comando cada vez.
-   Para apagar la app, cierra la ventana de PowerShell o pulsa `Ctrl+C`.
+4. **Ábrela** con doble clic en **`Abrir en WSL.bat`**. Se abre una ventana negra y, enseguida, la app en tu
+   navegador en http://127.0.0.1:5000. Para apagarla, cierra la ventana negra.
 
 ## Instalación en Linux o macOS
 
@@ -112,7 +123,7 @@ brew install tesseract python-tk
 
 cd zarzaparrilla-ocr
 python3 -m venv .venv
-.venv/bin/pip install flask pymupdf
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python app.py
 ```
 
@@ -121,6 +132,8 @@ En Linux y macOS el botón **Abrir carpeta** no hace nada: abre a mano la carpet
 ## Cómo se usa
 
 La página tiene tres partes.
+
+![Pantalla inicial de Zarzaparrilla OCR](docs/capturas/01-inicio.png)
 
 ### 1 · Elige qué leer
 
@@ -135,6 +148,9 @@ La página tiene tres partes.
 ### 2 · En marcha y listos
 
 Cada archivo es un azulejo y sus cuadraditos son las páginas, que se pintan de azul a medida que se leen.
+En la franja azul de arriba ves qué archivo se está leyendo y por qué página va.
+
+<img src="docs/capturas/02-en-marcha.png" alt="Panel con tres archivos listos, uno de ellos en ocre para revisar, y un libro escaneado leyéndose por la página 12 de 24" width="480">
 
 | Color | Significado |
 |---|---|
@@ -155,7 +171,10 @@ Debajo del panel:
 
 ### 3 · Texto
 
-Muestra el texto del archivo que hayas abierto con **Ver**.
+Muestra el texto del archivo que hayas abierto con **Ver**. **Copiar todo** lo copia para pegarlo donde quieras
+y la **X** cierra el visor.
+
+![Visor con el texto extraído de una receta](docs/capturas/03-texto.png)
 
 ### Dónde queda el texto y con qué nombre
 
@@ -169,7 +188,8 @@ Muestra el texto del archivo que hayas abierto con **Ver**.
 
 ### Modo oscuro
 
-Pulsa **Modo oscuro** / **Modo claro** arriba a la derecha. La app recuerda tu elección.
+Pulsa **Modo oscuro** / **Modo claro** arriba a la derecha. La app recuerda tu elección. La primera imagen de
+este README muestra la app en modo oscuro.
 
 ## Compartir la app con otra persona
 
@@ -180,14 +200,14 @@ sigue funcionando en tu ordenador y se protege con una clave que eliges tú.
    [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
 2. Arranca la app con la variable `SHARE` y una clave larga y difícil de adivinar:
 
-   ```bash
-   # WSL / Linux / macOS
-   SHARE='una-clave-larga' .venv-wsl/bin/python app.py --no-browser
+   ```powershell
+   # Windows (PowerShell, en la carpeta del proyecto)
+   $env:SHARE = 'una-clave-larga'; & '.\Abrir en Windows.bat' --no-browser
    ```
 
-   ```powershell
-   # Windows sin WSL
-   $env:SHARE = 'una-clave-larga'; python app.py --no-browser
+   ```bash
+   # WSL (terminal de Ubuntu). En Linux o macOS, usa .venv/bin/python
+   SHARE='una-clave-larga' .venv-wsl/bin/python app.py --no-browser
    ```
 
 3. En otra terminal, abre el túnel hacia el puerto 5000:
@@ -210,7 +230,18 @@ Mientras compartes:
 
 ## Usarla desde la terminal
 
-El motor de OCR también funciona sin la página web:
+El motor de OCR también funciona sin la página web. En Windows, con el entorno que crea `Abrir en Windows.bat`:
+
+```powershell
+# Qué herramientas encuentra (Tesseract, idiomas, PyMuPDF…)
+.venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py --check
+
+# Un archivo o una carpeta, en los tres formatos
+.venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py "Factura 12.pdf" --format all
+.venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py "$HOME\Documents\Escaneos" --format all
+```
+
+En WSL, desde la terminal de Ubuntu:
 
 ```bash
 # Qué herramientas encuentra (Tesseract, idiomas, PyMuPDF…)
@@ -221,7 +252,7 @@ El motor de OCR también funciona sin la página web:
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py /mnt/c/Users/tu-nombre/Documents/Escaneos --format all
 ```
 
-Sin WSL, cambia `.venv-wsl/bin/python` por `python`.
+En Linux o macOS, cambia `.venv-wsl/bin/python` por `.venv/bin/python`.
 
 | Opción | Para qué sirve |
 |---|---|
@@ -254,10 +285,15 @@ malas), Claude lo transcribe con su visión.
 
 - **"Falta el lector de texto ([Tesseract](https://github.com/tesseract-ocr/tesseract))".** [Tesseract](https://github.com/tesseract-ocr/tesseract) no está instalado o la app no lo encuentra.
   Instálalo como se indica arriba y vuelve a abrir la app. Comprueba qué detecta con `ocr.py --check`.
-- **La ventana negra se cierra o muestra un error al abrir el `.bat`.** Revisa que WSL esté instalado y que
+- **`Abrir en Windows.bat` dice que no encuentra Python.** Instálalo desde python.org marcando
+  *Add python.exe to PATH* y vuelve a abrirlo.
+- **`Abrir en Windows.bat` no puede instalar Flask y PyMuPDF.** La primera vez necesita internet. Si se cortó
+  a medias, borra la carpeta `.venv` y vuelve a abrirlo.
+- **La ventana negra de `Abrir en WSL.bat` se cierra o muestra un error.** Revisa que WSL esté instalado y que
   la carpeta `.venv-wsl` exista dentro del proyecto (paso 3 de la instalación con WSL).
 - **El navegador no se abre solo.** Entra a mano en http://127.0.0.1:5000.
-- **El puerto 5000 está ocupado.** Arranca con otro puerto: `PORT=5001 .venv-wsl/bin/python app.py`.
+- **El puerto 5000 está ocupado.** Arranca con otro puerto. En PowerShell:
+  `$env:PORT = '5001'; & '.\Abrir en Windows.bat'`. En WSL: `PORT=5001 .venv-wsl/bin/python app.py`.
 - **"No encuentro esa carpeta".** Escribe la ruta completa de Windows (`C:\...`) o usa **Examinar…**.
 - **"El PDF está protegido con contraseña".** Quita la contraseña del PDF y vuelve a intentarlo.
 - **Sale en ocre o con errores.** Prueba con una foto más nítida, recta y con buena luz, o con un escaneo de
@@ -267,7 +303,6 @@ malas), Claude lo transcribe con su visión.
 
 ## Limitaciones
 
-- La interfaz carga Tailwind, Alpine y la tipografía desde internet (CDN). El OCR funciona sin conexión.
 - La letra manuscrita y las fotos muy malas se leen mal; la app lo avisa.
 - El EPUB contiene solo texto, sin las imágenes del original.
 - Lee español e inglés. Para otros idiomas, añade sus modelos de
@@ -278,13 +313,19 @@ malas), Claude lo transcribe con su visión.
 | Ruta | Qué es |
 |---|---|
 | `app.py` | Servidor local (Flask) y cola de trabajos |
-| `static/index.html` | Interfaz (HTML + Tailwind CDN + Alpine.js) |
-| `Abrir Zarzaparrilla OCR.bat` | Lanzador de doble clic para Windows con WSL |
+| `static/index.html` | Interfaz (HTML + Tailwind + Alpine.js, sin paso de compilación) |
+| `static/vendor/` | Copias locales de Tailwind, Alpine.js y la tipografía Atkinson Hyperlegible Next |
+| `Abrir en Windows.bat` | Lanzador de doble clic para Windows |
+| `Abrir en WSL.bat` | Lanzador de doble clic para Windows con WSL |
+| `requirements.txt` | Paquetes de Python que necesita la app |
 | `.claude/skills/ocr/` | Skill de Claude Code con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
+| `docs/capturas/` | Capturas de pantalla de este README |
 
 ## Licencia
 
 [MIT](LICENSE). Los modelos de idioma de `tessdata/` son de [Tesseract](https://github.com/tesseract-ocr/tesseract) y tienen su propia licencia (Apache 2.0).
+Tailwind CSS y Alpine.js (MIT) y la tipografía Atkinson Hyperlegible Next (SIL OFL 1.1) incluyen sus licencias
+en `static/vendor/`.
