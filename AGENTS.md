@@ -20,7 +20,8 @@ Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirem
 `Abrir en WSL.bat`. Los `.bat` llevan saltos de línea CRLF (`.gitattributes`).
 
 No hay build. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
-Cubren el motor, la API, el modo compartir y la página en un navegador real con Playwright, y usan
+Cubren el motor, la API, el modo compartir, la seguridad, la accesibilidad (axe, WCAG 2.2 AA) y la página en
+un navegador real con Playwright, y usan
 carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
 test cuando arregles un fallo o cambies un comportamiento.
 

@@ -209,3 +209,24 @@ def servidor_compartido(tmp_path_factory):
     s = Servidor(tmp_path_factory.mktemp("datos-compartido"), share=CLAVE)
     yield s
     s.parar()
+
+
+# ---------- Navegador (Playwright) ----------
+
+@pytest.fixture(scope="session")
+def navegador():
+    """Un solo navegador para toda la sesión: Chrome, Edge o el Chromium de Playwright."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    with sync_api.sync_playwright() as p:
+        for opciones in ({"channel": "chrome"}, {"channel": "msedge"}, {}):
+            try:
+                browser = p.chromium.launch(**opciones)
+                break
+            except Exception:
+                continue
+        else:
+            if os.environ.get("CI"):  # en GitHub Actions estos tests tienen que ejecutarse
+                pytest.fail("No hay ningún navegador para Playwright")
+            pytest.skip("No hay ningún navegador para Playwright")
+        yield browser
+        browser.close()

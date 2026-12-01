@@ -89,6 +89,8 @@
 
   /* Placa de calle: doble filete cobalto */
   .plaque { border: 3px solid var(--line); outline: 2px solid var(--line); outline-offset: 4px; background: var(--glaze); }
+  /* El marco doble de la placa usa outline: al recibir el foco tiene que cambiar para que se note */
+  .plaque:focus-visible { outline: 4px solid var(--focus); outline-offset: 6px; }
 
   /* Pestaña que titula cada zona de trabajo */
   .tab { background: var(--cobalt); color: var(--on-cobalt); }
@@ -278,8 +280,8 @@
           <div class="min-w-0">
             <!-- Elipsis en medio: el final del nombre (fecha de la captura, extensión) siempre queda visible.
                  whitespace-pre conserva el espacio si el corte cae justo en uno ("nota a mano.jpg") -->
-            <p class="flex min-w-0 text-xl font-extrabold leading-snug" :title="job.name" :aria-label="job.name">
-              <span class="overflow-hidden text-ellipsis whitespace-pre" aria-hidden="true" x-text="nameHead(job.name)"></span><span class="shrink-0 whitespace-pre" aria-hidden="true" x-text="nameTail(job.name)"></span>
+            <p class="flex min-w-0 text-xl font-extrabold leading-snug" :title="job.name">
+              <span class="sr-only" x-text="job.name"></span><span class="overflow-hidden text-ellipsis whitespace-pre" aria-hidden="true" x-text="nameHead(job.name)"></span><span class="shrink-0 whitespace-pre" aria-hidden="true" x-text="nameTail(job.name)"></span>
             </p>
             <p class="tnum text-lg" :class="{'text-red font-semibold': job.state === 'error', 'font-semibold': job.state === 'warning', 'text-green font-semibold': job.state === 'done'}"
                x-text="stateLine(job)"></p>
@@ -288,9 +290,10 @@
           </div>
           <div class="col-span-2 mt-auto flex flex-wrap gap-2" x-show="hasOutputs(job)">
             <div class="seg" role="group" :aria-label="'Descargar ' + job.name">
-              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/md'" :aria-label="'Descargar ' + job.name + ' en Markdown'">.md</a>
-              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/txt'" :aria-label="'Descargar ' + job.name + ' en texto plano'">.txt</a>
-              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/epub'" :aria-label="'Descargar ' + job.name + ' como libro electrónico'">.epub</a>
+              <!-- El nombre accesible empieza por el texto visible (.md...): así funciona también por voz (WCAG 2.5.3) -->
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/md'" :aria-label="'.md: descargar ' + job.name + ' en Markdown'">.md</a>
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/txt'" :aria-label="'.txt: descargar ' + job.name + ' en texto plano'">.txt</a>
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/epub'" :aria-label="'.epub: descargar ' + job.name + ' como libro electrónico'">.epub</a>
             </div>
             <button type="button" class="fmt inline-flex items-center gap-1" @click="showText(job)" :aria-label="'Ver el texto de ' + job.name">
               <svg class="size-5" aria-hidden="true"><use href="#i-eye"/></svg>Ver

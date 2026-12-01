@@ -315,8 +315,10 @@ malas), Claude lo transcribe con su visión.
 ## Tests
 
 Para quien modifique el código: el proyecto tiene tests automáticos con [pytest](https://github.com/pytest-dev/pytest) y [Playwright](https://github.com/microsoft/playwright-python). Comprueban
-el motor de OCR, la app (subir, leer carpetas, nombres repetidos, descargas, modo compartir) y la página en un
-navegador real (que funcione sin internet, el tema, los anchos de 320 a 1440 px).
+el motor de OCR, la app (subir, leer carpetas, nombres repetidos, descargas, modo compartir), la seguridad y la
+página en un navegador real (que funcione sin internet, el tema, los anchos de 320 a 1440 px). También revisan la
+**accesibilidad** con [axe](https://github.com/dequelabs/axe-core) (normas WCAG 2.2 AA, en modo claro y oscuro) y que
+todo se pueda usar con el teclado.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt

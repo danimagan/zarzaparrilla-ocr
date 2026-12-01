@@ -3,7 +3,6 @@
 Usa Chrome o Edge si están instalados; si no, el Chromium de Playwright
 (python -m playwright install chromium). Sin Playwright, estos tests se saltan.
 """
-import os
 import re
 
 import pytest
@@ -12,22 +11,7 @@ playwright = pytest.importorskip("playwright.sync_api")
 expect = playwright.expect
 OSCURO = re.compile(r"(^|\s)dark(\s|$)")  # la clase "dark" en <html>, entre otras
 
-
-@pytest.fixture(scope="session")
-def navegador():
-    with playwright.sync_playwright() as p:
-        for opciones in ({"channel": "chrome"}, {"channel": "msedge"}, {}):
-            try:
-                browser = p.chromium.launch(**opciones)
-                break
-            except Exception:
-                continue
-        else:
-            if os.environ.get("CI"):  # en GitHub Actions estos tests tienen que ejecutarse
-                pytest.fail("No hay ningún navegador para Playwright")
-            pytest.skip("No hay ningún navegador para Playwright")
-        yield browser
-        browser.close()
+# El navegador (fixture «navegador») está en conftest.py y lo comparten todos los tests
 
 
 @pytest.fixture
@@ -66,7 +50,7 @@ def test_subir_ver_y_copiar(pagina, servidor, muestras):
     expect(azulejo.get_by_text("Listo", exact=True)).to_be_visible(timeout=30_000)
     expect(pagina.get_by_text("1 listo", exact=True)).to_be_visible()
     with pagina.expect_download() as descarga:
-        azulejo.get_by_role("link", name="Descargar aviso.pdf en Markdown").click()
+        azulejo.get_by_role("link", name=".md: descargar aviso.pdf en Markdown").click()
     assert descarga.value.suggested_filename == "aviso.md"
 
     azulejo.get_by_role("button", name="Ver el texto de aviso.pdf").click()
