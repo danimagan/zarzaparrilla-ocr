@@ -94,7 +94,11 @@ def new_job(path, origin, out_dir, display_name=None):
 
 
 def public(job):
-    return {k: v for k, v in job.items() if not k.startswith("_") and k != "path"}
+    """Lo que ve la página: sin rutas del disco (al compartir, las vería otra persona)."""
+    data = {k: v for k, v in job.items()
+            if not k.startswith("_") and k not in ("path", "out_dir")}
+    data["outputs"] = {fmt: True for fmt in job["outputs"]}
+    return data
 
 
 STATE_MESSAGES = {
@@ -240,7 +244,7 @@ def status():
         "lang": LANG,
         "missingLangs": MISSING_LANGS,
         "pdf": bool(TOOLS["pymupdf"]),
-        "dropOutput": to_display(DROP_OUTPUT),
+        "dropOutput": "" if SHARE else to_display(DROP_OUTPUT),
         "extensions": sorted(ocr.SUPPORTED_EXTS),
         "dev": DEV,
         "share": SHARE,

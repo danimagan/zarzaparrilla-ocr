@@ -234,7 +234,8 @@
     <p x-cloak x-show="rejected.length" class="mt-3 font-semibold text-red" role="alert"
        x-text="'Estos no se pueden leer (formato no compatible): ' + rejected.join(', ')"></p>
 
-    <form class="mt-6 border-t-[3px] border-line pt-5" @submit.prevent="readFolder()">
+    <!-- Al compartir (SHARE) no se puede leer el disco del anfitrión: se oculta -->
+    <form x-show="!status?.share" class="mt-6 border-t-[3px] border-line pt-5" @submit.prevent="readFolder()">
       <label for="folder" class="block text-xl font-extrabold">O lee una carpeta entera</label>
       <p id="folder-help" class="mt-1 text-lg text-ink-soft">Leeré todos los PDF e imágenes que haya. El texto se guarda en una carpeta nueva llamada <b>texto-extraido</b> dentro de ella.</p>
       <div class="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -318,7 +319,7 @@
       </div>
       <div class="flex flex-wrap gap-2" x-show="doneCount()">
         <a class="btn-quiet" href="/api/download-all"><svg class="size-6" aria-hidden="true"><use href="#i-down"/></svg>Descargar todo</a>
-        <button type="button" class="btn-quiet" @click="openFolder()"><svg class="size-6" aria-hidden="true"><use href="#i-folder"/></svg>Abrir carpeta</button>
+        <button type="button" class="btn-quiet" x-show="!status?.share" @click="openFolder()"><svg class="size-6" aria-hidden="true"><use href="#i-folder"/></svg>Abrir carpeta</button>
         <button type="button" class="btn-quiet" @click="clearDone()">Quitar terminados</button>
       </div>
     </div>
@@ -354,11 +355,14 @@
     <dl class="grid gap-6 md:grid-cols-2">
       <div>
         <dt class="text-xl font-extrabold">Dónde queda el texto</dt>
-        <dd class="mt-1 text-ink-soft">Cada archivo da tres con el mismo nombre: <b>.md</b> y <b>.txt</b> para buscar y copiar, y <b>.epub</b> para leerlo como libro en el móvil o en un lector electrónico. Los archivos que sueltas se guardan en <span class="break-all" x-text="status?.dropOutput || 'la carpeta texto-extraido de la app'"></span>.</dd>
+        <dd class="mt-1 text-ink-soft">Cada archivo da tres con el mismo nombre: <b>.md</b> y <b>.txt</b> para buscar y copiar, y <b>.epub</b> para leerlo como libro en el móvil o en un lector electrónico.
+          <span x-show="!status?.share">Los archivos que sueltas se guardan en <span class="break-all" x-text="status?.dropOutput || 'la carpeta texto-extraido de la app'"></span>.</span>
+          <span x-cloak x-show="status?.share">Descárgalos con sus botones o todos juntos con <b>Descargar todo</b>.</span></dd>
       </div>
       <div>
         <dt class="text-xl font-extrabold">Gratis y privado</dt>
-        <dd class="mt-1 text-ink-soft">Todo ocurre en este ordenador. Nada se sube a internet y no hay límites ni cuentas.</dd>
+        <dd class="mt-1 text-ink-soft" x-show="!status?.share">Todo ocurre en este ordenador. Nada se sube a internet y no hay límites ni cuentas.</dd>
+        <dd x-cloak class="mt-1 text-ink-soft" x-show="status?.share">Los archivos se leen en el ordenador de quien te ha compartido la app, no en un servicio de internet. No hay límites ni cuentas.</dd>
       </div>
       <div>
         <dt class="text-xl font-extrabold">Si sale en ocre, revísalo</dt>
@@ -543,7 +547,8 @@ function app() {
     summary() {
       const left = this.jobs.filter((j) => j.state === "queued" || j.state === "working").length;
       const done = this.doneCount();
-      return left ? `${done} listos · ${left} por leer` : `${done} listos`;
+      const ready = `${done} ${done === 1 ? "listo" : "listos"}`;
+      return left ? `${ready} · ${left} por leer` : ready;
     },
 
     async cancel(job) { await fetch(`/api/jobs/${job.id}/cancel`, { method: "POST" }); this.poll(); },
