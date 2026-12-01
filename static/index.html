@@ -6,9 +6,8 @@
 <title>Zarzaparrilla OCR</title>
 <meta name="description" content="Saca el texto de tus PDF, fotos y capturas de pantalla. Gratis y sin salir de tu ordenador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F3A93'/%3E%3Crect x='3' y='3' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='17' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='3' width='12' height='12' fill='%23E0A42B'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- Todo se sirve desde static/vendor: la página funciona sin internet -->
+<link href="/static/vendor/fonts/fonts.css" rel="stylesheet">
 <script>
   // Aplicar el tema antes de pintar para que no parpadee
   (function () {
@@ -18,7 +17,7 @@
     document.documentElement.classList.toggle("dark", dark);
   })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<script src="/static/vendor/tailwindcss-browser.js"></script>
 <style type="text/tailwindcss">
   @custom-variant dark (&:where(.dark, .dark *));
 
@@ -173,7 +172,7 @@
   }
   [x-cloak] { display: none !important; }
 </style>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+<script defer src="/static/vendor/alpine.min.js"></script>
 </head>
 <body x-data="app()" x-init="init()" @dragover.window.prevent="dragOver = true" @dragleave.window="onDragLeave($event)" @drop.window.prevent="onDrop($event)">
 

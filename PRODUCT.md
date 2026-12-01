@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-HTML + Tailwind CSS (CDN, sin build) + Alpine.js en el navegador; Python (Flask) como servidor local. Sin frameworks pesados. Elegido por el usuario en el encargo.
+HTML + Tailwind CSS (copia local en `static/vendor/`, sin build) + Alpine.js en el navegador; Python (Flask) como servidor local. Sin frameworks pesados. Elegido por el usuario en el encargo.
 
 ## Users
 
