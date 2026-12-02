@@ -50,10 +50,16 @@ jobs:
       - name: Dependencias
         run: python -m pip install -r requirements-build.txt -r requirements-dev.txt
 
-      # Los tests usan el Tesseract del sistema. El de la app es otro: lo prepara compilar.py
+      # Primero, con este Windows aún sin Tesseract (si no, su instalador pregunta y se queda esperando):
+      # descarga el fijado, comprueba su SHA-256 y prepara la copia que va dentro de la app
+      - name: Tesseract de la app
+        run: python packaging/windows/tesseract.py
+
+      # Los tests usan ese mismo Tesseract: prueban el binario que va dentro de la app
       - name: Tests
+        shell: pwsh
         run: |
-          choco install tesseract --no-progress -y
+          $env:PATH = "$PWD\packaging\build\tesseract;$env:PATH"
           python -m pytest -ra
 
       - name: Inno Setup

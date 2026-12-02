@@ -67,9 +67,12 @@ def descargar():
 
 
 def instalar_temporal(instalador):
-    """Instala en silencio (NSIS: /S y /D=carpeta al final, sin comillas) en una carpeta temporal."""
+    """Instala en silencio (NSIS: /S y /D=carpeta al final, sin comillas) en una carpeta temporal.
+
+    En un Windows sin otro Tesseract: si ya hay uno, el instalador pregunta y se queda esperando.
+    """
     carpeta = Path(tempfile.mkdtemp(prefix="tesseract-"))
-    subprocess.run(f'"{instalador}" /S /D={carpeta}', check=True, timeout=600)
+    subprocess.run(f'"{instalador}" /S /D={carpeta}', check=True, timeout=300)
     if not (carpeta / "tesseract.exe").is_file():
         sys.exit(f"El instalador de Tesseract no ha dejado tesseract.exe en {carpeta}")
     return carpeta
@@ -164,6 +167,11 @@ def main():
     args = parser.parse_args()
     if args.origen:
         origen = Path(args.origen)
+    elif version_de(DESTINO) == VERSION and (LICENCIAS / "tesseract-LICENSE.txt").is_file():
+        # Ya preparado (en GitHub Actions, antes de los tests, que lo usan): se comprueba y se reutiliza
+        comprobar(DESTINO)
+        print(f"Tesseract {VERSION} ya preparado en {DESTINO}")
+        return
     elif version_de(INSTALADO) == VERSION:
         origen = INSTALADO
     else:

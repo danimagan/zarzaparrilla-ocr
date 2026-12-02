@@ -92,8 +92,9 @@ def test_desinstalar_no_borra_los_resultados():
 def test_tesseract_lleva_todas_sus_dll(tmp_path):
     pytest.importorskip("pefile")
     import tesseract
-    origen = tesseract.INSTALADO
-    if not (origen / "tesseract.exe").is_file():
+    # El instalado en el equipo o, en GitHub Actions, el ya preparado para la app
+    origen = next((d for d in (tesseract.INSTALADO, tesseract.DESTINO) if (d / "tesseract.exe").is_file()), None)
+    if origen is None:
         pytest.skip("No hay un Tesseract de UB Mannheim instalado")
     dll = [p.name.lower() for p in tesseract.necesarias(origen)]
     assert "libtesseract-5.dll" in dll and "libleptonica-6.dll" in dll
