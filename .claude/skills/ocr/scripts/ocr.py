@@ -70,7 +70,20 @@ class Cancelled(Exception):
     pass
 
 
+def bundle_dir():
+    """Carpeta de la app empaquetada (PyInstaller), que lleva Tesseract e idiomas propios. None si no lo es."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return None
+
+
 def find_tool(name):
+    # La app instalada usa siempre su propio Tesseract, aunque el sistema tenga otro
+    bundle = bundle_dir()
+    if bundle:
+        exe = bundle / "tesseract" / (name + (".exe" if os.name == "nt" else ""))
+        if exe.is_file():
+            return str(exe)
     found = shutil.which(name)
     if found:
         return found
@@ -81,9 +94,16 @@ def find_tool(name):
 
 
 def find_tessdata():
-    """Carpeta de idiomas propia: la del proyecto (tessdata/ junto a .claude) o la del usuario."""
-    project = Path(__file__).resolve().parents[4] / "tessdata"
-    for candidate in (os.environ.get("TESSDATA_PREFIX"), str(project), str(Path.home() / ".tessdata")):
+    """Carpeta de idiomas propia: la de la app instalada, la del proyecto (tessdata/ junto a .claude) o la del usuario."""
+    here = Path(__file__).resolve()
+    bundle = bundle_dir()
+    # La app instalada, primero sus idiomas: un TESSDATA_PREFIX de otra instalación no debe cambiar el resultado
+    candidates = [str(bundle / "tessdata")] if bundle else []
+    candidates.append(os.environ.get("TESSDATA_PREFIX"))
+    if len(here.parents) > 4:
+        candidates.append(str(here.parents[4] / "tessdata"))
+    candidates.append(str(Path.home() / ".tessdata"))
+    for candidate in candidates:
         if candidate and Path(candidate).is_dir() and list(Path(candidate).glob("*.traineddata")):
             return candidate
     return None

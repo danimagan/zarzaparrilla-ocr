@@ -86,8 +86,8 @@ git clone https://github.com/danimagan/zarzaparrilla-ocr.git
    un poco más: crea un entorno de [Python](https://github.com/python/cpython) en la carpeta `.venv` e instala [Flask](https://github.com/pallets/flask) y [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (necesita internet).
    Las siguientes veces se abre al momento, sin conexión.
 
-   Se abre una ventana negra y, enseguida, la app en tu navegador en http://127.0.0.1:5000.
-   Para apagarla, cierra la ventana negra.
+   Se abre una ventana negra y, enseguida, la app en tu navegador en http://127.0.0.1:25467.
+   Para apagarla, pulsa **Cerrar Zarzaparrilla** al final de la página o cierra la ventana negra.
 
    Si quieres, crea un acceso directo del `.bat` en el escritorio (clic derecho → *Enviar a* → *Escritorio*).
 
@@ -128,15 +128,16 @@ python app.py
    El entorno tiene que llamarse `.venv-wsl` y estar dentro de la carpeta del proyecto: el lanzador lo busca ahí.
 
 4. **Ábrela** con doble clic en **`Abrir en WSL.bat`**. Se abre una ventana negra y, enseguida, la app en tu
-   navegador en http://127.0.0.1:5000. Para apagarla, cierra la ventana negra.
+   navegador en http://127.0.0.1:25467. Para apagarla, pulsa **Cerrar Zarzaparrilla** al final de la página o
+   cierra la ventana negra.
 
 ## Instalación en Linux o macOS
 
 ```bash
 # Ubuntu / Debian
-sudo apt-get install -y tesseract-ocr python3-venv python3-pip python3-tk
+sudo apt-get install -y tesseract-ocr python3-venv python3-pip
 # macOS (con Homebrew)
-brew install tesseract python-tk
+brew install tesseract
 
 cd zarzaparrilla-ocr
 python3 -m venv .venv
@@ -144,7 +145,8 @@ python3 -m venv .venv
 .venv/bin/python app.py
 ```
 
-En Linux y macOS el botón **Abrir carpeta** no hace nada: abre a mano la carpeta `texto-extraido`.
+El botón **Examinar…** usa el selector de carpetas del escritorio: `kdialog` en KDE y `zenity` en GNOME y casi
+todos los demás (suelen venir instalados). Si no hay ninguno, escribe la ruta de la carpeta a mano.
 
 ## Actualizar a una versión nueva
 
@@ -242,12 +244,13 @@ sigue funcionando en tu ordenador y se protege con una clave.
 
    Si prefieres tu propia clave, ponla en lugar de `auto`: tiene que tener al menos 16 caracteres.
 
-3. En otra terminal, abre el túnel hacia el puerto 5000:
+3. En otra terminal, abre el túnel hacia el puerto de la app: el 25467, o el que muestre al arrancar si ese
+   estaba ocupado.
 
    ```bash
-   ngrok http 5000
+   ngrok http 25467
    # o bien
-   cloudflared tunnel --url http://localhost:5000
+   cloudflared tunnel --url http://localhost:25467
    ```
 
 4. Envía a la otra persona la dirección `https://…` que muestra el túnel y, por otro canal, la clave.
@@ -305,9 +308,10 @@ Opciones del servidor (`app.py`):
 
 | Opción | Para qué sirve |
 |---|---|
+| `ARCHIVO…` | Añade esos archivos (o carpetas) a la cola. Si la app ya está abierta, se los pasa a ella. |
 | `--no-browser` | No abre el navegador al arrancar. |
 | `--dev` | Recarga la página sola al editar `static/` y el servidor al editar el código [Python](https://github.com/python/cpython). |
-| `PORT=5001` (variable de entorno) | Usa otro puerto si el 5000 está ocupado. |
+| `PORT=5001` (variable de entorno) | Usa exactamente ese puerto. Sin ella, la app usa el 25467 o, si está ocupado, el siguiente libre. |
 | `SHARE=clave` (variable de entorno) | Modo compartir (ver arriba). |
 
 ## Usarla con [Claude Code](https://github.com/anthropics/claude-code)
@@ -350,9 +354,13 @@ En [WSL](https://github.com/microsoft/WSL), Linux o macOS: `.venv-wsl/bin/python
   a medias, borra la carpeta `.venv` y vuelve a abrirlo.
 - **La ventana negra de `Abrir en WSL.bat` se cierra o muestra un error.** Revisa que [WSL](https://github.com/microsoft/WSL) esté instalado y que
   la carpeta `.venv-wsl` exista dentro del proyecto (paso 3 de la instalación con [WSL](https://github.com/microsoft/WSL)).
-- **El navegador no se abre solo.** Entra a mano en http://127.0.0.1:5000.
-- **El puerto 5000 está ocupado.** Arranca con otro puerto. En PowerShell:
-  `$env:PORT = '5001'; & '.\Abrir en Windows.bat'`. En [WSL](https://github.com/microsoft/WSL): `PORT=5001 .venv-wsl/bin/python app.py`.
+- **El navegador no se abre solo.** Entra a mano en la dirección que muestra la ventana negra
+  (normalmente http://127.0.0.1:25467).
+- **Al abrirla otra vez, no arranca otra.** Es a propósito: solo puede haber una abierta. Abrirla de nuevo abre otra
+  pestaña de la que ya está en marcha.
+- **Otro programa usa el puerto 25467.** La app usa sola el siguiente libre y lo muestra en la ventana negra. Si
+  quieres uno concreto, en PowerShell: `$env:PORT = '5001'; & '.\Abrir en Windows.bat'`. En
+  [WSL](https://github.com/microsoft/WSL): `PORT=5001 .venv-wsl/bin/python app.py`.
 - **"No encuentro esa carpeta".** Escribe la ruta completa de Windows (`C:\...`) o usa **Examinar…**.
 - **"El PDF está protegido con contraseña".** Quita la contraseña del PDF y vuelve a intentarlo.
 - **Sale en ocre o con errores.** Prueba con una foto más nítida, recta y con buena luz, o con un escaneo de
@@ -384,6 +392,8 @@ Lo que está previsto para las próximas versiones:
 | Ruta | Qué es |
 |---|---|
 | `app.py` | Servidor local ([Flask](https://github.com/pallets/flask)) y cola de trabajos |
+| `plataforma.py` | Versión de la app y lo que cambia según el sistema: carpetas del usuario, selector de carpetas, abrir el navegador y el explorador |
+| `instancia.py` | Una sola copia abierta y su puerto, en exclusiva |
 | `static/index.html` | Interfaz (HTML + [Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin paso de compilación) |
 | `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) |
 | `Abrir en Windows.bat` | Lanzador de doble clic para Windows |
@@ -391,6 +401,7 @@ Lo que está previsto para las próximas versiones:
 | `tests/`, `pytest.ini`, `requirements-dev.txt` | Tests automáticos y lo que necesitan |
 | `requirements.txt` | Paquetes de [Python](https://github.com/python/cpython) que necesita la app |
 | `.claude/skills/ocr/` | Skill de [Claude Code](https://github.com/anthropics/claude-code) con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
+| `packaging/icono/` | Icono de la app (SVG, ICO y PNG) y el script que lo genera |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |

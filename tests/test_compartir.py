@@ -25,6 +25,12 @@ def test_bloquea_el_disco_del_anfitrion(servidor_compartido):
     assert servidor_compartido.json("POST", "/api/folder", CARPETA)[0] == 403
     assert servidor_compartido.json("POST", "/api/pick-folder")[0] == 403
     assert servidor_compartido.json("POST", "/api/open-folder", {})[0] == 403
+    assert servidor_compartido.json("POST", "/api/open-files", {"paths": ["C:\\"]})[0] == 403
+
+
+def test_quien_entra_no_puede_apagar_la_app(servidor_compartido):
+    assert servidor_compartido.json("POST", "/api/quit")[0] == 403
+    assert servidor_compartido.json("GET", "/api/status")[0] == 200  # sigue en marcha
 
 
 def test_subir_y_descargar_con_clave(servidor_compartido, muestras):
