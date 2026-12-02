@@ -16,7 +16,7 @@ from pathlib import Path
 
 APP_NAME = "Zarzaparrilla OCR"
 APP_ID = "zarzaparrilla-ocr"
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 
 FROZEN = bool(getattr(sys, "frozen", False))
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
@@ -112,6 +112,17 @@ def _windows_documents():
         return None
 
 
+def aviso(texto, error=True):
+    """Mensaje para quien abre la app instalada, que no tiene consola: en Windows, una ventana."""
+    print(texto, file=sys.stderr)
+    if FROZEN and sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, texto, APP_NAME, 0x10 if error else 0x40)
+        except Exception:
+            pass
+
+
 # ---------- Abrir cosas con los programas del sistema ----------
 
 def system_env():
@@ -170,15 +181,30 @@ def open_url(url):
 # ---------- Selector de carpetas ----------
 
 PICKER_TITLE = "Elige la carpeta con tus documentos"
-# Selector de carpetas de Windows; desde WSL se lanza a través de powershell.exe
+# Selector de carpetas de Windows; desde WSL se lanza a través de powershell.exe.
+# La app no tiene ventana propia, así que Windows no deja que el selector se ponga delante del navegador.
+# Por eso tiene una ventana dueña invisible, siempre encima y con su botón en la barra de tareas (con el
+# título del selector y el icono de la app, ZZ_ICONO): el selector se ve encima del navegador y se encuentra.
 PICKER_PS = (
     "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
-    "Add-Type -AssemblyName System.Windows.Forms;"
-    "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
+    "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+    "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$true;"
+    f"Text='{PICKER_TITLE}';StartPosition='CenterScreen';FormBorderStyle='None';Opacity=0;Width=1;Height=1}};"
+    "if($env:ZZ_ICONO){try{$o.Icon=[System.Drawing.Icon]::ExtractAssociatedIcon($env:ZZ_ICONO)}catch{}};"
+    "$o.Show();$o.Activate();"
     "$f=New-Object System.Windows.Forms.FolderBrowserDialog;"
     f"$f.Description='{PICKER_TITLE}';"
-    "if($f.ShowDialog($o) -eq 'OK'){$f.SelectedPath}"
+    "if($f.ShowDialog($o) -eq 'OK'){$f.SelectedPath};"
+    "$o.Close()"
 )
+
+
+def app_icon():
+    """Icono de la app para las ventanas del sistema: el del .exe o, desde el código, el del proyecto."""
+    if FROZEN:
+        return sys.executable
+    ico = resource_root() / "packaging" / "icono" / "zarzaparrilla.ico"
+    return str(ico) if ico.is_file() else ""
 
 
 def _powershell():
@@ -222,8 +248,13 @@ def pick_folder():
     cmd = folder_picker_cmd()
     if cmd is None:
         return None
+    env = system_env()
+    env["ZZ_ICONO"] = app_icon()
+    if IS_WSL and env["ZZ_ICONO"]:
+        env["ZZ_ICONO"] = _wsl_windows_path(env["ZZ_ICONO"])
+        env["WSLENV"] = ":".join(filter(None, [env.get("WSLENV"), "ZZ_ICONO"]))  # que llegue a Windows
     res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                         timeout=600, env=system_env(), creationflags=NO_WINDOW)
+                         timeout=600, env=env, creationflags=NO_WINDOW)
     chosen = res.stdout.strip().splitlines()[-1].strip() if res.stdout.strip() else ""
     if chosen and not IS_WSL:
         chosen = str(Path(chosen))

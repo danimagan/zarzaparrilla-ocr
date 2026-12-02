@@ -17,6 +17,7 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 - [Lanzadores](#lanzadores)
 - [Arranque, una sola copia y cierre](#arranque-una-sola-copia-y-cierre)
 - [Pruebas automáticas](#pruebas-automáticas)
+- [App instalable de Windows](#app-instalable-de-windows)
 - [Comprobaciones de que los tests detectan fallos](#comprobaciones-de-que-los-tests-detectan-fallos)
 - [Verificaciones manuales](#verificaciones-manuales)
 - [Vídeo tutorial](#vídeo-tutorial)
@@ -33,7 +34,9 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 | `plataforma.py` | Versión de la app y lo que cambia según el sistema o según si está instalada: carpetas del usuario, Documentos, selector de carpetas, abrir el navegador y el explorador. |
 | `instancia.py` | Una sola copia abierta, su puerto en exclusiva y el paso de archivos de una copia a otra. |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) incluidos en el repositorio. |
-| `tests/` | 86 tests automáticos (pytest + Playwright + axe). |
+| `tests/` | 103 tests automáticos (pytest + Playwright + axe). |
+| `autoprueba.py` | `--autoprueba`: comprueba la app empaquetada (interfaz, Tesseract e idiomas propios, lectura de una imagen y un PDF escaneado, los tres formatos). |
+| `packaging/` | App instalable: PyInstaller, Inno Setup, Tesseract incluido, licencias e icono. Ver [App instalable de Windows](#app-instalable-de-windows). |
 
 Recorrido de un archivo: la página lo sube (`POST /api/upload`) → se guarda en `.uploads/` con un nombre limpio →
 el hilo de trabajo llama a `ocr.extract()` (con progreso por página y posibilidad de cancelar) → `ocr.write_outputs()`
@@ -94,7 +97,8 @@ borrosa a propósito, del 43 % (sale como "revisar"); un libro escaneado de 10 p
   de la app y la tipografía, los estilos y [Alpine.js](https://github.com/alpinejs/alpine) funcionan.
 - Diseño "panel de azulejos" (ver `DESIGN.md`): cada archivo es un azulejo y sus cuadraditos son las páginas.
 - Letra base de 19 px, controles de al menos 44 px, de 320 a 1440 px sin desbordes (comprobado por un test).
-- Modo claro y oscuro: sigue en directo al de Windows hasta que se pulsa el botón; entonces recuerda la elección.
+- Modo oscuro y claro: se abre en oscuro, sea cual sea el modo de Windows; el botón cambia al claro y la app recuerda
+  la elección.
 - Alto contraste de Windows (`forced-colors`): los estados se distinguen por su forma (lleno, vacío, rayado, borde
   discontinuo), no solo por el color.
 
@@ -184,7 +188,18 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
   de recibir respuesta dos veces seguidas, lo avisa con un mensaje que tapa todo lo demás (`inert`) y recibe el foco.
 - **Selector de carpetas.** Ya no lanza `python -c` con tkinter, porque en la app empaquetada no existe. En
   Windows usa el diálogo de PowerShell (por su ruta completa); en Linux, `kdialog` en KDE y `zenity` en los
-  demás escritorios.
+  demás escritorios. La app instalada no tiene ventana propia, y Windows no deja que una ventana nueva se ponga
+  delante del navegador: el selector salía detrás y sin botón en la barra de tareas. Ahora va con una ventana
+  dueña invisible, siempre encima y con su botón (título del selector e icono de la app). Al elegir la carpeta,
+  la página empieza a leerla sin pulsar otro botón.
+- **Modo de eficiencia de Windows.** Windows 11 frena los procesos sin ventana visible, como la app instalada y
+  los Tesseract que lanza (desde el código, la ventana de la consola lo evitaba). Con el freno, el OCR tarda el
+  triple: un PDF escaneado de 12 páginas pasa de 4,6 a 14 s. La app pide a Windows que no la frene, ni a ella
+  ni a cada Tesseract (`ocr.full_speed()`, `SetProcessInformation` con `ProcessPowerThrottling`).
+- **«Cancelar» al momento.** Tesseract se lanza con `Popen` y, mientras lee una página, se mira cada 0,2 s si se
+  ha pulsado «Cancelar»; si es así, se corta. Antes había que esperar a que terminaran las páginas que se estaban
+  leyendo (varias a la vez), y el botón no cambiaba: parecía que no hacía nada. Ahora pasa a «Cancelando…» y el
+  archivo para en unas décimas de segundo.
 - **Programas del sistema en Linux.** Al abrir el navegador, el explorador o el selector, se restaura el
   `LD_LIBRARY_PATH` original, que PyInstaller cambia para cargar sus propias librerías (`system_env()`).
 - **Tesseract propio.** Instalada, el motor usa primero `tesseract/` y `tessdata/` de la app, aunque el sistema
@@ -192,17 +207,18 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
 
 ## Pruebas automáticas
 
-86 tests, en unos 40 s en local (los de cerrar la app esperan a que se apague):
+103 tests, en unos 52 s en local (los de cerrar la app esperan a que se apague):
 
 | Archivo | Tests | Qué comprueba |
 |---|---|---|
-| `tests/test_motor.py` | 9 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract) |
-| `tests/test_api.py` | 13 | Subir y descargar, `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar, archivos no compatibles, la página no recibe rutas, solo responde en este equipo |
+| `tests/test_motor.py` | 13 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract), «Cancelar» corta el Tesseract en marcha, sin el modo de eficiencia de Windows |
+| `tests/test_api.py` | 14 | Subir y descargar, `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar en cola y leyéndose, archivos no compatibles, la página no recibe rutas, solo responde en este equipo |
 | `tests/test_compartir.py` | 6 | Pide la clave, clave incorrecta, sin rutas, disco del anfitrión bloqueado, quien entra no puede apagar la app, subir y descargar con clave |
 | `tests/test_seguridad.py` | 19 | CSRF (otras webs no pueden subir ni dar órdenes), cabeceras, límites de tamaño y de cola, clave corta, `--dev` al compartir, `SHARE=auto`, formulario de acceso, la clave no se queda en la dirección, límite de intentos |
-| `tests/test_interfaz.py` | 8 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, tema automático, sin desbordes de 320 a 1440 px, modo compartir, botón «Cerrar» y aviso si la app se cierra |
+| `tests/test_interfaz.py` | 9 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, oscuro por defecto, elegir una carpeta la lee, sin desbordes de 320 a 1440 px, modo compartir, botón «Cerrar» y aviso si la app se cierra |
 | `tests/test_accesibilidad.py` | 10 | axe (WCAG 2.2 AA) en modo claro y oscuro, también el aviso de app cerrada, y recorrido con el teclado |
-| `tests/test_instalada.py` | 21 | Carpetas del usuario y Documentos en cada sistema, selector de carpetas, entorno de los programas del sistema, Tesseract e idiomas propios, versión, puerto en exclusiva y alternativo, una sola copia, «Abrir con» (archivos y carpetas), botón «Cerrar», cierre automático sin cortar un trabajo, modo instalado |
+| `tests/test_empaquetado.py` | 10 | Autoprueba desde el código, `--cerrar` con y sin copia abierta, «Abrir con» con los mismos formatos que lee la app y sin cambiar el programa por defecto, instalación por usuario, desinstalar sin borrar resultados, DLL de Tesseract completas, avisos de licencias y LEEME |
+| `tests/test_instalada.py` | 22 | Carpetas del usuario y Documentos en cada sistema, selector de carpetas (en Windows, encima y en la barra de tareas), entorno de los programas del sistema, Tesseract e idiomas propios, versión, puerto en exclusiva y alternativo, una sola copia, «Abrir con» (archivos y carpetas), botón «Cerrar», cierre automático sin cortar un trabajo, modo instalado |
 
 - Usan carpetas temporales (`ZZ_DATA_DIR`): nunca tocan `texto-extraido/` ni los archivos del usuario.
 - Los archivos de prueba se generan al vuelo con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (texto de dominio público de *El Quijote*).
@@ -210,8 +226,53 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
   cambio de `main`, en cada pull request y en cada actualización de Dependabot. Allí no se salta ninguno: si falta
   [Tesseract](https://github.com/tesseract-ocr/tesseract) o el navegador, fallan. Solo se salta en Ubuntu el de la carpeta Documentos de Windows. El flujo tiene permisos de solo
   lectura y usa acciones fijadas a un commit.
+- Resultado de la 1.5.0: **103 de 103 en Windows** (en local), en unos 52 s.
 - Resultado de la 1.4.0: **86 de 86 en Windows** (en local) y los 68 sin navegador también en Linux (Ubuntu en
   [WSL](https://github.com/microsoft/WSL), con un entorno aparte). Antes de publicarla, GitHub Actions los pasa todos en Windows y Ubuntu.
+
+## App instalable de Windows
+
+Desde la 1.5.0. Se compila con `python packaging/windows/compilar.py`:
+
+1. `packaging/recursos.py`: avisos de licencias (`AVISOS_TERCEROS.txt` y `licencias/`), `LEEME.txt` y los datos
+   de versión del `.exe`.
+2. `packaging/windows/tesseract.py`: Tesseract 5.4.0.20240606 de UB Mannheim. Usa el instalado si es esa misma
+   versión; si no (GitHub Actions), descarga su instalador, comprueba su SHA-256 y lo instala en silencio, antes
+   que ningún otro Tesseract: con otro ya instalado, el instalador pregunta y se queda esperando. Los tests de ese
+   flujo usan este mismo Tesseract. Copia solo
+   `tesseract.exe` y las 26 DLL que carga, siguiendo sus importaciones con `pefile`, y comprueba que no falta
+   ninguna. Les quita la información de depuración con `strip`: `libtesseract-5.dll` pasa de 101 a 4 MB y el
+   conjunto de 116 a 22 MB, con el mismo texto y la misma confianza.
+3. PyInstaller en modo carpeta (`packaging/zarzaparrilla.spec`), sin consola y sin UPX. Tesseract se copia
+   después en `_internal/tesseract`: si pasara por PyInstaller, este analizaría sus DLL y las duplicaría (20 MB).
+   Fuera `ssl` (la app solo habla con el propio equipo), `tkinter` y lo de los tests.
+4. Autoprueba del `.exe` y medida del arranque. Después, el zip portable y el instalador de Inno Setup.
+
+| Medida (1.5.0, Windows 11) | Resultado |
+|---|---|
+| Instalada | 122 MB: idiomas 38 MB, PyMuPDF 38 MB, Tesseract 22 MB, Python y el resto 24 MB |
+| Instalador | 60 MB (57 MB el de GitHub Actions) |
+| Zip portable | 67 MB |
+| Arranque, hasta que la página responde | 0,3 s |
+| Autoprueba completa | 1 s |
+
+El instalador (`packaging/windows/instalador.iss`):
+- Por usuario, sin permisos de administrador, en `%LOCALAPPDATA%\Programs\Zarzaparrilla OCR`. Con los pasos justos:
+  acceso en el escritorio (opcional), instalar y abrir.
+- «Abrir con» para PDF e imágenes, con `OpenWithProgids`, que no cambia el programa por defecto. Si se eligen
+  varios archivos, Windows abre la app una vez por archivo y la copia única los junta todos en una.
+- Antes de sustituir o borrar archivos, el instalador y el desinstalador ejecutan `Zarzaparrilla OCR.exe --cerrar`,
+  que pide a la copia abierta que se cierre como el botón «Cerrar» y espera a que termine.
+- Una versión más antigua encima de una más nueva pide confirmación.
+- Al desinstalar se borran el programa, sus accesos, «Abrir con» y `%LOCALAPPDATA%\Zarzaparrilla OCR` (subidas
+  temporales y registro de errores). Los resultados de Documentos se quedan.
+
+`packaging/windows/probar.ps1` lo prueba todo como una persona, pero sin ventanas: instalar, autoprueba, «Abrir
+con» con dos archivos a la vez (una sola app y los dos resultados), instalar encima con la app abierta, rechazar
+una versión más antigua, desinstalar con la app abierta comprobando que no queda nada salvo los resultados, y la
+portable sin tocar el registro. En Windows 11 (local), todo correcto y sin restos. GitHub Actions
+(`.github/workflows/compilar.yml`) compila en Windows Server 2025 y pasa esta prueba en Windows Server 2022 (base
+de Windows 10) y 2025 (base de Windows 11), sin Python ni Tesseract del sistema para la app.
 
 ## Comprobaciones de que los tests detectan fallos
 
@@ -219,34 +280,45 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 
 | Se rompió… | Resultado |
 |---|---|
-| El seguimiento del tema de Windows | Falla el test del tema |
+| El modo oscuro por defecto | Falla el test del tema |
+| Leer la carpeta al elegirla con «Examinar…» | Falla el test de elegir una carpeta |
+| Mostrar la ventana dueña del selector de carpetas | Falla el test del selector en la barra de tareas |
+| Cortar Tesseract al cancelar | Falla el test de cancelar |
+| Pedir a Windows que no frene Tesseract | Falla el test de la velocidad normal |
 | La tipografía local (volviendo a [Google Fonts](https://github.com/google/fonts)) | Falla el test sin internet |
 | La API enviando la carpeta de resultados | Fallan los tests de "sin rutas" (normal y compartir) |
 | La protección CSRF | Fallan 7 tests de seguridad |
 | Los tres arreglos de accesibilidad | Fallan 4 tests de accesibilidad |
 | El puerto en exclusiva (volviendo a `SO_REUSEADDR` en Windows) | Falla el test del puerto en exclusiva |
 | El bloqueo de «Cerrar» al compartir | Falla el test de que quien entra no puede apagar la app |
+| Un formato menos en «Abrir con» del instalador (`.gif`) | Falla el test de los mismos formatos que lee la app |
+| `--cerrar` sin pedir a la copia abierta que se cierre | Falla el test de cerrar la copia abierta |
 
 ## Verificaciones manuales
 
 - Uso completo en el navegador con archivos de ejemplo: subida, progreso, ocre de "revisar", visor, copiar,
-  descargas, leer una carpeta con subcarpetas, modo oscuro.
+  descargas, leer una carpeta con subcarpetas, modo claro.
 - Modo compartir con clave: se ocultan las opciones del disco y la página no muestra rutas del anfitrión.
 - `Abrir en Windows.bat` desde cero, al actualizar y en uso normal; `Abrir en WSL.bat` y el botón **Examinar…**
   (selector de carpetas de Windows), comprobados por el propietario.
 - El vídeo del README se reproduce dentro de la página en GitHub (comprobado por el propietario).
+- App instalable 1.5.0 (instalador y portable), probada a mano por el propietario en Windows 11: instalar,
+  desinstalar, rutas con acentos, sin internet, «Examinar…», «Cancelar» y velocidad. Tras pedir a Windows que no
+  frene la app, el OCR va mucho más rápido que en la primera prueba.
 
 ## Vídeo tutorial
 
 - Grabado con Playwright (`page.screencast`) recorriendo la app real con archivos de ejemplo inventados o de dominio
-  público; donde la app mostraría una ruta del equipo, sale `C:\Users\tu-nombre\...`.
+  público; donde la app mostraría una ruta del equipo, sale `C:\Users\tu-nombre\...`. Desde la 1.5.0, en modo
+  oscuro (con Windows en claro) y con los textos de la app instalada. El selector de carpetas de Windows no sale en
+  la grabación: se simula que se elige una carpeta.
 - Resolución 1920×1200: la ventana mide 1920×1200 y la página se amplía al 150 %, porque la grabación captura píxeles
   CSS (un `deviceScaleFactor` de 2 no aumenta el detalle).
 - Música **original**, compuesta para el proyecto con [Python](https://github.com/python/cpython) y [NumPy](https://github.com/numpy/numpy): ukelele
   sintetizado (Karplus-Strong) con los acordes Do–Sol–Lam–Fa a 112 pulsaciones, bajo, glockenspiel, maracas y palmas.
   Sin licencias de terceros.
 - Montaje con [FFmpeg](https://github.com/FFmpeg/FFmpeg): H.264 en dos pasadas (~720 kbps), AAC 96 kbps, volumen
-  normalizado a −18 LUFS, fundidos de entrada y salida. Resultado: 1:32, **8,8 MB** (GitHub admite hasta 10 MB en
+  normalizado a −18 LUFS, fundidos de entrada y salida. Resultado: 1:33, **9,0 MB** (GitHub admite hasta 10 MB en
   cuentas gratuitas).
 - Subido como adjunto de GitHub: un vídeo guardado en el repositorio no se reproduce dentro del README.
 

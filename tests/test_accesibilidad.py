@@ -20,6 +20,10 @@ def revisar(page, que):
     assert resultado.violations_count == 0, f"Fallos de accesibilidad ({que}):\n{resultado.generate_report()}"
 
 
+# La app se abre en oscuro: el claro es el que se elige con su botón (y queda recordado)
+ELEGIR_TEMA = "try {{ localStorage.setItem('zz-theme', '{tema}'); }} catch (e) {{}}"
+
+
 @pytest.fixture(params=["light", "dark"], ids=["claro", "oscuro"])
 def tema(request):
     return request.param
@@ -31,6 +35,7 @@ def pagina(navegador, servidor, tema):
     # Movimiento reducido: los bloques aparecen sin animación y axe los ve enteros
     context = navegador.new_context(viewport={"width": 1280, "height": 900}, color_scheme=tema,
                                     reduced_motion="reduce")
+    context.add_init_script(ELEGIR_TEMA.format(tema=tema))
     page = context.new_page()
     yield page
     context.close()
@@ -60,6 +65,7 @@ def test_aviso_de_app_cerrada(navegador, tema, tmp_path):
     s = Servidor(tmp_path)
     context = navegador.new_context(viewport={"width": 1280, "height": 900}, color_scheme=tema,
                                     reduced_motion="reduce")
+    context.add_init_script(ELEGIR_TEMA.format(tema=tema))
     page = context.new_page()
     try:
         page.goto(s.base)

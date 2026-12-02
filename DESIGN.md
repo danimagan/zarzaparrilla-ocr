@@ -200,7 +200,7 @@ A two-blue enamel palette (white glaze and cobalt) with three single-meaning sig
 - **Pending Glaze** (`pending`): unread tesserae, the drop zone while a file is dragged over it, quiet-button hover.
 - **Soft Ink** (`ink-soft`): secondary text, help copy, placeholders, the plaque subtitle, the footer.
 
-Dark mode remaps every role (`dark-*` tokens) rather than inverting: ground goes to night cobalt, glaze to dark enamel, cobalt brightens, `line` separates from cobalt into a lighter periwinkle so joints stay visible, and the focus ring becomes white enamel.
+The app opens in dark mode by default, whatever the system setting; the toggle switches to light and the choice is remembered. Dark mode remaps every role (`dark-*` tokens) rather than inverting: ground goes to night cobalt, glaze to dark enamel, cobalt brightens, `line` separates from cobalt into a lighter periwinkle so joints stay visible, and the focus ring becomes white enamel.
 
 ### Named Rules
 **The One Color, One Meaning Rule.** Cobalt means read or actionable, pending glaze means waiting, ochre means check this, green means ready, red means it failed. Never use a signal color decoratively, and never let two colors share a meaning.

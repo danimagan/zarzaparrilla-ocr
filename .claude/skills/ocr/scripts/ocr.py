@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -109,10 +110,49 @@ def find_tessdata():
     return None
 
 
-def run(cmd, timeout=600, env=None):
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=timeout, env=env,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+def full_speed(handle=None):
+    """Windows: que el sistema no frene este proceso (o el del handle) con el «modo de eficiencia».
+
+    Windows 11 puede frenar los procesos sin ventana visible, como la app instalada y sus Tesseract:
+    con el freno, el OCR tarda el triple. Pero aquí la persona está esperando el resultado.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class State(ctypes.Structure):
+            _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG),
+                        ("StateMask", wintypes.ULONG)]
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        # ProcessPowerThrottling (4), EXECUTION_SPEED controlado (1) y desactivado (0)
+        state = State(1, 0x1, 0x0)
+        k32.SetProcessInformation(handle or k32.GetCurrentProcess(), 4, ctypes.byref(state), ctypes.sizeof(state))
+    except Exception:
+        pass
+
+
+def run(cmd, timeout=600, env=None, cancel=None):
+    """Ejecuta un programa a velocidad normal. Con cancel(), lo corta en cuanto devuelve True (Cancelled)."""
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                            errors="replace", env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    full_speed(getattr(proc, "_handle", None))
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            out, err = proc.communicate(timeout=0.2 if cancel else max(0.0, end - time.monotonic()))
+            return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+        except subprocess.TimeoutExpired:
+            stop = cancel is not None and cancel()
+            if stop or time.monotonic() >= end:
+                proc.kill()
+                proc.communicate()
+                if stop:
+                    raise Cancelled()
+                raise subprocess.TimeoutExpired(cmd, timeout)
 
 
 def detect_tools():
@@ -153,15 +193,15 @@ def nonspace(text):
 
 # ---------- Tesseract ----------
 
-def tesseract_image(path, tools, lang, single_thread=False):
-    """Devuelve (texto, confianza media 0-100 o None)."""
+def tesseract_image(path, tools, lang, single_thread=False, cancel=None):
+    """Devuelve (texto, confianza media 0-100 o None). Con cancel(), se corta al cancelar (Cancelled)."""
     env = None
     if single_thread:
         # Al paralelizar por páginas, que cada proceso use un solo hilo rinde más
         env = dict(os.environ, OMP_THREAD_LIMIT="1")
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp) / "out"
-        res = run(tess_cmd(tools) + [str(path), str(base), "-l", lang, "txt", "tsv"], env=env)
+        res = run(tess_cmd(tools) + [str(path), str(base), "-l", lang, "txt", "tsv"], env=env, cancel=cancel)
         if res.returncode != 0:
             raise RuntimeError(res.stderr.strip()[-500:])
         text = base.with_suffix(".txt").read_text(encoding="utf-8", errors="replace")
@@ -231,7 +271,7 @@ def extract(src, tools, langs, lang="spa+eng", progress=None, cancel=None, worke
             return {"status": "needs_vision", "pages": [], "note": "Tesseract no está instalado."}
         progress(0, 1)
         with tempfile.TemporaryDirectory() as tmp:
-            text, conf = tesseract_image(prepare_image(src, tmp), tools, lang)
+            text, conf = tesseract_image(prepare_image(src, tmp), tools, lang, cancel=cancel)
         progress(1, 1)
         if nonspace(text) == 0:
             return {"status": "needs_vision", "method": "tesseract", "pages": [],
@@ -285,7 +325,7 @@ def _pdf_pymupdf(src, tools, lang, progress, cancel, workers, min_conf):
                     # Renderizar con PyMuPDF no es seguro entre hilos: cada hilo abre su copia
                     with open_pdf() as d:
                         d[i].get_pixmap(dpi=PDF_DPI, colorspace=pymupdf.csGRAY).save(str(img))
-                    text, conf = tesseract_image(img, tools, lang, single_thread=workers > 1)
+                    text, conf = tesseract_image(img, tools, lang, single_thread=workers > 1, cancel=cancel)
                     img.unlink(missing_ok=True)
                     return i, text, conf
 

@@ -256,3 +256,50 @@ def test_modo_instalado_guarda_en_documentos_y_registra_errores(tmp_path):
         assert s.proc.wait(timeout=20) == 0
     finally:
         s.parar()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Selector de carpetas de Windows")
+def test_selector_de_carpetas_encima_y_en_la_barra_de_tareas():
+    # Antes salía detrás del navegador y sin botón en la barra de tareas: no se encontraba
+    import ctypes
+    from ctypes import wintypes
+    u32 = ctypes.WinDLL("user32")
+    u32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+    u32.GetWindow.restype = wintypes.HWND
+    env = plataforma.system_env()
+    env["ZZ_ICONO"] = plataforma.app_icon()
+    proc = subprocess.Popen(plataforma.folder_picker_cmd(), stdout=subprocess.PIPE, text=True, env=env,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+
+    def ventanas():
+        vistas = []
+        visitar = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def una(hwnd, _):
+            pid = wintypes.DWORD()
+            u32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == proc.pid and u32.IsWindowVisible(hwnd):
+                texto, clase = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(256)
+                u32.GetWindowTextW(hwnd, texto, 256)
+                u32.GetClassNameW(hwnd, clase, 256)
+                vistas.append((hwnd, texto.value, clase.value))
+            return True
+        u32.EnumWindows(visitar(una), 0)
+        return vistas
+
+    try:
+        fin = time.monotonic() + 30
+        while time.monotonic() < fin and not any(c == "#32770" for _, _, c in ventanas()):
+            time.sleep(0.3)
+        vistas = ventanas()
+        dueña = next(h for h, t, _ in vistas if t == plataforma.PICKER_TITLE)
+        dialogo = next(h for h, _, c in vistas if c == "#32770")
+        estilo = u32.GetWindowLongPtrW(dueña, -20)  # GWL_EXSTYLE
+        assert estilo & 0x8  # WS_EX_TOPMOST: encima del navegador
+        assert not estilo & 0x80 and not u32.GetWindow(dueña, 4)  # sin TOOLWINDOW ni dueña: en la barra
+        assert u32.GetWindow(dialogo, 4) == dueña  # GW_OWNER: el selector va con ella
+        u32.PostMessageW(dialogo, 0x10, 0, 0)  # WM_CLOSE, como pulsar «Cancelar»
+        assert proc.communicate(timeout=30)[0].strip() == ""
+    finally:
+        proc.kill()
+        proc.wait()

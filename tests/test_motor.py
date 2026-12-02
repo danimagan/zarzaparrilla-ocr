@@ -1,7 +1,14 @@
 """Motor de OCR (.claude/skills/ocr/scripts/ocr.py): nombres de salida, formatos y lectura."""
+import os
+import subprocess
+import sys
+import time
 import zipfile
 
-from conftest import LANGS, TOOLS, TEXTO_PDF, imagen_con_texto, needs_tesseract, ocr, pdf_con_texto
+import pytest
+
+from conftest import (LANGS, ROOT, TOOLS, TEXTO_PDF, imagen_con_texto, needs_tesseract, ocr, pdf_con_texto,
+                      pdf_escaneado)
 
 RESULTADO = {"status": "ok", "method": "pdf-text", "pages": ["Hola, mundo."]}
 
@@ -70,3 +77,53 @@ def test_imagen_se_lee_con_tesseract(tmp_path):
     assert res["method"] == "tesseract"
     assert "Lentejas" in res["pages"][0]
     assert res["confidence"] > 60
+
+
+@pytest.mark.parametrize("tipo", ["pdf", "imagen"])
+def test_cancelar_corta_tesseract_en_marcha(tmp_path, monkeypatch, tipo):
+    # Antes, «Cancelar» esperaba a que terminaran las páginas que se estaban leyendo. Aquí cada página
+    # tarda 30 s (un Tesseract de mentira): solo se para a tiempo si se corta el que está en marcha
+    archivo = pdf_escaneado(tmp_path / "libro.pdf", paginas=4) if tipo == "pdf" else imagen_con_texto(
+        tmp_path / "receta.png")
+    monkeypatch.setattr(ocr, "tess_cmd", lambda tools: [sys.executable, "-c", "import time; time.sleep(30)"])
+    tools = dict(TOOLS, tesseract="tesseract")
+    pulsado = time.monotonic() + 1  # se pulsa «Cancelar» al segundo
+    with pytest.raises(ocr.Cancelled):
+        ocr.extract(archivo, tools, LANGS, cancel=lambda: time.monotonic() >= pulsado)
+    assert time.monotonic() - pulsado < 3
+
+
+def test_tesseract_a_velocidad_normal(monkeypatch):
+    # Windows 11 frena los procesos sin ventana («modo de eficiencia»): el OCR tardaba el triple
+    vistos = []
+    monkeypatch.setattr(ocr, "full_speed", lambda handle=None: vistos.append(handle))
+    res = ocr.run([sys.executable, "-c", "print('hola')"])
+    assert res.returncode == 0 and res.stdout.strip() == "hola"
+    assert len(vistos) == 1 and (vistos[0] is not None or os.name != "nt")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="El «modo de eficiencia» es de Windows")
+def test_la_app_pide_velocidad_normal_a_windows():
+    # En otro proceso, porque cambia el del propio test. Windows solo deja consultarlo desde dentro
+    codigo = """
+import ctypes, sys
+from ctypes import wintypes
+sys.path.insert(0, sys.argv[1])
+import ocr
+class Estado(ctypes.Structure):
+    _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+k32 = ctypes.WinDLL("kernel32")
+k32.GetCurrentProcess.restype = wintypes.HANDLE
+k32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+def estado():
+    e = Estado(1, 0, 0)
+    k32.GetProcessInformation(k32.GetCurrentProcess(), 4, ctypes.byref(e), ctypes.sizeof(e))
+    return e.ControlMask, e.StateMask
+antes = estado()
+ocr.full_speed()
+print(antes, estado())
+"""
+    res = subprocess.run([sys.executable, "-c", codigo, str(ROOT / ".claude" / "skills" / "ocr" / "scripts")],
+                         capture_output=True, text=True, timeout=30)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.split(") (")[1].strip() == "1, 0)"  # velocidad controlada (1) y sin freno (0)

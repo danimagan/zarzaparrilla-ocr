@@ -22,3 +22,8 @@ zarzaparrilla.log*
 
 # Notas personales: no se suben
 privado/
+
+# Empaquetado (packaging/windows/compilar.py)
+/build/
+/dist/
+packaging/build/

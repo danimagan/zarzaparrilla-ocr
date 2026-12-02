@@ -1,9 +1,10 @@
-"""La página en un navegador real (Playwright): sin internet, subir y leer, tema y modo compartir.
+"""La página en un navegador real (Playwright): sin internet, subir y leer, carpeta, tema y modo compartir.
 
 Usa Chrome o Edge si están instalados; si no, el Chromium de Playwright
 (python -m playwright install chromium). Sin Playwright, estos tests se saltan.
 """
 import re
+import shutil
 import sys
 
 import pytest
@@ -43,7 +44,7 @@ def test_funciona_sin_internet(pagina, servidor):
     pagina.goto(servidor.base)
     expect(pagina.get_by_text("Suelta aquí tus archivos")).to_be_visible()  # Alpine funciona
     assert fuera == []
-    assert pagina.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(246, 247, 250)"  # Tailwind
+    assert pagina.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(14, 30, 82)"  # Tailwind
     pagina.evaluate("document.fonts.ready")
     assert pagina.evaluate("document.fonts.check('800 20px \"Atkinson Hyperlegible Next\"')")
     assert pagina.evaluate("[...document.fonts].some(f => f.status === 'loaded')")
@@ -70,23 +71,37 @@ def test_rechaza_lo_no_compatible(pagina, servidor, muestras):
     expect(pagina.get_by_role("alert")).to_contain_text("notas.docx")
 
 
-def test_tema_sigue_a_windows_hasta_elegir_uno(pagina, servidor):
-    html = pagina.locator("html")
+def test_oscuro_por_defecto_aunque_windows_este_en_claro(pagina, servidor):
+    html = pagina.locator("html")  # la página se abre con Windows en modo claro (fixture «pagina»)
     pagina.goto(servidor.base)
-    expect(html).not_to_have_class(OSCURO)
-
-    pagina.emulate_media(color_scheme="dark")  # Windows pasa a oscuro, sin recargar
     expect(html).to_have_class(OSCURO)
-    expect(pagina.get_by_role("button", name="Cambiar a modo claro")).to_be_visible()
 
     pagina.get_by_role("button", name="Cambiar a modo claro").click()  # elección propia
     expect(html).not_to_have_class(OSCURO)
-    pagina.emulate_media(color_scheme="light")
-    pagina.emulate_media(color_scheme="dark")
+    pagina.emulate_media(color_scheme="dark")  # cambiar el modo de Windows no la deshace
+    expect(html).not_to_have_class(OSCURO)
+    pagina.reload()  # y se recuerda
     expect(html).not_to_have_class(OSCURO)
 
-    pagina.reload()  # la elección se recuerda
-    expect(html).not_to_have_class(OSCURO)
+    pagina.get_by_role("button", name="Cambiar a modo oscuro").click()
+    pagina.reload()
+    expect(html).to_have_class(OSCURO)
+
+
+def test_elegir_una_carpeta_empieza_a_leerla(pagina, servidor, muestras, tmp_path):
+    # Antes, la carpeta elegida solo se escribía en la casilla y parecía que no pasaba nada
+    carpeta = tmp_path / "carpeta elegida"
+    (carpeta / "sub").mkdir(parents=True)
+    shutil.copy(muestras["texto"], carpeta / "aviso.pdf")
+    shutil.copy(muestras["texto"], carpeta / "sub" / "otro.pdf")
+    # El selector de carpetas de Windows no se puede pulsar desde aquí: se simula su respuesta
+    pagina.route("**/api/pick-folder", lambda route: route.fulfill(json={"path": str(carpeta)}))
+    pagina.goto(servidor.base)
+    pagina.get_by_label("Incluir subcarpetas").check()
+    pagina.get_by_role("button", name="Examinar").click()
+    expect(pagina.locator("#folder")).to_have_value(str(carpeta))
+    expect(pagina.get_by_role("status").filter(has_text="He encontrado 2 archivos")).to_be_visible()
+    expect(pagina.get_by_text("2 listos", exact=True)).to_be_visible(timeout=30_000)
 
 
 def test_sin_desbordes_de_320_a_1440(pagina, servidor):
