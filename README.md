@@ -21,7 +21,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 > instalador y una versión portable que ya lo llevan todo dentro: no hace falta instalar Python ni Tesseract.
 > La de Linux llegará después: mira la [hoja de ruta](#hoja-de-ruta).
 
-![Zarzaparrilla OCR en modo oscuro, con cuatro archivos leídos](docs/capturas/04-modo-oscuro.png)
+![Zarzaparrilla OCR con cuatro archivos leídos](docs/capturas/00-portada.png)
 
 ## Índice
 
@@ -46,7 +46,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 
 ## Vídeo tutorial
 
-Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar, leer una carpeta y el modo oscuro.
+Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar, leer una carpeta y el modo claro.
 
 https://github.com/user-attachments/assets/3e06e9fa-9a7d-4abc-9699-9f7d98a2b050
 
@@ -172,9 +172,9 @@ La página tiene tres partes.
 - **Archivos sueltos:** arrástralos sobre el recuadro *Suelta aquí tus archivos* o pulsa **Elegir archivos**.
   Se leen en el orden en que llegan. El texto se guarda en la carpeta `texto-extraido` de la app; la ruta
   exacta aparece en la sección *Lo que conviene saber*, al final de la página.
-- **Una carpeta entera:** escribe su ruta (por ejemplo `C:\Users\tu-nombre\Documents\Escaneos`) o pulsa
-  **Examinar…** para elegirla, y luego **Leer carpeta**. Marca **Incluir subcarpetas** si también quieres
-  leer las carpetas que hay dentro. El texto se guarda en una carpeta nueva `texto-extraido` dentro de la
+- **Una carpeta entera:** marca antes **Incluir subcarpetas** si también quieres leer las carpetas que hay
+  dentro. Después pulsa **Examinar…** y elige la carpeta: empieza a leerse en cuanto la eliges. También puedes
+  escribir su ruta (por ejemplo `C:\Users\tu-nombre\Documents\Escaneos`) y pulsar **Leer carpeta**. El texto se guarda en una carpeta nueva `texto-extraido` dentro de la
   que has elegido, respetando las subcarpetas.
 
 ### 2 · En marcha y listos
@@ -194,7 +194,7 @@ En la franja azul de arriba ves qué archivo se está leyendo y por qué página
 En cada azulejo puedes:
 - descargar el resultado en **.md**, **.txt** o **.epub**;
 - pulsar **Ver** para leer el texto en la propia página y copiarlo con **Copiar todo**;
-- pulsar **Cancelar** mientras está pendiente o leyéndose.
+- pulsar **Cancelar** mientras está pendiente o leyéndose: para enseguida y pasa al siguiente.
 
 Debajo del panel:
 - **Descargar todo** baja un `.zip` con todos los resultados.
@@ -218,11 +218,12 @@ y la **X** cierra el visor.
 - El texto es **fiel al original**: no se resume, no se corrige y no se inventa.
 - Los archivos que arrastras se copian a la app solo mientras se leen; tus originales no se tocan.
 
-### Modo oscuro
+### Modo oscuro y modo claro
 
-Al abrirla, la app usa el mismo modo que Windows (claro u oscuro) y cambia con él aunque esté abierta.
-Si prefieres otro, pulsa **Modo oscuro** / **Modo claro** arriba a la derecha: la app recuerda tu elección.
-La primera imagen de este README muestra la app en modo oscuro.
+La app se abre en modo oscuro, como en las imágenes de este README, sea cual sea el modo de Windows. Si
+prefieres el claro, pulsa **Modo claro** arriba a la derecha: la app recuerda tu elección.
+
+![Zarzaparrilla OCR en modo claro, con cuatro archivos leídos](docs/capturas/04-modo-claro.png)
 
 ## Compartir la app con otra persona
 

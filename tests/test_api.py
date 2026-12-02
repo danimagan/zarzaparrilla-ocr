@@ -2,11 +2,12 @@
 import io
 import json
 import shutil
+import time
 import zipfile
 
 import pytest
 
-from conftest import imagen_con_texto, needs_tesseract, pdf_con_texto
+from conftest import imagen_con_texto, needs_tesseract, pdf_con_texto, pdf_escaneado
 
 
 @pytest.fixture(autouse=True)
@@ -130,6 +131,22 @@ def test_cancelar_un_trabajo_en_cola(servidor, muestras, tmp_path):
     assert status == 200 and job["state"] == "cancelled"
     jobs = {j["id"]: j for j in servidor.esperar_trabajos()}
     assert jobs[ultimo]["state"] == "cancelled"
+
+
+@needs_tesseract
+def test_cancelar_el_que_se_esta_leyendo(servidor, tmp_path):
+    # Antes no se veía nada al pulsar «Cancelar» y tardaba: se pulsaba varias veces
+    _, data = servidor.subir(pdf_escaneado(tmp_path / "largo.pdf", paginas=30))
+    jid = data["jobs"][0]["id"]
+    fin = time.time() + 60
+    while servidor.json("GET", "/api/jobs")[1]["jobs"][0].get("done", 0) < 1 and time.time() < fin:
+        time.sleep(0.1)  # ya está leyendo páginas
+    inicio = time.time()
+    status, job = servidor.json("POST", f"/api/jobs/{jid}/cancel")
+    assert status == 200 and job["state"] == "working" and job["cancelling"] is True
+    jobs = servidor.esperar_trabajos(timeout=30)
+    assert jobs[0]["state"] == "cancelled" and not jobs[0]["cancelling"]
+    assert time.time() - inicio < 5
 
 
 def test_solo_responde_en_este_equipo(servidor):

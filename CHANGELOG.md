@@ -16,6 +16,13 @@ Primera versión instalable para Windows 10 y 11. Es una versión previa: se pue
 - «Abrir con» para PDF e imágenes: el archivo se añade a la app abierta, o la abre.
 - Instalar una versión nueva encima cierra la app abierta y la sustituye.
 - Si la app instalada no puede arrancar, lo avisa con una ventana.
+- La app se abre en modo oscuro, sea cual sea el modo de Windows. El botón de arriba a la derecha cambia al claro,
+  y la app recuerda la elección.
+- «Examinar…»: el selector de carpetas sale delante del navegador y con su botón en la barra de tareas, y la
+  carpeta elegida empieza a leerse sin pulsar «Leer carpeta». «Incluir subcarpetas» está ahora antes.
+- Más rápida en Windows: la app pide a Windows que no la frene con el «modo de eficiencia», que hacía que el OCR
+  tardara hasta el triple en la app instalada.
+- «Cancelar» para el archivo al momento y, mientras tanto, el botón dice «Cancelando…».
 - `python app.py --autoprueba` comprueba que la app tiene todo lo que necesita y que lee una imagen y un PDF escaneado.
 
 ## 1.4.0

@@ -144,6 +144,7 @@ def public(job):
     data = {k: v for k, v in job.items()
             if not k.startswith("_") and k not in ("path", "out_dir")}
     data["outputs"] = {fmt: True for fmt in job["outputs"]}
+    data["cancelling"] = job["_cancel"] and job["state"] == "working"  # pulsado «Cancelar», aún parando
     return data
 
 
@@ -663,6 +664,7 @@ def option_value(argv, name):
 
 def main(argv):
     global SERVER
+    ocr.full_speed()  # Windows: sin el «modo de eficiencia», que triplica lo que tarda el OCR
     if "--autoprueba" in argv:
         import autoprueba
         return autoprueba.run(app, option_value(argv, "--autoprueba"))
