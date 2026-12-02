@@ -2,8 +2,9 @@
 
 Se usan los binarios oficiales de UB Mannheim (Apache 2.0) de la versión fijada aquí abajo. De dónde salen:
 - si ya están instalados en el equipo con esa misma versión (C:\\Program Files\\Tesseract-OCR), de ahí;
-- si no (GitHub Actions), se descarga su instalador, se comprueba su SHA-256 y se instala en una carpeta
-  temporal (necesita permisos de administrador, que en GitHub Actions hay).
+- si no (GitHub Actions), se descarga su instalador, se comprueba su SHA-256 y se instala en silencio. Necesita
+  permisos de administrador, que en GitHub Actions hay, y un Windows sin otro Tesseract: si no, el instalador
+  pregunta y se queda esperando. Se le pide una carpeta temporal, pero en la práctica instala en la de siempre.
 
 Solo se copian tesseract.exe y las DLL que carga, siguiendo sus importaciones, y se comprueba que todo lo
 que importan está en la copia o es del propio Windows. Los idiomas no: la app lleva los suyos (tessdata/).

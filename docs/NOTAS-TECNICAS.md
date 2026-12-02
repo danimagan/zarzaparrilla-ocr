@@ -225,7 +225,9 @@ Desde la 1.5.0, como versión previa. Se compila con `python packaging/windows/c
 1. `packaging/recursos.py`: avisos de licencias (`AVISOS_TERCEROS.txt` y `licencias/`), `LEEME.txt` y los datos
    de versión del `.exe`.
 2. `packaging/windows/tesseract.py`: Tesseract 5.4.0.20240606 de UB Mannheim. Usa el instalado si es esa misma
-   versión; si no, descarga su instalador, comprueba su SHA-256 y lo instala en una carpeta temporal. Copia solo
+   versión; si no (GitHub Actions), descarga su instalador, comprueba su SHA-256 y lo instala en silencio, antes
+   que ningún otro Tesseract: con otro ya instalado, el instalador pregunta y se queda esperando. Los tests de ese
+   flujo usan este mismo Tesseract. Copia solo
    `tesseract.exe` y las 26 DLL que carga, siguiendo sus importaciones con `pefile`, y comprueba que no falta
    ninguna. Les quita la información de depuración con `strip`: `libtesseract-5.dll` pasa de 101 a 4 MB y el
    conjunto de 116 a 22 MB, con el mismo texto y la misma confianza.
@@ -237,7 +239,7 @@ Desde la 1.5.0, como versión previa. Se compila con `python packaging/windows/c
 | Medida (1.5.0, Windows 11) | Resultado |
 |---|---|
 | Instalada | 122 MB: idiomas 38 MB, PyMuPDF 38 MB, Tesseract 22 MB, Python y el resto 24 MB |
-| Instalador | 60 MB |
+| Instalador | 60 MB (57 MB el de GitHub Actions) |
 | Zip portable | 67 MB |
 | Arranque, hasta que la página responde | 0,3 s |
 | Autoprueba completa | 1 s |
