@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -72,10 +73,18 @@ def instalar_temporal(instalador):
     En un Windows sin otro Tesseract: si ya hay uno, el instalador pregunta y se queda esperando.
     """
     carpeta = Path(tempfile.mkdtemp(prefix="tesseract-"))
-    subprocess.run(f'"{instalador}" /S /D={carpeta}', check=True, timeout=300)
-    if not (carpeta / "tesseract.exe").is_file():
-        sys.exit(f"El instalador de Tesseract no ha dejado tesseract.exe en {carpeta}")
-    return carpeta
+    r = subprocess.run(f'"{instalador}" /S /D={carpeta}', timeout=300)
+    # Puede terminar antes de copiarlo todo (se relanza con permisos) o instalar en su carpeta de siempre
+    fin = time.monotonic() + 180
+    while time.monotonic() < fin:
+        for sitio in (carpeta, INSTALADO):
+            if version_de(sitio) == VERSION:
+                time.sleep(5)  # por si aún está copiando las últimas DLL
+                return sitio
+        time.sleep(2)
+    contenido = ", ".join(p.name for p in carpeta.iterdir()) or "vacía"
+    sys.exit(f"El instalador de Tesseract (código {r.returncode}) no ha dejado tesseract.exe "
+             f"ni en {carpeta} ({contenido}) ni en {INSTALADO}")
 
 
 def importaciones(archivo):
