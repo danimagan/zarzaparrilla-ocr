@@ -69,7 +69,9 @@ orden="${1:-}"; shift || true
 case "$orden" in
     programa)
         [ -x "/opt/$ID/$ID" ] || fallo "no está el programa en /opt/$ID"
-        [ "$(command -v "$1")" = "/usr/bin/$ID" ] || fallo "la orden $1 no es /usr/bin/$ID"
+        [ -L "/usr/bin/$ID" ] || fallo "no está la orden /usr/bin/$ID"
+        # Lleva al programa instalado (en Fedora, /usr/sbin es /usr/bin: puede encontrarse por los dos)
+        [ "$(readlink -f "$(command -v "$1")")" = "/opt/$ID/$ID" ] || fallo "la orden $1 no abre /opt/$ID/$ID"
         for f in LICENSE.txt AVISOS_TERCEROS.txt licencias/pymupdf-COPYING _internal/tesseract/tesseract; do
             [ -e "/opt/$ID/$f" ] || fallo "falta $f"
         done
