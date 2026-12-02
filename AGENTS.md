@@ -33,7 +33,9 @@ con una etiqueta `v*`.
    la etiqueta y en el nombre del archivo (`releases/download/vX.Y.Z/ZarzaparrillaOCR-X.Y.Z-...`). Cámbialos todos,
    y los tamaños si cambian. Lo comprueba `test_el_readme_enlaza_las_descargas_de_esta_version`: si no coinciden
    con `VERSION`, los tests fallan y la Release no se publica.
-3. Fusionar el pull request y crear la etiqueta `vX.Y.Z`: `compilar.yml` publica la Release. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
+3. Fusionar el pull request y crear la etiqueta `vX.Y.Z`: `compilar.yml` publica la Release.
+
+Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
 Cubren el motor, la API, el modo compartir, la seguridad, la accesibilidad (axe, WCAG 2.2 AA) y la página en
 un navegador real con Playwright, y usan
 carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
