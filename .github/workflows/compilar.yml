@@ -2,7 +2,7 @@
 # Windows 10, y en Windows Server 2025, la de Windows 11, sin Python ni Tesseract instalados.
 # - En un pull request que toque la app o el empaquetado: compila y prueba. Los archivos quedan como
 #   artefacto del flujo, para probarlos a mano antes de publicar.
-# - Con una etiqueta vX.Y.Z: además, publica la Release como versión previa, con SHA256SUMS.txt y la
+# - Con una etiqueta vX.Y.Z: además, publica la Release como la última versión (Latest), con SHA256SUMS.txt y la
 #   atestación de procedencia de cada archivo.
 name: Compilar
 
@@ -148,7 +148,7 @@ jobs:
         with:
           subject-path: dist/ZarzaparrillaOCR-*
 
-      - name: Release (versión previa)
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -158,7 +158,7 @@ jobs:
           echo >> notas.md
           sed "s/{version}/$v/g" packaging/release.md >> notas.md
           a="dist/ZarzaparrillaOCR-$v"
-          gh release create "$GITHUB_REF_NAME" --prerelease --title "Zarzaparrilla OCR $v" --notes-file notas.md \
+          gh release create "$GITHUB_REF_NAME" --latest --title "Zarzaparrilla OCR $v" --notes-file notas.md \
             "$a-windows-instalador.exe#Windows · Instalador (.exe)" \
             "$a-windows-portable.zip#Windows · Portable, sin instalar (.zip)" \
             "dist/SHA256SUMS.txt#Huellas SHA-256 de los archivos"

@@ -6,7 +6,7 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 
 ## 1.5.0
 
-Primera versión instalable para Windows 10 y 11. Es una versión previa: se puede usar, pero puede tener algún fallo.
+Primera versión instalable para Windows 10 y 11.
 
 - Instalador (`ZarzaparrillaOCR-1.5.0-windows-instalador.exe`): no pide permisos de administrador, está en español
   y crea un acceso en el menú Inicio y, si se quiere, en el escritorio. Aparece en «Aplicaciones instaladas» y se

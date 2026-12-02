@@ -17,7 +17,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Lee español e inglés.
 - Funciona sin internet: todo lo que necesita la página viene incluido.
 
-> **Nuevo: app instalable para Windows 10 y 11 (versión previa).** En [Releases](../../releases) tienes un
+> **Nuevo: app instalable para Windows 10 y 11.** En [Releases](../../releases) tienes un
 > instalador y una versión portable que ya lo llevan todo dentro: no hace falta instalar Python ni Tesseract.
 > La de Linux llegará después: mira la [hoja de ruta](#hoja-de-ruta).
 
@@ -384,7 +384,7 @@ Lo que está previsto para las próximas versiones:
 - **Aplicación instalable para Windows y Linux.** Que se instale como cualquier otro programa, con [Python](https://github.com/python/cpython),
   [Tesseract](https://github.com/tesseract-ocr/tesseract) y los idiomas ya incluidos: descargar, instalar y abrirla desde el menú o el escritorio, sin
   terminal ni pasos previos.
-  - **Windows 10 y 11:** instalador y versión portable, ya disponibles como versión previa (1.5.0).
+  - **Windows 10 y 11:** instalador y versión portable, ya disponibles (1.5.0).
   - **Linux:** paquetes `.deb`, `.rpm` y AppImage (1.6.0).
   - Después, la versión 2.0.0, con los dos sistemas a la vez y este README pensado para quien solo quiere instalarla.
 

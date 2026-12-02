@@ -232,7 +232,7 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
 
 ## App instalable de Windows
 
-Desde la 1.5.0, como versión previa. Se compila con `python packaging/windows/compilar.py`:
+Desde la 1.5.0. Se compila con `python packaging/windows/compilar.py`:
 
 1. `packaging/recursos.py`: avisos de licencias (`AVISOS_TERCEROS.txt` y `licencias/`), `LEEME.txt` y los datos
    de versión del `.exe`.
@@ -302,6 +302,9 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 - `Abrir en Windows.bat` desde cero, al actualizar y en uso normal; `Abrir en WSL.bat` y el botón **Examinar…**
   (selector de carpetas de Windows), comprobados por el propietario.
 - El vídeo del README se reproduce dentro de la página en GitHub (comprobado por el propietario).
+- App instalable 1.5.0 (instalador y portable), probada a mano por el propietario en Windows 11: instalar,
+  desinstalar, rutas con acentos, sin internet, «Examinar…», «Cancelar» y velocidad. Tras pedir a Windows que no
+  frene la app, el OCR va mucho más rápido que en la primera prueba.
 
 ## Vídeo tutorial
 
