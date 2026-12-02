@@ -4,6 +4,20 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
+## 1.5.0
+
+Primera versión instalable para Windows 10 y 11. Es una versión previa: se puede usar, pero puede tener algún fallo.
+
+- Instalador (`ZarzaparrillaOCR-1.5.0-windows-instalador.exe`): no pide permisos de administrador, está en español
+  y crea un acceso en el menú Inicio y, si se quiere, en el escritorio. Aparece en «Aplicaciones instaladas» y se
+  desinstala desde ahí sin tocar los resultados.
+- Versión portable (`.zip`): sin instalar nada, también desde una memoria USB.
+- Llevan dentro [Python](https://github.com/python/cpython), [Tesseract](https://github.com/tesseract-ocr/tesseract) 5.4 y los idiomas: no hace falta instalar nada más ni tener internet.
+- «Abrir con» para PDF e imágenes: el archivo se añade a la app abierta, o la abre.
+- Instalar una versión nueva encima cierra la app abierta y la sustituye.
+- Si la app instalada no puede arrancar, lo avisa con una ventana.
+- `python app.py --autoprueba` comprueba que la app tiene todo lo que necesita y que lee una imagen y un PDF escaneado.
+
 ## 1.4.0
 
 Primer paso hacia la app instalable para Windows y Linux. Desde el código se usa igual que antes.

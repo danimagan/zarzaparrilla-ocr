@@ -17,8 +17,9 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Lee español e inglés.
 - Funciona sin internet: todo lo que necesita la página viene incluido.
 
-> **Próximamente:** una aplicación instalable para Windows y Linux, para que cualquiera pueda instalarla sin
-> conocimientos técnicos. Mira la [hoja de ruta](#hoja-de-ruta).
+> **Nuevo: app instalable para Windows 10 y 11 (versión previa).** En [Releases](../../releases) tienes un
+> instalador y una versión portable que ya lo llevan todo dentro: no hace falta instalar Python ni Tesseract.
+> La de Linux llegará después: mira la [hoja de ruta](#hoja-de-ruta).
 
 ![Zarzaparrilla OCR en modo oscuro, con cuatro archivos leídos](docs/capturas/04-modo-oscuro.png)
 
@@ -379,10 +380,12 @@ En [WSL](https://github.com/microsoft/WSL), Linux o macOS: `.venv-wsl/bin/python
 
 Lo que está previsto para las próximas versiones:
 
-- **Aplicación instalable para Windows y Linux.** Convertir el proyecto en una aplicación que se instale como
-  cualquier otro programa, con [Python](https://github.com/python/cpython), [Tesseract](https://github.com/tesseract-ocr/tesseract) y los idiomas ya incluidos: descargar, instalar y abrirla desde el
-  menú o el escritorio. Así cualquier persona sin conocimientos técnicos podrá instalarla y usarla en su equipo, sin
+- **Aplicación instalable para Windows y Linux.** Que se instale como cualquier otro programa, con [Python](https://github.com/python/cpython),
+  [Tesseract](https://github.com/tesseract-ocr/tesseract) y los idiomas ya incluidos: descargar, instalar y abrirla desde el menú o el escritorio, sin
   terminal ni pasos previos.
+  - **Windows 10 y 11:** instalador y versión portable, ya disponibles como versión previa (1.5.0).
+  - **Linux:** paquetes `.deb`, `.rpm` y AppImage (1.6.0).
+  - Después, la versión 2.0.0, con los dos sistemas a la vez y este README pensado para quien solo quiere instalarla.
 
 ¿Tienes una idea o has encontrado un fallo? Abre un [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues)
 (los fallos de seguridad, de forma privada como explica [SECURITY.md](SECURITY.md)).
@@ -394,6 +397,7 @@ Lo que está previsto para las próximas versiones:
 | `app.py` | Servidor local ([Flask](https://github.com/pallets/flask)) y cola de trabajos |
 | `plataforma.py` | Versión de la app y lo que cambia según el sistema: carpetas del usuario, selector de carpetas, abrir el navegador y el explorador |
 | `instancia.py` | Una sola copia abierta y su puerto, en exclusiva |
+| `autoprueba.py` | Comprueba que la app tiene todo lo que necesita y que saca el texto (`python app.py --autoprueba`) |
 | `static/index.html` | Interfaz (HTML + [Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin paso de compilación) |
 | `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) |
 | `Abrir en Windows.bat` | Lanzador de doble clic para Windows |
@@ -401,7 +405,7 @@ Lo que está previsto para las próximas versiones:
 | `tests/`, `pytest.ini`, `requirements-dev.txt` | Tests automáticos y lo que necesitan |
 | `requirements.txt` | Paquetes de [Python](https://github.com/python/cpython) que necesita la app |
 | `.claude/skills/ocr/` | Skill de [Claude Code](https://github.com/anthropics/claude-code) con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
-| `packaging/icono/` | Icono de la app (SVG, ICO y PNG) y el script que lo genera |
+| `packaging/` | App instalable: receta de [PyInstaller](https://github.com/pyinstaller/pyinstaller), instalador de Windows ([Inno Setup](https://github.com/jrsoftware/issrc)), Tesseract incluido, licencias e icono. Se compila con `python packaging/windows/compilar.py` (necesita `requirements-build.txt`) |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |
@@ -409,7 +413,7 @@ Lo que está previsto para las próximas versiones:
 | `docs/NOTAS-TECNICAS.md` | Cómo está construido, decisiones, mediciones y pruebas realizadas |
 | `CHANGELOG.md` | Cambios de cada versión |
 | `SECURITY.md` | Medidas de seguridad y cómo avisar de un fallo |
-| `.github/` | Tests automáticos en GitHub Actions y configuración de Dependabot |
+| `.github/` | Tests automáticos y compilación de la app instalable en GitHub Actions, y configuración de Dependabot |
 
 ## Seguridad
 

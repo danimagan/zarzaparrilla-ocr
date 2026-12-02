@@ -632,8 +632,42 @@ def run_dev():
     app.run(host=HOST, port=port, threaded=True, debug=True, use_reloader=True)
 
 
+def close_running(timeout=20):
+    """--cerrar: cierra la copia abierta, si la hay, y espera a que termine.
+
+    Lo usan el instalador y el desinstalador antes de tocar los archivos del programa.
+    """
+    instance = instancia.Instance(DATA_DIR)
+    if instance.acquire():
+        instance.release()
+        return 0
+    port = instance.running_port(timeout=5)
+    if port is None:
+        return 1
+    instancia.request_quit(port)
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if instance.acquire():
+            instance.release()
+            time.sleep(0.5)  # lo que tarda el proceso en terminar después de soltar el candado
+            return 0
+        time.sleep(0.2)
+    return 1
+
+
+def option_value(argv, name):
+    """El valor que sigue a una opción (--autoprueba INFORME), o None."""
+    i = argv.index(name)
+    return argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else None
+
+
 def main(argv):
     global SERVER
+    if "--autoprueba" in argv:
+        import autoprueba
+        return autoprueba.run(app, option_value(argv, "--autoprueba"))
+    if "--cerrar" in argv:
+        return close_running()
     check_share_config()
     if DEV:
         run_dev()
@@ -646,8 +680,8 @@ def main(argv):
     if not instance.acquire():
         port = instance.running_port()
         if port is None:
-            print("Zarzaparrilla OCR ya está abierta, pero no responde. Ciérrala y vuelve a abrirla.",
-                  file=sys.stderr)
+            plataforma.aviso("Zarzaparrilla OCR ya está abierta, pero no responde.\n\n"
+                             "Reinicia el ordenador y vuelve a abrirla.")
             return 1
         if paths:
             instancia.forward_files(port, paths)
@@ -663,7 +697,7 @@ def main(argv):
     try:
         SERVER = instancia.create_server(app, PORT)
     except OSError as e:
-        print(f"No se pudo arrancar Zarzaparrilla OCR: {e}", file=sys.stderr)
+        plataforma.aviso(f"No se pudo arrancar Zarzaparrilla OCR.\n\n{e}")
         instance.release()
         return 1
     instance.publish(SERVER.port)
@@ -694,7 +728,8 @@ def main(argv):
 
 if __name__ == "__main__":
     code = main(sys.argv[1:])
-    sys.stdout.flush()
-    sys.stderr.flush()
+    for stream in (sys.stdout, sys.stderr):  # en la app de Windows no hay consola: son None
+        if stream:
+            stream.flush()
     # Sin esperar a hilos de OCR que estén terminando una página: lo pendiente ya está cancelado
     os._exit(code)

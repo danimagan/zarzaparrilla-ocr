@@ -81,6 +81,17 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - Versiones de las dependencias fijadas en `requirements.txt` y `requirements-dev.txt`.
 - Detección de secretos (contraseñas, tokens) y bloqueo de subidas que los contengan.
 - La rama `main` está protegida: no se puede borrar ni reescribir su historial.
+- **App instalable de Windows** (desde la 1.5.0):
+  - La compila GitHub Actions a partir del código de la etiqueta, y cada archivo de la Release lleva su huella en
+    `SHA256SUMS.txt` y una [atestación de procedencia](https://github.com/danimagan/zarzaparrilla-ocr/attestations)
+    que demuestra que salió de ese flujo.
+  - El Tesseract que va dentro es el de UB Mannheim, con su versión y la huella SHA-256 de su instalador fijadas
+    en `packaging/windows/tesseract.py`: si el archivo descargado cambia, la compilación se para. Solo se copian
+    `tesseract.exe` y las DLL que carga, sin su información de depuración.
+  - Se instala por usuario, sin permisos de administrador. Solo escribe en el registro del usuario lo necesario
+    para «Aplicaciones instaladas» y «Abrir con», sin cambiar el programa que abre cada tipo de archivo, y lo
+    quita al desinstalar. La versión portable no escribe en el registro.
+  - Todavía no lleva firma digital de código: por eso Windows avisa la primera vez (SmartScreen).
 - Las protecciones de esta lista se comprueban con tests automáticos (`tests/test_seguridad.py`,
   `tests/test_compartir.py`), que GitHub Actions ejecuta en cada cambio y en cada actualización de
   dependencias. El flujo de tests solo tiene permisos de lectura y usa acciones fijadas a un commit concreto.
@@ -90,8 +101,9 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - **Revisión del código (diciembre de 2026):** se revisaron las rutas del servidor, la cola de trabajos, el motor de
   OCR, la generación del EPUB, la interfaz y los lanzadores buscando caminos reales de abuso. De ahí salieron las
   medidas de esta página: la más importante fue bloquear las órdenes enviadas desde otras webs (CSRF).
-- **Tests de seguridad:** 19 en `tests/test_seguridad.py`, 6 en `tests/test_compartir.py` y los del puerto en
-  exclusiva y la copia única en `tests/test_instalada.py`. Se ejecutan en Windows y
+- **Tests de seguridad:** 19 en `tests/test_seguridad.py`, 6 en `tests/test_compartir.py`, los del puerto en
+  exclusiva y la copia única en `tests/test_instalada.py`, y los del instalador en `tests/test_empaquetado.py`
+  (por usuario, «Abrir con» sin cambiar el programa por defecto, desinstalar sin borrar los resultados). Se ejecutan en Windows y
   Ubuntu en cada cambio. Resultado actual: todos pasan.
 - **Comprobación de que los tests detectan los fallos:** al quitar a propósito la protección CSRF fallan 7 tests, y al
   hacer que la API vuelva a enviar rutas del disco fallan los tests de "sin rutas". En la 1.4.0, al quitar el puerto

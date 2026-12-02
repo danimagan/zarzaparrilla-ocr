@@ -1,0 +1,158 @@
+# Compila la app de Windows (instalador y zip portable) y la prueba en Windows Server 2022, la base de
+# Windows 10, y en Windows Server 2025, la de Windows 11, sin Python ni Tesseract instalados.
+# - En un pull request que toque la app o el empaquetado: compila y prueba. Los archivos quedan como
+#   artefacto del flujo, para probarlos a mano antes de publicar.
+# - Con una etiqueta vX.Y.Z: además, publica la Release como versión previa, con SHA256SUMS.txt y la
+#   atestación de procedencia de cada archivo.
+name: Compilar
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'packaging/**'
+      - '.github/workflows/compilar.yml'
+      - '*.py'
+      - '.claude/skills/ocr/scripts/**'
+      - 'static/**'
+      - 'tessdata/**'
+      - 'requirements*.txt'
+  workflow_dispatch:
+
+# Solo lectura, salvo el último paso, que publica la Release
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      # Acciones fijadas a un commit concreto (Dependabot las mantiene al día)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: La etiqueta coincide con la versión de la app
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = python -I -c "import sys; sys.path.insert(0, '.'); import plataforma; print(plataforma.VERSION)"
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "La etiqueta $env:GITHUB_REF_NAME no coincide con la versión de la app ($version)" }
+
+      - name: Dependencias
+        run: python -m pip install -r requirements-build.txt -r requirements-dev.txt
+
+      # Los tests usan el Tesseract del sistema. El de la app es otro: lo prepara compilar.py
+      - name: Tests
+        run: |
+          choco install tesseract --no-progress -y
+          python -m pytest -ra
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+
+      - name: Compilar (con la autoprueba del .exe)
+        run: python packaging/windows/compilar.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZarzaparrillaOCR-windows
+          path: |
+            dist/*-windows-instalador.exe
+            dist/*-windows-portable.zip
+          if-no-files-found: error
+
+  probar:
+    needs: compilar
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Python solo para crear los archivos de muestra de «Abrir con». La app lleva el suyo
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Sistema
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt
+          $os = Get-CimInstance Win32_OperatingSystem
+          "$($os.Caption) $($os.Version) (compilación $($os.BuildNumber))"
+          if (Get-Command tesseract -ErrorAction SilentlyContinue) { throw 'Este Windows ya tiene Tesseract: la prueba no sería fiable' }
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZarzaparrillaOCR-windows
+          path: dist
+
+      - name: Instalar, abrir con, instalar encima, desinstalar y portable
+        shell: pwsh
+        run: ./packaging/windows/probar.ps1 -Dist dist -Python python
+
+  publicar:
+    needs: probar
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # crear la Release
+      id-token: write      # atestación: identidad del flujo ante Sigstore
+      attestations: write  # atestación: guardarla en el repositorio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZarzaparrillaOCR-windows
+          path: dist
+
+      - name: Sumas SHA-256
+        working-directory: dist
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for f in "ZarzaparrillaOCR-$v-windows-instalador.exe" "ZarzaparrillaOCR-$v-windows-portable.zip"; do
+            [ -f "$f" ] || { echo "Falta $f"; ls -l; exit 1; }
+          done
+          sha256sum ZarzaparrillaOCR-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Atestación de procedencia
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/ZarzaparrillaOCR-*
+
+      - name: Release (versión previa)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          # Notas: lo nuevo de esta versión (CHANGELOG.md) y cómo descargar e instalar
+          awk -v v="$v" '$0 == "## " v {s=1; next} /^## / {s=0} s' CHANGELOG.md > notas.md
+          echo >> notas.md
+          sed "s/{version}/$v/g" packaging/release.md >> notas.md
+          a="dist/ZarzaparrillaOCR-$v"
+          gh release create "$GITHUB_REF_NAME" --prerelease --title "Zarzaparrilla OCR $v" --notes-file notas.md \
+            "$a-windows-instalador.exe#Windows · Instalador (.exe)" \
+            "$a-windows-portable.zip#Windows · Portable, sin instalar (.zip)" \
+            "dist/SHA256SUMS.txt#Huellas SHA-256 de los archivos"

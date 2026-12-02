@@ -19,7 +19,10 @@ Desde PowerShell, antepón `wsl --cd . -e`. En Windows sin [WSL](https://github.
 Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirements.txt` la primera vez) y
 `Abrir en WSL.bat`. Los `.bat` llevan saltos de línea CRLF (`.gitattributes`).
 
-No hay build. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
+Desde el código no hay build. La app instalable de Windows se compila con
+`.venv\Scripts\python.exe packaging/windows/compilar.py` (dependencias en `requirements-build.txt`; el instalador
+necesita [Inno Setup](https://github.com/jrsoftware/issrc) 6) y se prueba con `pwsh packaging/windows/probar.ps1`. GitHub Actions (`compilar.yml`) la
+compila y la prueba en cada pull request que la toque, y la publica con una etiqueta `v*`. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
 Cubren el motor, la API, el modo compartir, la seguridad, la accesibilidad (axe, WCAG 2.2 AA) y la página en
 un navegador real con Playwright, y usan
 carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
@@ -39,6 +42,12 @@ test cuando arregles un fallo o cambies un comportamiento.
 - `static/index.html`: toda la interfaz, en un solo archivo ([Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin build).
 - `static/vendor/`: copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss) (navegador), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía. La interfaz no carga nada
   de internet: no añadas CDN ni fuentes remotas; descarga el recurso aquí y anótalo en `static/vendor/README.md`.
+- `autoprueba.py`: `--autoprueba`, la comprobación de que la app empaquetada tiene todo y saca el texto.
+- `packaging/`: la app instalable. `zarzaparrilla.spec` (PyInstaller, modo carpeta), `recursos.py` (licencias,
+  LEEME y versión del .exe), `windows/tesseract.py` (Tesseract de UB Mannheim, versión y SHA-256 fijados),
+  `windows/instalador.iss` (Inno Setup, por usuario) y `windows/probar.ps1`. El instalador cierra la app con
+  `--cerrar` antes de sustituirla o desinstalarla. Si cambias los formatos que lee la app (`SUPPORTED_EXTS`), cambia
+  también «Abrir con» en `instalador.iss` (lo comprueba un test).
 - `tessdata/`: modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (spa, eng, osd) incluidos en el repo. No los borres.
 - `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
   skill de diseño Impeccable.

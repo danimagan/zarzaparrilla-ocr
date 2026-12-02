@@ -69,8 +69,17 @@ def is_ours(port, timeout=1.5):
 
 def forward_files(port, paths, timeout=10):
     """Pasa los archivos de «Abrir con» a la copia que ya está abierta."""
-    body = json.dumps({"paths": [str(p) for p in paths]}).encode()
-    req = urllib.request.Request(f"http://{HOST}:{port}/api/open-files", data=body, method="POST",
+    return _post(port, "/api/open-files", {"paths": [str(p) for p in paths]}, timeout)
+
+
+def request_quit(port, timeout=10):
+    """Pide a la copia abierta que se cierre (como el botón «Cerrar»)."""
+    return _post(port, "/api/quit", {}, timeout)
+
+
+def _post(port, path, data, timeout):
+    body = json.dumps(data).encode()
+    req = urllib.request.Request(f"http://{HOST}:{port}{path}", data=body, method="POST",
                                  headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

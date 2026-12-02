@@ -16,7 +16,7 @@ from pathlib import Path
 
 APP_NAME = "Zarzaparrilla OCR"
 APP_ID = "zarzaparrilla-ocr"
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 
 FROZEN = bool(getattr(sys, "frozen", False))
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
@@ -110,6 +110,17 @@ def _windows_documents():
             ctypes.windll.ole32.CoTaskMemFree(out)
     except Exception:
         return None
+
+
+def aviso(texto, error=True):
+    """Mensaje para quien abre la app instalada, que no tiene consola: en Windows, una ventana."""
+    print(texto, file=sys.stderr)
+    if FROZEN and sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, texto, APP_NAME, 0x10 if error else 0x40)
+        except Exception:
+            pass
 
 
 # ---------- Abrir cosas con los programas del sistema ----------
