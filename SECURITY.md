@@ -92,7 +92,7 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
     para «Aplicaciones instaladas» y «Abrir con», sin cambiar el programa que abre cada tipo de archivo, y lo
     quita al desinstalar. La versión portable no escribe en el registro.
   - Todavía no lleva firma digital de código: por eso Windows avisa la primera vez (SmartScreen).
-- **App instalable de Linux** (desde la 1.6.0):
+- **App instalable de Linux** (desde la 2.0.0):
   - También la compila GitHub Actions a partir del código de la etiqueta, en un contenedor de AlmaLinux 9, con su
     huella en `SHA256SUMS.txt` y su atestación de procedencia. La Release solo se publica si Windows y Linux pasan
     todas sus pruebas.
@@ -105,6 +105,11 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
     con» se declara en su entrada del menú, sin cambiar el programa que abre cada tipo de archivo. El AppImage no
     instala nada.
   - Los paquetes no llevan firma GPG: se comprueban con `SHA256SUMS.txt` o con la atestación.
+- **Cómo comprobar que una descarga es la original:** descarga `SHA256SUMS.txt` de la misma Release, junto a tu
+  archivo, y compara su huella: en Linux, `sha256sum -c SHA256SUMS.txt --ignore-missing`; en Windows (PowerShell),
+  `Get-FileHash ARCHIVO`, y compara el resultado con su línea de `SHA256SUMS.txt`. Para comprobar además que salió
+  de la compilación de GitHub, con [GitHub CLI](https://github.com/cli/cli):
+  `gh attestation verify ARCHIVO --repo danimagan/zarzaparrilla-ocr`.
 - Las protecciones de esta lista se comprueban con tests automáticos (`tests/test_seguridad.py`,
   `tests/test_compartir.py`), que GitHub Actions ejecuta en cada cambio y en cada actualización de
   dependencias. El flujo de tests solo tiene permisos de lectura y usa acciones fijadas a un commit concreto.

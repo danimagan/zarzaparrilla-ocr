@@ -209,3 +209,34 @@ def test_tesseract_de_linux_lleva_todas_sus_librerias(tmp_path):
     (copia / "libpng16.so.16").unlink()
     with pytest.raises(SystemExit, match="libpng16"):
         tesseract.comprobar(copia)
+
+
+# ---------- Descargas de cada versión ----------
+
+# Los archivos de cada Release (los que generan packaging/windows/compilar.py y packaging/linux/compilar.py)
+ARCHIVOS = ("windows-instalador.exe", "windows-portable.zip", "linux-amd64.deb", "linux-x86_64.rpm",
+            "linux-x86_64.AppImage")
+
+
+def test_el_readme_enlaza_las_descargas_de_esta_version():
+    """Al publicar una versión hay que cambiar los enlaces del README: si no, este test falla y no se publica."""
+    sys.path.insert(0, str(ROOT))
+    import plataforma
+    v = plataforma.VERSION
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    enlaces = re.findall(r"https://github\.com/danimagan/zarzaparrilla-ocr/releases/download/([^/\s)]+)/([^\s)\"]+)",
+                         readme)
+    assert {etiqueta for etiqueta, _ in enlaces} == {f"v{v}"}, "enlaces del README de otra versión"
+    assert {archivo for _, archivo in enlaces} == {f"ZarzaparrillaOCR-{v}-{a}" for a in ARCHIVOS}
+    # Las órdenes de instalación del README también llevan el nombre de esta versión
+    nombres = set(re.findall(r"ZarzaparrillaOCR-(\d+\.\d+\.\d+)-", readme))
+    assert nombres == {v}, f"el README nombra archivos de las versiones {sorted(nombres)}"
+
+
+def test_la_release_publica_y_explica_los_mismos_archivos():
+    flujo = (ROOT / ".github" / "workflows" / "compilar.yml").read_text(encoding="utf-8")
+    notas = (ROOT / "packaging" / "release.md").read_text(encoding="utf-8")
+    for archivo in ARCHIVOS:
+        assert f'"$a-{archivo}#' in flujo  # se sube a la Release
+        assert f"ZarzaparrillaOCR-$v-{archivo}" in flujo  # y se comprueba que existe antes
+        assert f"ZarzaparrillaOCR-{{version}}-{archivo}" in notas  # y las notas lo explican

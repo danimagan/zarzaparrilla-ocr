@@ -16,7 +16,7 @@ from pathlib import Path
 
 APP_NAME = "Zarzaparrilla OCR"
 APP_ID = "zarzaparrilla-ocr"
-VERSION = "1.6.0"
+VERSION = "2.0.0"
 
 FROZEN = bool(getattr(sys, "frozen", False))
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()

@@ -31,4 +31,6 @@ Después, ábrela desde el menú de aplicaciones. También sale en «Abrir con»
 
 Para comprobar que el archivo es el original: `sha256sum -c SHA256SUMS.txt --ignore-missing`, en la carpeta donde están los dos.
 
+Las instrucciones completas, con WSL y los problemas frecuentes, están en el [README](https://github.com/danimagan/zarzaparrilla-ocr#readme).
+
 Desde el código (Windows con o sin WSL, Linux, macOS) se sigue usando igual: descarga **Source code (zip)** y sigue el [README](https://github.com/danimagan/zarzaparrilla-ocr#readme).

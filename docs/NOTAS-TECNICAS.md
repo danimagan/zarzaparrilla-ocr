@@ -277,7 +277,7 @@ de Windows 10) y 2025 (base de Windows 11), sin Python ni Tesseract del sistema 
 
 ## App instalable de Linux
 
-Desde la 1.6.0. Se compila en un contenedor de AlmaLinux 9 (glibc 2.34) para que valga en todos los Linux con glibc
+Desde la 2.0.0. Se compila en un contenedor de AlmaLinux 9 (glibc 2.34) para que valga en todos los Linux con glibc
 2.34 o posterior: `packaging/linux/contenedor.sh` en el PC (con podman) o el job `linux` de `compilar.yml`.
 `packaging/linux/preparar-almalinux.sh` instala las herramientas y compila Python 3.14 con su biblioteca compartida
 (el de AlmaLinux 9 es demasiado antiguo). Después, `packaging/linux/compilar.py`:
@@ -296,7 +296,7 @@ Desde la 1.6.0. Se compila en un contenedor de AlmaLinux 9 (glibc 2.34) para que
 4. Autoprueba y medida del arranque. Después, el AppImage (runtime nuevo, sin `libfuse2`, y squashfs con zstd) y el
    .deb y el .rpm con [nfpm](https://github.com/goreleaser/nfpm). nfpm y el runtime se descargan con su huella fijada.
 
-| Medida (1.6.0, AlmaLinux 9 en WSL) | Resultado |
+| Medida (2.0.0, AlmaLinux 9 en WSL) | Resultado |
 |---|---|
 | Instalada | 122 MB: idiomas 38 MB, PyMuPDF 53 MB, Tesseract 8 MB, Python y el resto 19 MB |
 | AppImage y .deb | 62 MB |

@@ -25,7 +25,15 @@ necesita [Inno Setup](https://github.com/jrsoftware/issrc) 6) y se prueba con `p
 compila en un contenedor de AlmaLinux 9 con `packaging/linux/contenedor.sh` (podman en WSL; mejor desde una copia del
 código en `~`, que `/mnt/c` es lenta) y se prueba con `packaging/linux/probar.sh` en contenedores de cada distribución.
 GitHub Actions (`compilar.yml`) compila y prueba las dos en cada pull request que las toque, y las publica juntas
-con una etiqueta `v*`. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
+con una etiqueta `v*`.
+
+**Al preparar una versión nueva** (petición del propietario: que no se olvide nunca):
+1. `VERSION` en `plataforma.py` y su entrada al principio de `CHANGELOG.md`.
+2. **Los enlaces de descarga del README** (sección «Descargar» y las órdenes de instalación): llevan la versión en
+   la etiqueta y en el nombre del archivo (`releases/download/vX.Y.Z/ZarzaparrillaOCR-X.Y.Z-...`). Cámbialos todos,
+   y los tamaños si cambian. Lo comprueba `test_el_readme_enlaza_las_descargas_de_esta_version`: si no coinciden
+   con `VERSION`, los tests fallan y la Release no se publica.
+3. Fusionar el pull request y crear la etiqueta `vX.Y.Z`: `compilar.yml` publica la Release. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
 Cubren el motor, la API, el modo compartir, la seguridad, la accesibilidad (axe, WCAG 2.2 AA) y la página en
 un navegador real con Playwright, y usan
 carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
