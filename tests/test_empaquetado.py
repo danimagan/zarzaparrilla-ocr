@@ -1,7 +1,8 @@
-"""App empaquetada: autoprueba, cierre desde el instalador, instalador de Windows, Tesseract incluido y licencias.
+"""App empaquetada: autoprueba, cierre desde el instalador, instalador de Windows, paquetes de Linux, Tesseract
+incluido y licencias.
 
-La compilación y el instalador de verdad se prueban en GitHub Actions (compilar.yml y
-packaging/windows/probar.ps1): aquí, lo que se puede comprobar sin compilar.
+La compilación, el instalador y los paquetes de verdad se prueban en GitHub Actions (compilar.yml,
+packaging/windows/probar.ps1 y packaging/linux/probar.sh): aquí, lo que se puede comprobar sin compilar.
 """
 import re
 import shutil
@@ -118,7 +119,7 @@ def test_avisos_de_licencias(tmp_path, monkeypatch):
     nombres = {d.metadata["Name"].lower() for d in recursos.paquetes()}
     assert {"flask", "werkzeug", "jinja2", "pymupdf"} <= nombres
     assert not nombres & {"pytest", "playwright", "pyinstaller"}  # solo lo que va dentro
-    recursos.avisos(con_tesseract_windows=True)
+    recursos.avisos("windows")
     avisos = (tmp_path / "AVISOS_TERCEROS.txt").read_text(encoding="utf-8")
     assert "AGPL" in avisos and "github.com/pymupdf/PyMuPDF" in avisos
     assert "/tree/v" in avisos  # el código fuente exacto de la versión
@@ -134,3 +135,108 @@ def test_leeme_de_la_portable(tmp_path, monkeypatch):
     assert b"\r\n" in datos and b"\n" not in datos.replace(b"\r\n", b"")  # el Bloc de notas antiguo
     texto = datos.decode("utf-8")
     assert "Ejecutar de todas formas" in texto and "Documentos" in texto
+
+
+# ---------- Paquetes de Linux ----------
+
+DESKTOP = (ROOT / "packaging" / "linux" / "zarzaparrilla-ocr.desktop").read_text(encoding="utf-8")
+# Tipo de cada formato que lee la app, como lo conocen los escritorios de Linux (shared-mime-info)
+MIME = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".jfif": "image/jpeg", ".webp": "image/webp", ".bmp": "image/bmp", ".tif": "image/tiff",
+        ".tiff": "image/tiff", ".gif": "image/gif"}
+
+
+def _cargar(ruta, nombre):
+    """Un script de packaging/ por su ruta: el de Windows y el de Linux se llaman igual (tesseract.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(nombre, ROOT / ruta)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def test_linux_abrir_con_los_mismos_formatos_que_lee_la_app():
+    assert set(MIME) == ocr.SUPPORTED_EXTS  # un formato nuevo: añádelo aquí y a MimeType del .desktop
+    tipos = re.search(r"^MimeType=(.*)$", DESKTOP, re.M).group(1).rstrip(";").split(";")
+    assert set(tipos) == set(MIME.values())
+
+
+def test_linux_entrada_del_menu():
+    assert re.search(r"^Exec=zarzaparrilla-ocr %F$", DESKTOP, re.M)  # varios archivos a la vez
+    assert re.search(r"^Icon=zarzaparrilla-ocr$", DESKTOP, re.M) and "Terminal=false" in DESKTOP
+    apprun = (ROOT / "packaging" / "linux" / "AppRun").read_text(encoding="utf-8")
+    assert 'usr/lib/zarzaparrilla-ocr/zarzaparrilla-ocr" "$@"' in apprun
+    sys.path.insert(0, str(ROOT))
+    import plataforma
+    assert plataforma.APP_ID == "zarzaparrilla-ocr"
+
+
+def test_linux_misma_version_de_tesseract_que_windows():
+    windows = re.search(r'^VERSION = "([\d.]+)"', (ROOT / "packaging" / "windows" / "tesseract.py")
+                        .read_text(encoding="utf-8"), re.M).group(1)
+    linux = _cargar("packaging/linux/tesseract.py", "tesseract_linux")
+    assert windows.startswith(linux.VERSION + ".")  # 5.4.0.20240606 es la 5.4.0 de UB Mannheim
+    import recursos
+    assert recursos.TESSERACT_LINUX[0][1] == f"Tesseract {linux.VERSION}"
+
+
+def test_linux_avisos_de_las_librerias_de_tesseract(tmp_path, monkeypatch):
+    import recursos
+    monkeypatch.setattr(recursos, "SALIDA", tmp_path)
+    (tmp_path / "tesseract").mkdir()
+    for nombre in ("tesseract", "libpng16.so.16", "libtiff.so.5", "libjbig.so.2.1"):
+        (tmp_path / "tesseract" / nombre).write_bytes(b"")
+    recursos.avisos("linux")
+    avisos = (tmp_path / "AVISOS_TERCEROS.txt").read_text(encoding="utf-8")
+    assert "Tesseract 5.4.0" in avisos and "Leptonica" in avisos
+    assert "libpng" in avisos and "libtiff" in avisos and "JBIG-KIT" in avisos
+    assert "LERC" not in avisos and "UB-Mannheim" not in avisos  # solo lo que lleva
+    # Una librería nueva sin su aviso: packaging/linux/tesseract.py no la deja pasar
+    assert recursos.aviso_linux("libpng16.so.16") and recursos.aviso_linux("libnueva.so.1") is None
+
+
+COMPILADO = ROOT / "packaging" / "build" / "tesseract" / "tesseract"
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux") or not COMPILADO.is_file(),
+                    reason="Tesseract de Linux sin compilar (packaging/linux/tesseract.py)")
+def test_tesseract_de_linux_lleva_todas_sus_librerias(tmp_path):
+    tesseract = _cargar("packaging/linux/tesseract.py", "tesseract_linux")
+    copia = tmp_path / "tesseract"
+    shutil.copytree(COMPILADO.parent, copia)
+    tesseract.comprobar(copia)  # completa, y usa las suyas aunque LD_LIBRARY_PATH apunte a otra carpeta
+    assert tesseract.version_de(copia / "tesseract") == tesseract.VERSION
+    (copia / "libpng16.so.16").unlink()
+    with pytest.raises(SystemExit, match="libpng16"):
+        tesseract.comprobar(copia)
+
+
+# ---------- Descargas de cada versión ----------
+
+# Los archivos de cada Release (los que generan packaging/windows/compilar.py y packaging/linux/compilar.py)
+ARCHIVOS = ("windows-instalador.exe", "windows-portable.zip", "linux-amd64.deb", "linux-x86_64.rpm",
+            "linux-x86_64.AppImage")
+
+
+def test_el_readme_enlaza_las_descargas_de_esta_version():
+    """Al publicar una versión hay que cambiar los enlaces del README: si no, este test falla y no se publica."""
+    sys.path.insert(0, str(ROOT))
+    import plataforma
+    v = plataforma.VERSION
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    enlaces = re.findall(r"https://github\.com/danimagan/zarzaparrilla-ocr/releases/download/([^/\s)]+)/([^\s)\"]+)",
+                         readme)
+    assert {etiqueta for etiqueta, _ in enlaces} == {f"v{v}"}, "enlaces del README de otra versión"
+    assert {archivo for _, archivo in enlaces} == {f"ZarzaparrillaOCR-{v}-{a}" for a in ARCHIVOS}
+    # Las órdenes de instalación del README también llevan el nombre de esta versión
+    nombres = set(re.findall(r"ZarzaparrillaOCR-(\d+\.\d+\.\d+)-", readme))
+    assert nombres == {v}, f"el README nombra archivos de las versiones {sorted(nombres)}"
+
+
+def test_la_release_publica_y_explica_los_mismos_archivos():
+    flujo = (ROOT / ".github" / "workflows" / "compilar.yml").read_text(encoding="utf-8")
+    notas = (ROOT / "packaging" / "release.md").read_text(encoding="utf-8")
+    for archivo in ARCHIVOS:
+        assert f'"$a-{archivo}#' in flujo  # se sube a la Release
+        assert f"ZarzaparrillaOCR-$v-{archivo}" in flujo  # y se comprueba que existe antes
+        assert f"ZarzaparrillaOCR-{{version}}-{archivo}" in notas  # y las notas lo explican

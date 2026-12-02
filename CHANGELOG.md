@@ -4,6 +4,30 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
+## 2.0.0
+
+La app instalable, para Windows y Linux a la vez. Llega Linux (64 bits, Intel/AMD); la de Windows es la misma
+app que la 1.5.0, sin cambios. Desde esta versión, cada versión sale para los dos sistemas.
+
+- README nuevo, pensado para quien solo quiere instalarla: arriba, las descargas directas de cada sistema y
+  cómo instalar, actualizar y desinstalar; al final, todo lo de usarla desde el código, para usuarios avanzados.
+
+- `.deb` (`ZarzaparrillaOCR-2.0.0-linux-amd64.deb`) para Ubuntu 22.04 o posterior, Linux Mint 21 o posterior y
+  Debian 12 y 13.
+- `.rpm` (`ZarzaparrillaOCR-2.0.0-linux-x86_64.rpm`) para Fedora, AlmaLinux, Rocky y RHEL 9 y 10, y openSUSE.
+- AppImage (`ZarzaparrillaOCR-2.0.0-linux-x86_64.AppImage`) para cualquier distribución, también Arch y Manjaro,
+  sin instalar nada.
+- Llevan dentro [Python](https://github.com/python/cpython), [Tesseract](https://github.com/tesseract-ocr/tesseract) 5.4.0 y los idiomas: no hace falta instalar nada más ni tener internet.
+  Es la misma versión de Tesseract que la de Windows, así que el texto sale igual.
+- El .deb y el .rpm la ponen en el menú de aplicaciones, con su icono, y en «Abrir con» de los PDF y las
+  imágenes, sin cambiar el programa predeterminado. Se desinstalan con el gestor de paquetes, sin tocar los
+  resultados.
+- Lo que se suelta en la página se guarda en `Documentos/Zarzaparrilla OCR`, en la carpeta de documentos del
+  escritorio, también si tiene otro nombre.
+- Si la app instalada no puede arrancar, lo avisa con una ventana del escritorio.
+- Instalar una versión nueva con la app abierta no la corta: sigue hasta que se cierra.
+- La Release lleva a la vez Windows y Linux, y solo se publica si todo funciona en los dos.
+
 ## 1.5.0
 
 Primera versión instalable para Windows 10 y 11.

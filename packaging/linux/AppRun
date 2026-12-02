@@ -1,0 +1,4 @@
+#!/bin/sh
+# Punto de entrada del AppImage: abre la app que va dentro (usr/lib/zarzaparrilla-ocr).
+AQUI="$(dirname "$(readlink -f "$0")")"
+exec "$AQUI/usr/lib/zarzaparrilla-ocr/zarzaparrilla-ocr" "$@"
