@@ -48,7 +48,7 @@ sin subir nada a internet, sin cuentas y sin límites.
 
 Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar, leer una carpeta y el modo claro.
 
-https://github.com/user-attachments/assets/3e06e9fa-9a7d-4abc-9699-9f7d98a2b050
+https://github.com/user-attachments/assets/8c6f5361-8030-4adc-970a-ba6b366654a9
 
 ## Qué necesitas
 
