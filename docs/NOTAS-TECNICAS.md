@@ -1,7 +1,7 @@
 # Notas técnicas
 
 Constancia de cómo está construido Zarzaparrilla OCR, por qué se tomó cada decisión y qué pruebas se han hecho.
-Para el uso diario, mira el [README](../README.md); para la seguridad, [SECURITY.md](../SECURITY.md); para los
+Para el uso diario, mira el [README](../README.md); para usarla desde el código, [usuarios avanzados](USUARIOS-AVANZADOS.md); para la seguridad, [SECURITY.md](../SECURITY.md); para los
 cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 
 ## Índice

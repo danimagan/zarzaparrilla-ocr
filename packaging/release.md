@@ -33,4 +33,4 @@ Para comprobar que el archivo es el original: `sha256sum -c SHA256SUMS.txt --ign
 
 Las instrucciones completas, con WSL y los problemas frecuentes, están en el [README](https://github.com/danimagan/zarzaparrilla-ocr#readme).
 
-Desde el código (Windows con o sin WSL, Linux, macOS) se sigue usando igual: descarga **Source code (zip)** y sigue el [README](https://github.com/danimagan/zarzaparrilla-ocr#readme).
+Desde el código (Windows con o sin WSL, Linux, macOS) se sigue usando igual: descarga **Source code (zip)** y sigue [Zarzaparrilla OCR para usuarios avanzados](https://github.com/danimagan/zarzaparrilla-ocr/blob/main/docs/USUARIOS-AVANZADOS.md).

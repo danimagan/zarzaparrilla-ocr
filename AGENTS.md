@@ -2,7 +2,8 @@
 
 App web local que saca el texto de PDFs e imágenes y lo guarda en .md, .txt y .epub con [Tesseract](https://github.com/tesseract-ocr/tesseract).
 Es gratis y privada: nada sale del equipo. Está pensada para personas
-sin conocimientos técnicos. Lee `README.md` para la visión general.
+sin conocimientos técnicos. Lee `README.md` para la visión general (lo que usa la mayoría: los instalables) y `docs/USUARIOS-AVANZADOS.md` para usarla
+desde el código.
 
 ## Cómo se ejecuta
 
