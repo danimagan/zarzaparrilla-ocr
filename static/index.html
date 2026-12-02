@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zarzaparrilla OCR</title>
 <meta name="description" content="Saca el texto de tus PDF, fotos y capturas de pantalla. Gratis y sin salir de tu ordenador.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F3A93'/%3E%3Crect x='3' y='3' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='17' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='3' width='12' height='12' fill='%23E0A42B'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F3A93'/%3E%3Crect x='3' y='3' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='17' width='12' height='12' fill='%23fff'/%3E%3Crect x='17' y='3' width='12' height='12' fill='%23E0A42B'/%3E%3Crect x='3' y='18' width='12' height='2' fill='%23fff'/%3E%3Crect x='3' y='22' width='12' height='2' fill='%23fff'/%3E%3Crect x='3' y='26' width='7' height='2' fill='%23fff'/%3E%3C/svg%3E">
 <!-- Todo se sirve desde static/vendor: la página funciona sin internet -->
 <link href="/static/vendor/fonts/fonts.css" rel="stylesheet">
 <script>
@@ -190,10 +190,25 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
   </defs>
 </svg>
 
-<header class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 pt-6 pb-4 sm:px-8 lg:px-14 lg:pt-8">
+<!-- La app se ha cerrado (botón «Cerrar» o cierre automático): tapa la página, que ya no funciona -->
+<div x-cloak x-show="closed" class="fixed inset-0 z-50 overflow-auto bg-ground px-4 py-10 sm:px-8 sm:py-16"
+     role="dialog" aria-modal="true" aria-labelledby="t-closed">
+  <div class="plaque mx-auto max-w-[40rem] p-6 sm:p-10">
+    <h2 id="t-closed" tabindex="-1" class="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold leading-tight"
+        x-text="closed === 'quit' ? 'Zarzaparrilla OCR está cerrada' : 'Zarzaparrilla OCR se ha cerrado'"></h2>
+    <p class="mt-4 text-lg">Los textos que ya estaban listos siguen guardados.</p>
+    <p class="mt-2 text-lg" x-text="status?.installed
+      ? 'Para volver a usarla, ábrela otra vez desde el menú o el acceso del escritorio.'
+      : 'Para volver a usarla, ábrela otra vez como la abriste (por ejemplo, con «Abrir en Windows.bat»).'"></p>
+    <p class="mt-2 text-lg">Ya puedes cerrar esta pestaña.</p>
+  </div>
+</div>
+
+<header :inert="!!closed" class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 pt-6 pb-4 sm:px-8 lg:px-14 lg:pt-8">
   <a href="/" class="plaque flex min-w-0 items-baseline gap-4 px-4 py-2 sm:px-6 no-underline">
     <span class="text-[clamp(1.25rem,5.4vw,2.125rem)] font-extrabold leading-tight tracking-[.02em] text-cobalt dark:text-ink">ZARZAPARRILLA OCR</span>
     <span class="hidden text-base text-ink-soft md:inline">Del papel al texto</span>
@@ -206,14 +221,14 @@
 </header>
 
 <!-- Avisos de instalación -->
-<div x-cloak x-show="status && !status.ready" class="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+<div x-cloak x-show="status && !status.ready" :inert="!!closed" class="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
   <p role="alert" class="flex gap-3 bg-ochre p-4 font-semibold text-on-ochre">
     <svg class="size-6 shrink-0" aria-hidden="true"><use href="#i-alert"/></svg>
     <span>Falta el lector de texto (<a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener" class="underline underline-offset-2">Tesseract</a>). Los PDF con texto funcionan, pero las fotos y escaneos no. Pide a quien instaló la app que ejecute: winget install UB-Mannheim.TesseractOCR</span>
   </p>
 </div>
 
-<main class="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-4 sm:px-8 lg:px-14">
+<main :inert="!!closed" class="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-4 sm:px-8 lg:px-14">
 
   <!-- 1 y 2 en su propia rejilla: así la columna fija (sticky) no baja hasta tapar el texto (3) -->
   <div class="grid gap-10 lg:grid-cols-2">
@@ -353,7 +368,7 @@
 </main>
 
 <!-- Ayuda -->
-<section aria-labelledby="t-help" class="reveal border-t-[3px] border-line bg-glaze">
+<section aria-labelledby="t-help" :inert="!!closed" class="reveal border-t-[3px] border-line bg-glaze">
   <div class="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-14">
     <h2 id="t-help" class="text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-tight">Lo que conviene saber</h2>
     <dl class="grid gap-6 md:grid-cols-2">
@@ -376,12 +391,21 @@
         <dt class="text-xl font-extrabold">Los PDF grandes tardan</dt>
         <dd class="mt-1 text-ink-soft">Un libro escaneado de 300 páginas puede llevar varios minutos. Puedes dejar la página abierta y seguir con otra cosa.</dd>
       </div>
+      <div x-show="status && !status.share">
+        <dt class="text-xl font-extrabold">Para cerrarla</dt>
+        <dd class="mt-1 text-ink-soft" x-text="status?.installed
+          ? 'Cierra esta pestaña: la app se apaga sola a los pocos minutos, cuando ya no le queda nada por leer. Si tienes prisa, pulsa «Cerrar Zarzaparrilla», al final de la página.'
+          : 'Pulsa «Cerrar Zarzaparrilla», al final de la página, o cierra la ventana negra.'"></dd>
+      </div>
     </dl>
   </div>
 </section>
 
-<footer class="mx-auto max-w-[1440px] px-4 py-6 text-base text-ink-soft sm:px-8 lg:px-14">
-  Zarzaparrilla OCR · funciona con <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener" class="underline underline-offset-2">Tesseract</a>, de código abierto.
+<footer :inert="!!closed" class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-6 text-base text-ink-soft sm:px-8 lg:px-14">
+  <p>Zarzaparrilla OCR<span x-show="status?.version" x-text="' ' + status?.version"></span> · funciona con <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener" class="underline underline-offset-2">Tesseract</a>, de código abierto.</p>
+  <button type="button" class="btn-quiet" x-cloak x-show="status && !status.share" @click="quit()">
+    <svg class="size-6" aria-hidden="true"><use href="#i-power"/></svg>Cerrar Zarzaparrilla
+  </button>
 </footer>
 
 <script>
@@ -403,6 +427,9 @@ function app() {
     viewer: null,
     copied: false,
     timer: null,
+    closed: null,      // null | "quit" (se pulsó Cerrar) | "lost" (la app ya no responde)
+    closedSince: 0,
+    failures: 0,
 
     async init() {
       this.revealOnScroll();
@@ -451,14 +478,36 @@ function app() {
       document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
     },
 
+    // Cada pocos segundos: el panel al día y, de paso, la app sabe que la pestaña sigue abierta
     async poll() {
       clearTimeout(this.timer);
       try {
-        const data = await (await fetch("/api/jobs")).json();
+        const r = await fetch("/api/jobs");
+        if (!r.ok) throw new Error(r.status);
+        const data = await r.json();
         this.jobs = data.jobs;
-      } catch (e) {}
+        this.failures = 0;
+        // Si la app vuelve a estar en marcha (se ha abierto otra vez), la página vuelve a funcionar
+        if (this.closed && Date.now() - this.closedSince > 5000) this.closed = null;
+      } catch (e) {
+        if (++this.failures >= 2 && !this.closed) this.setClosed("lost");
+      }
       const busy = this.jobs.some((j) => j.state === "queued" || j.state === "working");
-      this.timer = setTimeout(() => this.poll(), busy ? 700 : 3000);
+      this.timer = setTimeout(() => this.poll(), this.closed ? 5000 : busy ? 700 : 3000);
+    },
+
+    setClosed(kind) {
+      this.closed = kind;
+      this.closedSince = Date.now();
+      // Un fotograma después: el aviso tiene que estar ya visible para recibir el foco
+      this.$nextTick(() => requestAnimationFrame(() => document.getElementById("t-closed")?.focus()));
+    },
+
+    async quit() {
+      const busy = this.jobs.some((j) => j.state === "queued" || j.state === "working");
+      if (busy && !confirm("Todavía hay archivos leyéndose. Si cierras la app, se cancelan. ¿Cerrarla de todas formas?")) return;
+      try { await fetch("/api/quit", { method: "POST" }); } catch (e) {}
+      this.setClosed("quit");
     },
 
     onDragLeave(e) {

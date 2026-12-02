@@ -24,7 +24,8 @@ def test_otra_web_no_puede_subir_archivos(servidor, muestras, cabeceras):
     assert servidor.esperar_trabajos() == []
 
 
-@pytest.mark.parametrize("ruta", ["/api/jobs/clear", "/api/pick-folder", "/api/open-folder", "/api/folder"])
+@pytest.mark.parametrize("ruta", ["/api/jobs/clear", "/api/pick-folder", "/api/open-folder", "/api/folder",
+                                  "/api/open-files", "/api/quit"])
 def test_otra_web_no_puede_dar_ordenes(servidor, ruta):
     status, _, _ = servidor.pedir("POST", ruta, b"{}", {"Content-Type": "application/json",
                                                        "Sec-Fetch-Site": "cross-site"})

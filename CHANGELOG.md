@@ -4,6 +4,19 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
+## 1.4.0
+
+Primer paso hacia la app instalable para Windows y Linux. Desde el código se usa igual que antes.
+
+- Una sola copia abierta: si se abre otra vez, solo abre otra pestaña de la que ya está en marcha.
+- `python app.py ARCHIVO…` añade esos archivos a la cola, también si la app ya estaba abierta. Será el «Abrir con»
+  de la app instalada.
+- Puerto propio y poco usado, el 25467, en lugar del 5000. Si está ocupado, usa el siguiente libre.
+- Botón «Cerrar Zarzaparrilla» y número de versión al final de la página. Si la app se cierra, la página lo avisa.
+- Linux: el botón «Examinar…» abre el selector de carpetas del escritorio (kdialog o zenity), y «Abrir carpeta»
+  funciona.
+- Corregido: en Windows, otro programa podía escuchar en el mismo puerto que la app a la vez.
+
 ## 1.3.2
 
 - Tests de accesibilidad con axe (WCAG 2.2 AA) en modo claro y oscuro, y recorrido completo con el teclado.

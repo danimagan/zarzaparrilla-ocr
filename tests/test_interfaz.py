@@ -4,8 +4,14 @@ Usa Chrome o Edge si están instalados; si no, el Chromium de Playwright
 (python -m playwright install chromium). Sin Playwright, estos tests se saltan.
 """
 import re
+import sys
 
 import pytest
+
+from conftest import ROOT, Servidor
+
+sys.path.insert(0, str(ROOT))
+import plataforma  # noqa: E402
 
 playwright = pytest.importorskip("playwright.sync_api")
 expect = playwright.expect
@@ -100,8 +106,42 @@ def test_compartir_oculta_lo_que_no_funciona(navegador, servidor_compartido, mue
         pagina.set_input_files("#files", str(muestras["texto"]))
         expect(pagina.get_by_role("link", name="Descargar todo")).to_be_visible(timeout=30_000)
         expect(pagina.get_by_role("button", name="Abrir carpeta")).to_be_hidden()
+        expect(pagina.get_by_role("button", name="Cerrar Zarzaparrilla")).to_be_hidden()
         texto = pagina.locator("body").inner_text()
         assert str(servidor_compartido.datos) not in texto
         assert "quien te ha compartido la app" in texto
     finally:
         context.close()
+
+
+# ---------- Cerrar la app ----------
+
+@pytest.fixture
+def propia(navegador, tmp_path):
+    """Una app solo para este test (se va a cerrar) y una pestaña con ella."""
+    s = Servidor(tmp_path)
+    context = navegador.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    page.goto(s.base)
+    expect(page.get_by_text("Suelta aquí tus archivos")).to_be_visible()
+    yield s, page
+    context.close()
+    s.parar()
+
+
+def test_cerrar_desde_la_pagina(propia):
+    s, page = propia
+    expect(page.locator("footer")).to_contain_text(f"Zarzaparrilla OCR {plataforma.VERSION}")
+    page.get_by_role("button", name="Cerrar Zarzaparrilla").click()
+    titulo = page.get_by_role("heading", name="Zarzaparrilla OCR está cerrada")
+    expect(titulo).to_be_visible()
+    expect(titulo).to_be_focused()
+    assert s.proc.wait(timeout=20) == 0
+    # Lo de debajo ya no se puede usar
+    assert page.evaluate("document.querySelector('main').inert")
+
+
+def test_avisa_si_la_app_se_cierra(propia):
+    s, page = propia
+    s.parar()  # se cierra sin pasar por el botón (cierre automático, se apaga el equipo...)
+    expect(page.get_by_role("heading", name="Zarzaparrilla OCR se ha cerrado")).to_be_visible(timeout=15_000)

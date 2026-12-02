@@ -258,7 +258,7 @@ Solid, heavy and unmistakable.
 - **Primary:** cobalt field, white 800 label, 12px by 22px padding. Used for the single next action in a zone ("Elegir archivos", "Leer carpeta", "Copiar todo").
 - **Hover / Focus:** background deepens to kiln cobalt over 150ms; focus is the global 3px ink outline, 3px offset.
 - **Disabled:** 50% opacity, not-allowed cursor.
-- **Quiet:** glaze background, 2px line border, ink label, 48px tall; hover fills with pending glaze. Used for secondary actions (theme toggle, "Examinar…", "Descargar todo", "Abrir carpeta", "Quitar terminados", close).
+- **Quiet:** glaze background, 2px line border, ink label, 48px tall; hover fills with pending glaze. Used for secondary actions (theme toggle, "Examinar…", "Descargar todo", "Abrir carpeta", "Quitar terminados", close, "Cerrar Zarzaparrilla").
 
 ### Format keys (segmented download group)
 - **Style:** compact 44px keys with 2px line borders on glaze, joined edge to edge (the shared border overlaps by 2px) into one group: `.md`, `.txt`, `.epub`. "Ver" and "Cancelar" use the same key style standing alone, with a 20px icon.
@@ -276,6 +276,12 @@ Solid, heavy and unmistakable.
 
 ### Navigation
 There is no navigation bar. The header holds the plaque on the left and the quiet theme toggle on the right (icon only under 640px).
+
+### Footer
+Soft-ink line with the product name, its version and the Tesseract credit, and on the right the quiet "Cerrar Zarzaparrilla" button with a 24px power icon (hidden when sharing). It lives in the footer, not the header: at 320px (also 1280px zoomed to 400%) the header has no room for a second button beside the plaque. The footer wraps onto two lines when narrow.
+
+### Closed notice
+When the app has been closed (the footer button, or it stops answering twice in a row), a full-window ground layer covers the page: a centred plaque (640px max, 24px padding, 40px from 640px) with a 28–40px 800 heading ("Zarzaparrilla OCR está cerrada" or "… se ha cerrado") and three 18px lines saying the finished texts are kept, how to open it again and that the tab can be closed. Everything underneath becomes inert and the heading takes focus.
 
 ### Zone Tab (signature)
 Every work zone is titled by a solid cobalt tab sitting flush on top of the zone, white 800 title text, 8px by 16px padding, numbered in reading order ("1 · Elige qué leer", "2 · En marcha y listos", "3 · Texto de …"). The tab is the zone's heading itself, not a label above one.

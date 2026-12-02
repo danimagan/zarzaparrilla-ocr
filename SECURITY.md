@@ -26,8 +26,8 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 ### En los dos modos
 
 - **Ninguna web ajena puede dar órdenes a la app (protección CSRF).** Si visitas una página maliciosa
-  mientras la app está abierta, esa página no puede subir archivos, cancelar trabajos, vaciar el panel ni
-  abrir carpetas: la app rechaza cualquier orden que no venga de su propia página (cabeceras
+  mientras la app está abierta, esa página no puede subir archivos, cancelar trabajos, vaciar el panel,
+  abrir carpetas ni apagar la app: la app rechaza cualquier orden que no venga de su propia página (cabeceras
   `Sec-Fetch-Site` y `Origin`).
 - **No se puede meter la app dentro de otra web** (`X-Frame-Options: DENY`), el navegador no adivina tipos
   de archivo (`X-Content-Type-Options: nosniff`) y no se envía la dirección de la app a otras webs
@@ -48,6 +48,15 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 
 - Solo responde a peticiones de este equipo (`127.0.0.1` o `::1`) dirigidas a `127.0.0.1` o `localhost`.
   Esto también bloquea los ataques de *DNS rebinding*.
+- **Puerto en exclusiva:** ningún otro programa puede escuchar a la vez en el puerto de la app. En Windows, el
+  servidor de [Werkzeug](https://github.com/pallets/werkzeug) lo permitía (`SO_REUSEADDR`); la app abre el puerto
+  con `SO_EXCLUSIVEADDRUSE` y se lo pasa ya abierto.
+- **Una sola copia abierta:** la segunda copia no arranca otro servidor. Le pasa sus archivos a la primera
+  (`/api/open-files`) y termina. Antes comprueba que en ese puerto responde esta app y no otro programa.
+- **Órdenes nuevas, con las mismas protecciones:** pasar archivos de una copia a otra (`/api/open-files`) y
+  apagar la app (`/api/quit`) van por POST, así que heredan la protección CSRF.
+- **App instalada:** guarda sus datos internos en la carpeta del usuario, nunca junto al programa, y borra las
+  subidas temporales al cerrarse y al volver a abrirse.
 
 ### Modo compartir
 
@@ -58,8 +67,9 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - **La clave no queda en la dirección:** se escribe en un formulario, y si llega en la dirección
   (`?key=`) la app la quita enseguida. Después se recuerda 24 horas en una cookie protegida
   (`HttpOnly`, `Secure`, `SameSite=Lax`). La clave se compara en tiempo constante.
-- **El disco del anfitrión queda bloqueado:** no se pueden leer carpetas, abrir el selector de carpetas ni
-  el Explorador, y la página oculta esas opciones.
+- **El disco del anfitrión queda bloqueado:** no se pueden leer carpetas, abrir archivos por su ruta, abrir el
+  selector de carpetas ni el Explorador, y la página oculta esas opciones.
+- **Quien entra no puede apagar la app:** el botón «Cerrar Zarzaparrilla» se oculta y su orden se rechaza.
 - **Nunca con el modo desarrollo:** la app no arranca con `SHARE` y `--dev` a la vez, porque el depurador de
   [Werkzeug](https://github.com/pallets/werkzeug) quedaría abierto a internet.
 - **Cola limitada:** como máximo 30 archivos esperando a la vez.
@@ -80,10 +90,13 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - **Revisión del código (diciembre de 2026):** se revisaron las rutas del servidor, la cola de trabajos, el motor de
   OCR, la generación del EPUB, la interfaz y los lanzadores buscando caminos reales de abuso. De ahí salieron las
   medidas de esta página: la más importante fue bloquear las órdenes enviadas desde otras webs (CSRF).
-- **Tests de seguridad:** 17 en `tests/test_seguridad.py` y 5 en `tests/test_compartir.py`. Se ejecutan en Windows y
+- **Tests de seguridad:** 19 en `tests/test_seguridad.py`, 6 en `tests/test_compartir.py` y los del puerto en
+  exclusiva y la copia única en `tests/test_instalada.py`. Se ejecutan en Windows y
   Ubuntu en cada cambio. Resultado actual: todos pasan.
 - **Comprobación de que los tests detectan los fallos:** al quitar a propósito la protección CSRF fallan 7 tests, y al
-  hacer que la API vuelva a enviar rutas del disco fallan los tests de "sin rutas". Después se restauró el código.
+  hacer que la API vuelva a enviar rutas del disco fallan los tests de "sin rutas". En la 1.4.0, al quitar el puerto
+  en exclusiva y al dejar que quien entra al compartir pueda apagar la app, fallan sus tests. Después se restauró
+  el código.
 - **Repositorio:** antes de hacerlo público se revisaron el código y todo el historial para que no contuvieran datos
   personales ni secretos.
 

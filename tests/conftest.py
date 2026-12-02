@@ -106,10 +106,11 @@ class _SinRedirecciones(urllib.request.HTTPRedirectHandler):
 _sin_redirecciones = urllib.request.build_opener(_SinRedirecciones)
 
 
-def entorno(port, datos, share="", extra=None):
+def entorno(port, datos, share="", extra=None, quitar=()):
     env = {**os.environ, "PORT": str(port), "ZZ_DATA_DIR": str(datos), "PYTHONIOENCODING": "utf-8",
            "PYTHONUNBUFFERED": "1"}
-    env.pop("SHARE", None)
+    for var in ("SHARE", "ZZ_APP_MODE", "ZZ_AUTO_EXIT_S", "ZZ_DOCUMENTS_DIR", *quitar):
+        env.pop(var, None)
     if share:
         env["SHARE"] = share
     env.update(extra or {})
@@ -117,12 +118,12 @@ def entorno(port, datos, share="", extra=None):
 
 
 class Servidor:
-    def __init__(self, datos, share="", extra_env=None):
+    def __init__(self, datos, share="", extra_env=None, quitar_env=()):
         self.datos = Path(datos)
         self.share = share
         self.port = _puerto_libre()
         self.base = f"http://127.0.0.1:{self.port}"
-        env = entorno(self.port, self.datos, share, extra_env)
+        env = entorno(self.port, self.datos, share, extra_env, quitar_env)
         self.log = open(self.datos / "servidor.log", "w", encoding="utf-8")
         self.proc = subprocess.Popen([sys.executable, "app.py", "--no-browser"], cwd=ROOT, env=env,
                                      stdout=self.log, stderr=subprocess.STDOUT)

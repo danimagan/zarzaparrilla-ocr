@@ -5,6 +5,8 @@ cambio empeore el contraste, las etiquetas o el manejo con teclado sin que nadie
 """
 import pytest
 
+from conftest import Servidor
+
 expect = pytest.importorskip("playwright.sync_api").expect
 axe_playwright = pytest.importorskip("axe_playwright_python.sync_playwright")
 
@@ -54,6 +56,21 @@ def test_con_archivos_leidos_y_con_error(pagina, servidor, muestras, tema, tmp_p
     revisar(pagina, f"visor de texto abierto, modo {tema}")
 
 
+def test_aviso_de_app_cerrada(navegador, tema, tmp_path):
+    s = Servidor(tmp_path)
+    context = navegador.new_context(viewport={"width": 1280, "height": 900}, color_scheme=tema,
+                                    reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(s.base)
+        page.get_by_role("button", name="Cerrar Zarzaparrilla").click()
+        expect(page.get_by_role("heading", name="Zarzaparrilla OCR está cerrada")).to_be_visible()
+        revisar(page, f"aviso de app cerrada, modo {tema}")
+    finally:
+        context.close()
+        s.parar()
+
+
 def test_pantalla_de_acceso_al_compartir(navegador, servidor_compartido, tema):
     context = navegador.new_context(color_scheme=tema)
     page = context.new_page()
@@ -100,6 +117,6 @@ def test_todo_se_puede_usar_con_el_teclado(pagina, servidor):
         assert foco["visible"], f"El foco no se ve en: {foco['nombre']} ({foco.get('conFoco')} / {foco.get('sinFoco')})"
         vistos.append(foco["nombre"])
     esperados = ["ZARZAPARRILLA OCR", "Cambiar a modo", "Suelta aquí tus archivos", "O lee una carpeta entera",
-                 "Examinar", "Incluir subcarpetas"]
+                 "Examinar", "Incluir subcarpetas", "Cerrar Zarzaparrilla"]
     for nombre in esperados:
         assert any(nombre in v for v in vistos), f"Con Tab no se llega a «{nombre}». Recorrido: {vistos}"

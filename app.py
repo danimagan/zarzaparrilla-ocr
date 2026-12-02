@@ -3,19 +3,20 @@
 Sirve la página y procesa una cola de archivos, uno detrás de otro, con el motor de la
 skill `ocr` (.claude/skills/ocr/scripts/ocr.py). Todo funciona en este equipo y es gratis.
 
-    python app.py            -> http://127.0.0.1:5000
+    python app.py                  -> http://127.0.0.1:25467 (o el siguiente puerto libre)
+    python app.py ARCHIVO...       -> además, añade esos archivos a la cola («Abrir con»)
 """
 import hmac
 import io
+import logging
 import os
 import re
 import secrets
-import subprocess
+import shutil
 import sys
 import threading
 import time
 import uuid
-import webbrowser
 import zipfile
 from collections import OrderedDict, deque
 from pathlib import Path
@@ -24,17 +25,34 @@ from urllib.parse import urlsplit
 from flask import (Flask, Response, abort, g, jsonify, redirect, request, send_file,
                    send_from_directory)
 
-ROOT = Path(__file__).resolve().parent
+import instancia
+import plataforma
+from plataforma import APP_ID, IS_WSL, VERSION
+
+# Carpeta con static/ y tessdata/: la del proyecto o, en la app instalada, la que prepara PyInstaller
+ROOT = plataforma.resource_root()
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "ocr" / "scripts"))
 import ocr  # noqa: E402
 
-# Dónde quedan las subidas y los resultados de los archivos soltados. Los tests usan
-# ZZ_DATA_DIR para trabajar en una carpeta temporal sin tocar la del usuario.
-DATA_DIR = Path(os.environ.get("ZZ_DATA_DIR") or ROOT)
+# Dónde quedan las subidas y los resultados de los archivos soltados:
+# - desde el código, en la carpeta del proyecto, como siempre;
+# - instalada, la carpeta del programa no deja escribir: datos en la del usuario y resultados en Documentos.
+# Los tests usan ZZ_DATA_DIR para trabajar en una carpeta temporal sin tocar la del usuario.
+APP_MODE = plataforma.app_mode()
+if os.environ.get("ZZ_DATA_DIR"):
+    DATA_DIR = Path(os.environ["ZZ_DATA_DIR"])
+    DROP_OUTPUT = DATA_DIR / "texto-extraido"
+elif APP_MODE:
+    DATA_DIR = plataforma.user_data_dir()
+    DROP_OUTPUT = plataforma.documents_dir() / plataforma.APP_NAME
+else:
+    DATA_DIR = ROOT
+    DROP_OUTPUT = ROOT / "texto-extraido"
 UPLOADS = DATA_DIR / ".uploads"
-DROP_OUTPUT = DATA_DIR / "texto-extraido"
+LOG_FILE = DATA_DIR / "zarzaparrilla.log"
 OUT_DIRNAME = ocr.OUT_DIRNAME
-HOST, PORT = "127.0.0.1", int(os.environ.get("PORT", 5000))
+HOST = instancia.HOST
+PORT = int(os.environ["PORT"]) if os.environ.get("PORT") else None  # None: el preferido o el siguiente libre
 DEV = "--dev" in sys.argv
 # Modo compartir: SHARE=<clave> abre la app a través de un túnel (p. ej. ngrok).
 # Pide esa clave, y desactiva lo que tocaría el disco de este equipo.
@@ -44,8 +62,8 @@ if SHARE_KEY.lower() == "auto":
     SHARE_KEY = secrets.token_urlsafe(18)
 SHARE = bool(SHARE_KEY)
 SHARE_MIN_KEY = 16
-# Endpoints que acceden al disco del anfitrión: se bloquean al compartir
-SHARE_BLOCKED = {"folder", "pick_folder", "open_folder"}
+# Endpoints que acceden al disco del anfitrión (o lo apagan): se bloquean al compartir
+SHARE_BLOCKED = {"folder", "pick_folder", "open_folder", "open_files", "quit_app"}
 # Intentos de clave fallidos: como mucho LOGIN_MAX_FAILS por LOGIN_WINDOW segundos (en total,
 # porque tras un túnel todas las peticiones llegan desde 127.0.0.1)
 LOGIN_MAX_FAILS, LOGIN_WINDOW = 10, 60
@@ -53,8 +71,20 @@ login_fails = deque()
 # Límites de subida: más estrictos al compartir, porque suben personas de fuera
 MAX_UPLOAD_MB = int(os.environ.get("ZZ_MAX_UPLOAD_MB") or (300 if SHARE else 2048))
 MAX_PENDING = 30 if SHARE else 1000
-# En WSL la app corre en Linux, pero el usuario ve y escribe rutas de Windows
-IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
+
+# Cierre automático (app instalada): sin ninguna pestaña abierta y sin trabajos pendientes, la app
+# se apaga sola. La página pregunta cada pocos segundos; en segundo plano, el navegador lo frena
+# hasta una vez por minuto, así que el margen es de 3 minutos. Al arrancar, 5 minutos para abrir
+# la primera pestaña. ZZ_AUTO_EXIT_S=<segundos> lo activa con otro margen (tests).
+if os.environ.get("ZZ_AUTO_EXIT_S"):
+    AUTO_EXIT = (float(os.environ["ZZ_AUTO_EXIT_S"]),) * 2
+elif APP_MODE and not DEV and not SHARE:
+    AUTO_EXIT = (180.0, 300.0)
+else:
+    AUTO_EXIT = None
+SERVER = None  # el servidor en marcha (para apagarlo con el botón «Cerrar»)
+CLOSING = threading.Event()
+activity = {"last": time.monotonic(), "seen": False}
 
 
 def to_local(raw):
@@ -88,7 +118,7 @@ def new_job(path, origin, out_dir, display_name=None):
         "id": uuid.uuid4().hex[:12],
         "name": display_name or path.name,
         "path": str(path),
-        "origin": origin,  # "drop" | "folder"
+        "origin": origin,  # "drop" (subido) | "folder" (carpeta) | "open" («Abrir con»)
         "out_dir": str(out_dir),
         "kind": "pdf" if path.suffix.lower() in ocr.PDF_EXTS else "image",
         "size": path.stat().st_size,
@@ -164,6 +194,7 @@ def worker():
         except Exception as e:  # un archivo dañado no debe parar la cola
             job["state"] = "error"
             job["message"] = friendly_error(e)
+            print(f"No se pudo leer «{job['name']}»: {e!r}", file=sys.stderr)
         finally:
             if job["origin"] == "drop":
                 # el original subido ya no hace falta; los resultados quedan en texto-extraido
@@ -277,6 +308,13 @@ def guard():
     abort(403)
 
 
+@app.before_request
+def mark_activity():
+    """Cualquier petición aceptada indica que hay una pestaña abierta (para el cierre automático)."""
+    activity["last"] = time.monotonic()
+    activity["seen"] = True
+
+
 @app.after_request
 def security_headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -315,6 +353,9 @@ def static_files(name):
 @app.get("/api/status")
 def status():
     return jsonify({
+        "app": APP_ID,  # así otra copia de la app sabe que este puerto es suyo
+        "version": VERSION,
+        "installed": APP_MODE,
         "ready": bool(TOOLS["tesseract"]),
         "lang": LANG,
         "missingLangs": MISSING_LANGS,
@@ -369,50 +410,67 @@ def folder():
     path = to_local(raw)
     if not path.is_dir():
         return jsonify({"error": "No encuentro esa carpeta. Revisa que la ruta esté bien escrita."}), 400
-    files = list(ocr.expand([path], recursive=recursive))
-    if not files:
+    created = enqueue_folder(path, recursive)
+    if not created:
         return jsonify({"error": "En esa carpeta no hay PDFs ni imágenes compatibles.",
                         "folder": to_display(path)}), 404
+    return jsonify({"jobs": created, "folder": to_display(path),
+                    "output": to_display(path / OUT_DIRNAME)})
+
+
+def enqueue_folder(path, recursive=False):
+    """Pone en cola lo compatible de una carpeta; el texto va a su subcarpeta texto-extraido."""
     created = []
-    for f in files:
+    for f in ocr.expand([path], recursive=recursive):
         out = path / OUT_DIRNAME
         if recursive and f.parent != path:
             out = out / f.parent.relative_to(path)
         label = str(f.relative_to(path)) if recursive else f.name
         created.append(public(new_job(f, "folder", out, display_name=label)))
-    return jsonify({"jobs": created, "folder": to_display(path),
-                    "output": to_display(path / OUT_DIRNAME)})
+    return created
 
 
-# Selector de carpetas nativo de Windows; desde WSL se lanza a través de powershell.exe
-PICKER_PS = (
-    "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
-    "Add-Type -AssemblyName System.Windows.Forms;"
-    "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
-    "$f=New-Object System.Windows.Forms.FolderBrowserDialog;"
-    "$f.Description='Elige la carpeta con tus documentos';"
-    "if($f.ShowDialog($o) -eq 'OK'){$f.SelectedPath}"
-)
+def enqueue_paths(raw_paths):
+    """«Abrir con» o archivos arrastrados al icono: los archivos se leen como si se soltaran en la
+    página (resultados en la carpeta de siempre) y las carpetas, como «Leer carpeta»."""
+    created, rejected = [], []
+    for raw in raw_paths:
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        path = to_local(raw.strip().strip('"'))
+        if path.is_dir():
+            created += enqueue_folder(path)
+        elif path.is_file() and path.suffix.lower() in ocr.SUPPORTED_EXTS:
+            created.append(public(new_job(path, "open", DROP_OUTPUT, display_name=path.name)))
+        else:
+            rejected.append(path.name or raw)
+    return created, rejected
+
+
+@app.post("/api/open-files")
+def open_files():
+    """La usa otra copia de la app al abrirse con archivos: los pasa a esta y termina."""
+    data = request.get_json(silent=True) or {}
+    paths = data.get("paths")
+    if not isinstance(paths, list) or not paths:
+        return jsonify({"error": "No ha llegado ningún archivo."}), 400
+    with lock:
+        pending = sum(j["state"] in ("queued", "working") for j in jobs.values())
+    if pending + len(paths) > MAX_PENDING:
+        return jsonify({"error": f"Hay demasiados archivos esperando (como máximo {MAX_PENDING})."}), 429
+    created, rejected = enqueue_paths(paths)
+    return jsonify({"jobs": created, "rejected": rejected})
 
 
 @app.post("/api/pick-folder")
 def pick_folder():
-    """Abre el selector de carpetas de Windows en este equipo (el servidor es local)."""
-    if IS_WSL:
-        cmd = ["powershell.exe", "-NoProfile", "-STA", "-Command", PICKER_PS]
-    else:
-        code = ("import tkinter as t, tkinter.filedialog as f; r=t.Tk(); r.withdraw(); "
-                "r.attributes('-topmost', True); "
-                "print(f.askdirectory(title='Elige la carpeta con tus documentos') or '')")
-        cmd = [sys.executable, "-c", code]
+    """Abre el selector de carpetas del sistema en este equipo (el servidor es local)."""
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                             errors="replace", timeout=600)
+        chosen = plataforma.pick_folder()
     except Exception:
+        chosen = None
+    if chosen is None:
         return jsonify({"error": "No se pudo abrir el selector. Escribe la ruta a mano."}), 500
-    chosen = res.stdout.strip()
-    if chosen and not IS_WSL:
-        chosen = str(Path(chosen))
     return jsonify({"path": chosen})
 
 
@@ -483,18 +541,50 @@ def open_folder():
     jid = data.get("job")
     target = Path(jobs[jid]["out_dir"]) if jid in jobs else DROP_OUTPUT
     target.mkdir(parents=True, exist_ok=True)
-    if sys.platform == "win32":
-        os.startfile(target)  # noqa: S606 - ruta generada por la app
-    elif IS_WSL:
-        subprocess.Popen(["explorer.exe", to_display(target)])
+    try:
+        plataforma.open_path(target)
+    except OSError:
+        return jsonify({"error": "No se pudo abrir la carpeta.", "path": to_display(target)}), 500
     return jsonify({"ok": True, "path": to_display(target)})
 
 
-def open_browser(url):
-    if IS_WSL:
-        subprocess.Popen(["explorer.exe", url])  # navegador predeterminado de Windows
-    else:
-        webbrowser.open(url)
+@app.post("/api/quit")
+def quit_app():
+    """Botón «Cerrar Zarzaparrilla»: responde y se apaga enseguida."""
+    threading.Timer(0.3, shutdown, ("se ha pulsado Cerrar",)).start()
+    return jsonify({"ok": True})
+
+
+def shutdown(reason=""):
+    """Apaga la app: cancela lo pendiente y para el servidor (main() limpia y termina)."""
+    if CLOSING.is_set():
+        return
+    CLOSING.set()
+    print(f"Cerrando Zarzaparrilla OCR: {reason}", flush=True)
+    with lock:
+        for job in jobs.values():
+            if job["state"] == "queued":
+                job["state"] = "cancelled"
+            elif job["state"] == "working":
+                job["_cancel"] = True
+    if SERVER is not None:
+        threading.Thread(target=SERVER.shutdown, daemon=True).start()
+    else:  # --dev usa el servidor de Flask, que no se puede parar desde dentro
+        os._exit(0)
+
+
+def idle_watch(grace, startup_grace):
+    """Cierre automático: sin peticiones de ninguna pestaña durante el margen y sin trabajos pendientes."""
+    while not CLOSING.wait(1):
+        with lock:
+            busy = any(j["state"] in ("queued", "working") for j in jobs.values())
+        if busy:
+            activity["last"] = time.monotonic()  # el margen empieza a contar al terminar
+            continue
+        limit = grace if activity["seen"] else startup_grace
+        if time.monotonic() - activity["last"] > limit:
+            shutdown("ninguna pestaña abierta")
+            return
 
 
 def safe_name(name):
@@ -513,19 +603,98 @@ def check_share_config():
                  f"  o SHARE=auto para que la app genere una. Por ejemplo: {secrets.token_urlsafe(18)}\n")
 
 
-if __name__ == "__main__":
-    check_share_config()
-    if SHARE and os.environ.get("SHARE", "").lower() == "auto":
-        print(f"\n  Modo compartir. Clave de acceso generada: {SHARE_KEY}")
-    DROP_OUTPUT.mkdir(exist_ok=True)
-    # Con el recargador de --dev hay un proceso vigilante y otro que sirve: cada uno hace lo suyo
-    serving = not DEV or os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+def setup_log():
+    """App instalada: no hay consola, así que los mensajes y errores van a un archivo."""
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        if LOG_FILE.exists() and LOG_FILE.stat().st_size > 1_000_000:
+            os.replace(LOG_FILE, LOG_FILE.with_name(LOG_FILE.name + ".1"))
+        log = open(LOG_FILE, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - dura toda la sesión
+    except OSError:
+        return
+    sys.stdout = sys.stderr = log
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)  # sin una línea por cada petición
+    print(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} · Zarzaparrilla OCR {VERSION} ---")
+
+
+def run_dev():
+    """--dev: el servidor de Flask, que reinicia la app al cambiar el código Python."""
+    # Con el recargador hay un proceso vigilante y otro que sirve: cada uno hace lo suyo
+    serving = os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+    port = PORT or instancia.PREFERRED_PORT
+    DROP_OUTPUT.mkdir(parents=True, exist_ok=True)
     if serving:
         threading.Thread(target=worker, daemon=True).start()
-    url = f"http://{HOST}:{PORT}"
-    if not serving or not DEV:
-        print(f"\n  Zarzaparrilla OCR está en marcha: {url}\n  (cierra esta ventana para apagarla)\n")
-    if "--no-browser" not in sys.argv and (not DEV or not serving):
-        threading.Timer(1.2, lambda: open_browser(url)).start()
-    # Con --dev, Flask reinicia el servidor solo al cambiar el código Python
-    app.run(host=HOST, port=PORT, threaded=True, debug=DEV, use_reloader=DEV)
+    else:
+        print(f"\n  Zarzaparrilla OCR (desarrollo) está en marcha: http://{HOST}:{port}\n")
+        if "--no-browser" not in sys.argv:
+            threading.Timer(1.2, plataforma.open_url, (f"http://{HOST}:{port}",)).start()
+    app.run(host=HOST, port=port, threaded=True, debug=True, use_reloader=True)
+
+
+def main(argv):
+    global SERVER
+    check_share_config()
+    if DEV:
+        run_dev()
+        return 0
+    paths = [a for a in argv if not a.startswith("--")]
+    browser = "--no-browser" not in argv
+
+    # ¿Ya hay una copia abierta? Entonces se le pasan los archivos, se abre una pestaña y se termina
+    instance = instancia.Instance(DATA_DIR)
+    if not instance.acquire():
+        port = instance.running_port()
+        if port is None:
+            print("Zarzaparrilla OCR ya está abierta, pero no responde. Ciérrala y vuelve a abrirla.",
+                  file=sys.stderr)
+            return 1
+        if paths:
+            instancia.forward_files(port, paths)
+        if browser:
+            plataforma.open_url(f"http://{HOST}:{port}")
+        print(f"Zarzaparrilla OCR ya estaba abierta: http://{HOST}:{port}")
+        return 0
+
+    if APP_MODE:
+        setup_log()
+    shutil.rmtree(UPLOADS, ignore_errors=True)  # restos de una sesión que se cerró de golpe
+    DROP_OUTPUT.mkdir(parents=True, exist_ok=True)
+    try:
+        SERVER = instancia.create_server(app, PORT)
+    except OSError as e:
+        print(f"No se pudo arrancar Zarzaparrilla OCR: {e}", file=sys.stderr)
+        instance.release()
+        return 1
+    instance.publish(SERVER.port)
+    url = f"http://{HOST}:{SERVER.port}"
+
+    threading.Thread(target=worker, daemon=True).start()
+    if paths:
+        enqueue_paths(paths)
+    if AUTO_EXIT:
+        threading.Thread(target=idle_watch, args=AUTO_EXIT, daemon=True).start()
+    if SHARE and os.environ.get("SHARE", "").lower() == "auto":
+        print(f"\n  Modo compartir. Clave de acceso generada: {SHARE_KEY}")
+    print(f"\n  Zarzaparrilla OCR está en marcha: {url}\n"
+          "  (para apagarla, pulsa «Cerrar» en la página o cierra esta ventana)\n", flush=True)
+    if browser:
+        threading.Timer(0.3, plataforma.open_url, (url,)).start()
+    try:
+        SERVER.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        SERVER.server_close()
+        SERVER.own_socket.close()
+        instance.release()
+        shutil.rmtree(UPLOADS, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    code = main(sys.argv[1:])
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # Sin esperar a hilos de OCR que estén terminando una página: lo pendiente ya está cancelado
+    os._exit(code)

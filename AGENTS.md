@@ -9,7 +9,7 @@ sin conocimientos técnicos. Lee `README.md` para la visión general.
 La app corre dentro de **[WSL](https://github.com/microsoft/WSL) (Ubuntu)**, aunque el usuario la abre desde Windows.
 
 ```bash
-.venv-wsl/bin/python app.py          # http://127.0.0.1:5000
+.venv-wsl/bin/python app.py          # http://127.0.0.1:25467 (o el siguiente puerto libre)
 .venv-wsl/bin/python app.py --dev    # recarga la página al editar
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py --check   # qué herramientas hay
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py ARCHIVO --format all
@@ -31,6 +31,11 @@ test cuando arregles un fallo o cambies un comportamiento.
   que lo importa directamente. Un cambio aquí afecta a las dos: mantén compatible su API
   (`detect_tools`, `pick_langs`, `extract`, `write_outputs`, `output_paths`…).
 - `app.py`: servidor [Flask](https://github.com/pallets/flask) con una cola de trabajos en un hilo. Solo acepta peticiones locales.
+- `plataforma.py`: versión de la app (`VERSION`, igual que la primera de `CHANGELOG.md`) y todo lo que cambia
+  según el sistema o según si la app está instalada: carpetas del usuario, Documentos, selector de carpetas,
+  abrir el navegador y el explorador.
+- `instancia.py`: una sola copia abierta (candado en la carpeta de datos), puerto preferido 25467 en exclusiva
+  y paso de archivos de una copia a otra («Abrir con»).
 - `static/index.html`: toda la interfaz, en un solo archivo ([Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin build).
 - `static/vendor/`: copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss) (navegador), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía. La interfaz no carga nada
   de internet: no añadas CDN ni fuentes remotas; descarga el recurso aquí y anótalo en `static/vendor/README.md`.
@@ -42,6 +47,9 @@ test cuando arregles un fallo o cambies un comportamiento.
 
 - **Rutas de Windows ↔ [WSL](https://github.com/microsoft/WSL)**: el usuario ve y escribe rutas `C:\...`. Usa `to_local()` y
   `to_display()` de `app.py`; nunca muestres una ruta `/mnt/c/...`.
+- **App instalada** (empaquetada, o `ZZ_APP_MODE=1`): la carpeta del programa no deja escribir. Usa siempre
+  `DATA_DIR` y `DROP_OUTPUT` de `app.py`, y lo que dependa del sistema va en `plataforma.py`. Al lanzar programas
+  del sistema, pásales `plataforma.system_env()`.
 - **Nombres de salida**: mismo nombre que el original, solo cambia la extensión, en la subcarpeta
   `texto-extraido/`. Solo se numera (`factura (2).md`) cuando dos originales distintos comparten
   nombre. Volver a convertir el mismo original reemplaza su resultado.

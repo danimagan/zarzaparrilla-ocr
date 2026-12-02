@@ -15,6 +15,7 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 - [Seguridad](#seguridad)
 - [Dependencias y tamaño de la instalación](#dependencias-y-tamaño-de-la-instalación)
 - [Lanzadores](#lanzadores)
+- [Arranque, una sola copia y cierre](#arranque-una-sola-copia-y-cierre)
 - [Pruebas automáticas](#pruebas-automáticas)
 - [Comprobaciones de que los tests detectan fallos](#comprobaciones-de-que-los-tests-detectan-fallos)
 - [Verificaciones manuales](#verificaciones-manuales)
@@ -29,8 +30,10 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 | `.claude/skills/ocr/scripts/ocr.py` | Motor de OCR. Lo usan la app (lo importa directamente) y la skill `ocr` de [Claude Code](https://github.com/anthropics/claude-code); también funciona por línea de comandos. |
 | `static/index.html` | Toda la interfaz en un solo archivo: HTML + [Tailwind](https://github.com/tailwindlabs/tailwindcss) + [Alpine.js](https://github.com/alpinejs/alpine), sin paso de compilación. |
 | `static/vendor/` | Copias locales de [Tailwind](https://github.com/tailwindlabs/tailwindcss), [Alpine.js](https://github.com/alpinejs/alpine) y la tipografía: la página no carga nada de internet. |
+| `plataforma.py` | Versión de la app y lo que cambia según el sistema o según si está instalada: carpetas del usuario, Documentos, selector de carpetas, abrir el navegador y el explorador. |
+| `instancia.py` | Una sola copia abierta, su puerto en exclusiva y el paso de archivos de una copia a otra. |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) incluidos en el repositorio. |
-| `tests/` | 58 tests automáticos (pytest + Playwright + axe). |
+| `tests/` | 86 tests automáticos (pytest + Playwright + axe). |
 
 Recorrido de un archivo: la página lo sube (`POST /api/upload`) → se guarda en `.uploads/` con un nombre limpio →
 el hilo de trabajo llama a `ocr.extract()` (con progreso por página y posibilidad de cancelar) → `ocr.write_outputs()`
@@ -148,26 +151,67 @@ Dependabot está configurado para no proponer [PyMuPDF](https://github.com/pymup
 - **`Abrir en WSL.bat`**: ejecuta la app con el entorno `.venv-wsl` dentro de [WSL](https://github.com/microsoft/WSL).
 - Los `.bat` se guardan con saltos de línea de Windows (`.gitattributes`), o sus etiquetas podrían fallar.
 
+## Arranque, una sola copia y cierre
+
+Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carpeta donde escribir.
+
+- **Dos formas de ejecutarse.** Desde el código, todo queda en la carpeta del proyecto, como siempre. Instalada
+  (`sys.frozen`, o `ZZ_APP_MODE=1` en los tests), los datos internos van a la carpeta del usuario:
+  `%LOCALAPPDATA%\Zarzaparrilla OCR` en Windows y `~/.local/share/zarzaparrilla-ocr` en Linux. Lo que se arrastra
+  se guarda en `Documentos\Zarzaparrilla OCR`. La carpeta Documentos se busca de verdad: con
+  `SHGetKnownFolderPath`, por si está en OneDrive, y en Linux con `user-dirs.dirs`, que da su nombre en el idioma
+  del escritorio. Los errores van a `zarzaparrilla.log`, porque no hay consola.
+- **Puerto 25467, en exclusiva.** Es fijo porque el navegador guarda el tema claro/oscuro por puerto. Está por
+  debajo de los puertos efímeros de Windows y de Linux (desde 49152 y 32768), y si está ocupado se prueban los
+  9 siguientes. Se descubrió que en Windows el servidor de Werkzeug activa `SO_REUSEADDR`, que **deja escuchar a
+  dos programas en el mismo puerto a la vez**. Además, si el puerto está ocupado, Werkzeug termina el programa
+  con `sys.exit`. Por eso `instancia.py` abre el puerto con `SO_EXCLUSIVEADDRUSE` y se lo pasa ya abierto (`fd=`).
+- **Una sola copia.** La primera bloquea `.zz-instancia.lock` en su carpeta de datos (`msvcrt.locking` en Windows,
+  `fcntl.flock` en Linux; el sistema lo suelta aunque la app se cierre de golpe) y anota su puerto en
+  `.zz-instancia.json`. Una segunda copia espera a que esa responda, comprueba en `/api/status` que es esta app
+  (`"app": "zarzaparrilla-ocr"`), le pasa sus archivos (`POST /api/open-files`), abre una pestaña y termina.
+  Así, «Abrir con» con varios archivos a la vez acaba en una sola app.
+- **«Abrir con».** Los archivos se leen como si se soltaran en la página, pero el original no se borra. Las
+  carpetas se leen como con «Leer carpeta».
+- **Cierre automático (solo instalada).** Cualquier petición de la página cuenta como pestaña abierta. Sin
+  peticiones durante **3 minutos** y sin trabajos en cola, la app se apaga; al arrancar hay 5 minutos para que
+  llegue la primera. Se descartó mantener una conexión abierta por pestaña (Server-Sent Events): el navegador
+  permite solo 6 conexiones a la vez por dirección, y con varias pestañas abiertas la página se quedaría sin
+  conexiones libres. El margen es de 3 minutos porque Chrome, con la pestaña en segundo plano, solo deja
+  preguntar una vez por minuto.
+- **Botón «Cerrar Zarzaparrilla».** Está al final de la página y no en la cabecera: a 320 px, que es también lo
+  que ve alguien con la página ampliada al 400 %, el título no deja sitio para otro botón. Si la página deja
+  de recibir respuesta dos veces seguidas, lo avisa con un mensaje que tapa todo lo demás (`inert`) y recibe el foco.
+- **Selector de carpetas.** Ya no lanza `python -c` con tkinter, porque en la app empaquetada no existe. En
+  Windows usa el diálogo de PowerShell (por su ruta completa); en Linux, `kdialog` en KDE y `zenity` en los
+  demás escritorios.
+- **Programas del sistema en Linux.** Al abrir el navegador, el explorador o el selector, se restaura el
+  `LD_LIBRARY_PATH` original, que PyInstaller cambia para cargar sus propias librerías (`system_env()`).
+- **Tesseract propio.** Instalada, el motor usa primero `tesseract/` y `tessdata/` de la app, aunque el sistema
+  tenga otro Tesseract o un `TESSDATA_PREFIX` de otra instalación.
+
 ## Pruebas automáticas
 
-58 tests, en unos 10–15 s en local y unos 20–25 s en GitHub Actions:
+86 tests, en unos 40 s en local (los de cerrar la app esperan a que se apague):
 
 | Archivo | Tests | Qué comprueba |
 |---|---|---|
 | `tests/test_motor.py` | 9 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract) |
 | `tests/test_api.py` | 13 | Subir y descargar, `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar, archivos no compatibles, la página no recibe rutas, solo responde en este equipo |
-| `tests/test_compartir.py` | 5 | Pide la clave, clave incorrecta, sin rutas, disco del anfitrión bloqueado, subir y descargar con clave |
-| `tests/test_seguridad.py` | 17 | CSRF (otras webs no pueden subir ni dar órdenes), cabeceras, límites de tamaño y de cola, clave corta, `--dev` al compartir, `SHARE=auto`, formulario de acceso, la clave no se queda en la dirección, límite de intentos |
-| `tests/test_interfaz.py` | 6 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, tema automático, sin desbordes de 320 a 1440 px, modo compartir |
-| `tests/test_accesibilidad.py` | 8 | axe (WCAG 2.2 AA) en modo claro y oscuro y recorrido con el teclado |
+| `tests/test_compartir.py` | 6 | Pide la clave, clave incorrecta, sin rutas, disco del anfitrión bloqueado, quien entra no puede apagar la app, subir y descargar con clave |
+| `tests/test_seguridad.py` | 19 | CSRF (otras webs no pueden subir ni dar órdenes), cabeceras, límites de tamaño y de cola, clave corta, `--dev` al compartir, `SHARE=auto`, formulario de acceso, la clave no se queda en la dirección, límite de intentos |
+| `tests/test_interfaz.py` | 8 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, tema automático, sin desbordes de 320 a 1440 px, modo compartir, botón «Cerrar» y aviso si la app se cierra |
+| `tests/test_accesibilidad.py` | 10 | axe (WCAG 2.2 AA) en modo claro y oscuro, también el aviso de app cerrada, y recorrido con el teclado |
+| `tests/test_instalada.py` | 21 | Carpetas del usuario y Documentos en cada sistema, selector de carpetas, entorno de los programas del sistema, Tesseract e idiomas propios, versión, puerto en exclusiva y alternativo, una sola copia, «Abrir con» (archivos y carpetas), botón «Cerrar», cierre automático sin cortar un trabajo, modo instalado |
 
 - Usan carpetas temporales (`ZZ_DATA_DIR`): nunca tocan `texto-extraido/` ni los archivos del usuario.
 - Los archivos de prueba se generan al vuelo con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (texto de dominio público de *El Quijote*).
 - **GitHub Actions** (`.github/workflows/tests.yml`) los ejecuta en **Windows y Ubuntu** con [Python](https://github.com/python/cpython) 3.13 en cada
   cambio de `main`, en cada pull request y en cada actualización de Dependabot. Allí no se salta ninguno: si falta
-  [Tesseract](https://github.com/tesseract-ocr/tesseract) o el navegador, fallan. El flujo tiene permisos de solo lectura y usa acciones fijadas a un commit.
-- Resultado actual: **58 de 58 en Windows y 58 de 58 en Ubuntu.** Que pasen en Ubuntu confirma también que la app
-  funciona en Linux.
+  [Tesseract](https://github.com/tesseract-ocr/tesseract) o el navegador, fallan. Solo se salta en Ubuntu el de la carpeta Documentos de Windows. El flujo tiene permisos de solo
+  lectura y usa acciones fijadas a un commit.
+- Resultado de la 1.4.0: **86 de 86 en Windows** (en local) y los 68 sin navegador también en Linux (Ubuntu en
+  [WSL](https://github.com/microsoft/WSL), con un entorno aparte). Antes de publicarla, GitHub Actions los pasa todos en Windows y Ubuntu.
 
 ## Comprobaciones de que los tests detectan fallos
 
@@ -180,6 +224,8 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 | La API enviando la carpeta de resultados | Fallan los tests de "sin rutas" (normal y compartir) |
 | La protección CSRF | Fallan 7 tests de seguridad |
 | Los tres arreglos de accesibilidad | Fallan 4 tests de accesibilidad |
+| El puerto en exclusiva (volviendo a `SO_REUSEADDR` en Windows) | Falla el test del puerto en exclusiva |
+| El bloqueo de «Cerrar» al compartir | Falla el test de que quien entra no puede apagar la app |
 
 ## Verificaciones manuales
 
