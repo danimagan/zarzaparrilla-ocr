@@ -4,6 +4,9 @@
 - AVISOS_TERCEROS.txt y licencias/: licencias de todo lo que va dentro (Python, librerías, Tesseract...).
 - LEEME.txt: cómo usar la versión portable de Windows.
 
+En Linux, antes hay que preparar Tesseract (packaging/linux/tesseract.py): los avisos nombran las librerías
+que lleva.
+
     python packaging/recursos.py
 """
 import shutil
@@ -47,6 +50,39 @@ TESSERACT = [
     ("Zstandard", "BSD-3-Clause", "https://github.com/facebook/zstd"),
     ("zlib", "Zlib", "https://github.com/madler/zlib"),
 ]
+
+
+# Tesseract para Linux (packaging/linux/tesseract.py): Tesseract y Leptonica, compilados desde su código, y las
+# librerías que copia de AlmaLinux 9. Por el principio del nombre de cada librería (SONAME).
+TESSERACT_LINUX = [
+    ("", "Tesseract 5.4.0", "Apache-2.0", "https://github.com/tesseract-ocr/tesseract"),
+    ("", "Leptonica 1.84.1", "BSD-2-Clause", "https://github.com/DanBloomberg/leptonica"),
+    ("libpng16.", "libpng", "libpng-2.0", "https://github.com/pnggroup/libpng"),
+    ("libjpeg.", "libjpeg-turbo", "IJG, BSD-3-Clause y Zlib", "https://github.com/libjpeg-turbo/libjpeg-turbo"),
+    ("libtiff.", "libtiff", "libtiff", "https://gitlab.com/libtiff/libtiff"),
+    ("libwebp.", "libwebp", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libwebp"),
+    ("libwebpmux.", "libwebp (libwebpmux)", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libwebp"),
+    ("libsharpyuv.", "libwebp (libsharpyuv)", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libwebp"),
+    ("libgif.", "giflib", "MIT", "https://sourceforge.net/projects/giflib/"),
+    ("libopenjp2.", "OpenJPEG", "BSD-2-Clause", "https://github.com/uclouvain/openjpeg"),
+    ("libz.", "zlib", "Zlib", "https://github.com/madler/zlib"),
+    ("libjbig.", "JBIG-KIT", "GPL-2.0-or-later", "https://www.cl.cam.ac.uk/~mgk25/jbigkit/"),
+    ("liblzma.", "XZ Utils (liblzma)", "0BSD", "https://github.com/tukaani-project/xz"),
+    ("libzstd.", "Zstandard", "BSD-3-Clause", "https://github.com/facebook/zstd"),
+    ("libdeflate.", "libdeflate", "MIT", "https://github.com/ebiggers/libdeflate"),
+    ("libLerc.", "LERC", "Apache-2.0", "https://github.com/Esri/lerc"),
+]
+
+
+def aviso_linux(soname):
+    """La fila de TESSERACT_LINUX de una librería copiada, o None si falta su aviso."""
+    return next((fila for fila in TESSERACT_LINUX if fila[0] and soname.startswith(fila[0])), None)
+
+
+def tesseract_linux(carpeta):
+    """Las filas de TESSERACT_LINUX de lo que lleva la carpeta de Tesseract de Linux."""
+    nombres = [p.name for p in Path(carpeta).glob("*.so*")]
+    return [f for f in TESSERACT_LINUX if not f[0] or any(n.startswith(f[0]) for n in nombres)]
 
 
 def version_exe():
@@ -112,7 +148,18 @@ def licencia(d):
     return texto
 
 
-def avisos(con_tesseract_windows):
+def licencia_python():
+    """El texto de la licencia de Python: junto a python.exe en Windows, en lib/pythonX.Y en Linux."""
+    base = Path(sys.base_prefix)
+    for ruta in (base / "LICENSE.txt",
+                 base / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "LICENSE.txt"):
+        if ruta.is_file():
+            return ruta
+    return None
+
+
+def avisos(tesseract=None):
+    """AVISOS_TERCEROS.txt y licencias/. `tesseract`: "windows" o "linux", el Tesseract que va dentro."""
     carpeta = SALIDA / "licencias"
     carpeta.mkdir(parents=True, exist_ok=True)
     filas = []
@@ -123,11 +170,10 @@ def avisos(con_tesseract_windows):
             n = f.name.lower()
             if ".dist-info" in str(f) and n.startswith(("license", "copying", "notice", "authors")):
                 shutil.copy2(f.locate(), carpeta / f"{nombre}-{f.name}")
-    python = Path(sys.base_prefix) / ("LICENSE.txt" if sys.platform == "win32" else "")
-    if python.is_file():
+    python = licencia_python()
+    if python:
         shutil.copy2(python, carpeta / "Python-LICENSE.txt")
     pymupdf = metadata.version("pymupdf")
-    tess = "\n".join(f"  - {n}: {lic}. {url}" for n, lic, url in TESSERACT) if con_tesseract_windows else ""
     texto = f"""{APP_NAME} {VERSION}
 {'=' * (len(APP_NAME) + len(VERSION) + 1)}
 
@@ -160,14 +206,28 @@ Idiomas de Tesseract (carpeta tessdata)
 ---------------------------------------
   - Modelos tessdata_best (español, inglés y orientación): Apache-2.0. https://github.com/tesseract-ocr/tessdata_best
 """
-    if tess:
+    if tesseract == "windows":
+        lista = "\n".join(f"  - {n}: {lic}. {url}" for n, lic, url in TESSERACT)
         texto += f"""
-Tesseract y sus librerías (carpeta tesseract)
----------------------------------------------
+Tesseract y sus librerías (carpeta _internal/tesseract)
+-------------------------------------------------------
 Binarios de Tesseract para Windows de la Universitätsbibliothek Mannheim
 (https://github.com/UB-Mannheim/tesseract), sin la información de depuración. El código fuente de cada
 librería está en su proyecto. Si necesitas el código exacto de alguna, pídelo en {REPO}/issues.
-{tess}
+{lista}
+"""
+    elif tesseract == "linux":
+        filas = tesseract_linux(SALIDA / "tesseract")
+        lista = "\n".join(f"  - {n}: {lic}. {url}" for _, n, lic, url in filas)
+        texto += f"""
+Tesseract y sus librerías (carpeta _internal/tesseract)
+-------------------------------------------------------
+Tesseract y Leptonica, compilados desde su código fuente (packaging/linux/tesseract.py, en el código de la
+app), y las librerías de imagen que usan, copiadas de AlmaLinux 9 (https://almalinux.org), sin la
+información de depuración. Sus licencias están en la carpeta «licencias». El código fuente de cada librería
+está en su proyecto y en https://vault.almalinux.org. Si necesitas el código exacto de alguna, pídelo en
+{REPO}/issues.
+{lista}
 """
     (SALIDA / "AVISOS_TERCEROS.txt").write_text(texto, encoding="utf-8")
 
@@ -208,7 +268,7 @@ Más información, ayuda y código fuente: {REPO}
 def main():
     SALIDA.mkdir(parents=True, exist_ok=True)
     version_exe()
-    avisos(con_tesseract_windows=sys.platform == "win32")
+    avisos("windows" if sys.platform == "win32" else "linux" if (SALIDA / "tesseract").is_dir() else None)
     leeme()
     print(f"Recursos de la versión {VERSION} en {SALIDA}")
 

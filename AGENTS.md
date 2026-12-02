@@ -21,8 +21,11 @@ Lanzadores del usuario: `Abrir en Windows.bat` (crea `.venv` e instala `requirem
 
 Desde el código no hay build. La app instalable de Windows se compila con
 `.venv\Scripts\python.exe packaging/windows/compilar.py` (dependencias en `requirements-build.txt`; el instalador
-necesita [Inno Setup](https://github.com/jrsoftware/issrc) 6) y se prueba con `pwsh packaging/windows/probar.ps1`. GitHub Actions (`compilar.yml`) la
-compila y la prueba en cada pull request que la toque, y la publica con una etiqueta `v*`. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
+necesita [Inno Setup](https://github.com/jrsoftware/issrc) 6) y se prueba con `pwsh packaging/windows/probar.ps1`. La de Linux (.deb, .rpm y AppImage) se
+compila en un contenedor de AlmaLinux 9 con `packaging/linux/contenedor.sh` (podman en WSL; mejor desde una copia del
+código en `~`, que `/mnt/c` es lenta) y se prueba con `packaging/linux/probar.sh` en contenedores de cada distribución.
+GitHub Actions (`compilar.yml`) compila y prueba las dos en cada pull request que las toque, y las publica juntas
+con una etiqueta `v*`. Tests: `.venv\Scripts\python.exe -m pytest` (dependencias en `requirements-dev.txt`).
 Cubren el motor, la API, el modo compartir, la seguridad, la accesibilidad (axe, WCAG 2.2 AA) y la página en
 un navegador real con Playwright, y usan
 carpetas temporales (`ZZ_DATA_DIR`) en lugar de `texto-extraido/`. Pásalos antes de cada commit y añade un
@@ -45,9 +48,11 @@ test cuando arregles un fallo o cambies un comportamiento.
 - `autoprueba.py`: `--autoprueba`, la comprobación de que la app empaquetada tiene todo y saca el texto.
 - `packaging/`: la app instalable. `zarzaparrilla.spec` (PyInstaller, modo carpeta), `recursos.py` (licencias,
   LEEME y versión del .exe), `windows/tesseract.py` (Tesseract de UB Mannheim, versión y SHA-256 fijados),
-  `windows/instalador.iss` (Inno Setup, por usuario) y `windows/probar.ps1`. El instalador cierra la app con
+  `windows/instalador.iss` (Inno Setup, por usuario) y `windows/probar.ps1`; `linux/tesseract.py` (Tesseract y
+  Leptonica compilados, mismas versiones que en Windows), `linux/compilar.py` (AppImage, y .deb y .rpm con nfpm),
+  `linux/zarzaparrilla-ocr.desktop` y `linux/probar.sh`; `compilacion.py`, lo común a los dos sistemas. El instalador cierra la app con
   `--cerrar` antes de sustituirla o desinstalarla. Si cambias los formatos que lee la app (`SUPPORTED_EXTS`), cambia
-  también «Abrir con» en `instalador.iss` (lo comprueba un test).
+  también «Abrir con» en `instalador.iss` y en `zarzaparrilla-ocr.desktop` (lo comprueban dos tests).
 - `tessdata/`: modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (spa, eng, osd) incluidos en el repo. No los borres.
 - `PRODUCT.md` y `DESIGN.md`: contexto de producto y sistema de diseño. `.impeccable/` es de la
   skill de diseño Impeccable.

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Zarzaparrilla OCR
+GenericName=Text extraction (OCR)
+GenericName[es]=Sacar el texto (OCR)
+Comment=Extract the text from your PDFs and images, without internet
+Comment[es]=Saca el texto de tus PDF e imágenes, sin internet
+Exec=zarzaparrilla-ocr %F
+Icon=zarzaparrilla-ocr
+Terminal=false
+StartupNotify=false
+Categories=Graphics;Scanning;OCR;
+MimeType=application/pdf;image/png;image/jpeg;image/webp;image/bmp;image/tiff;image/gif;
+Keywords=OCR;PDF;text;scan;texto;escaneo;escanear;imagen;

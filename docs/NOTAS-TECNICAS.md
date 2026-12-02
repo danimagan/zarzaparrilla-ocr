@@ -18,6 +18,7 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 - [Arranque, una sola copia y cierre](#arranque-una-sola-copia-y-cierre)
 - [Pruebas automáticas](#pruebas-automáticas)
 - [App instalable de Windows](#app-instalable-de-windows)
+- [App instalable de Linux](#app-instalable-de-linux)
 - [Comprobaciones de que los tests detectan fallos](#comprobaciones-de-que-los-tests-detectan-fallos)
 - [Verificaciones manuales](#verificaciones-manuales)
 - [Vídeo tutorial](#vídeo-tutorial)
@@ -36,7 +37,7 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) incluidos en el repositorio. |
 | `tests/` | 103 tests automáticos (pytest + Playwright + axe). |
 | `autoprueba.py` | `--autoprueba`: comprueba la app empaquetada (interfaz, Tesseract e idiomas propios, lectura de una imagen y un PDF escaneado, los tres formatos). |
-| `packaging/` | App instalable: PyInstaller, Inno Setup, Tesseract incluido, licencias e icono. Ver [App instalable de Windows](#app-instalable-de-windows). |
+| `packaging/` | App instalable: PyInstaller, Inno Setup, nfpm y AppImage, Tesseract incluido, licencias e icono. Ver [App instalable de Windows](#app-instalable-de-windows) y [de Linux](#app-instalable-de-linux). |
 
 Recorrido de un archivo: la página lo sube (`POST /api/upload`) → se guarda en `.uploads/` con un nombre limpio →
 el hilo de trabajo llama a `ocr.extract()` (con progreso por página y posibilidad de cancelar) → `ocr.write_outputs()`
@@ -274,6 +275,53 @@ portable sin tocar el registro. En Windows 11 (local), todo correcto y sin resto
 (`.github/workflows/compilar.yml`) compila en Windows Server 2025 y pasa esta prueba en Windows Server 2022 (base
 de Windows 10) y 2025 (base de Windows 11), sin Python ni Tesseract del sistema para la app.
 
+## App instalable de Linux
+
+Desde la 1.6.0. Se compila en un contenedor de AlmaLinux 9 (glibc 2.34) para que valga en todos los Linux con glibc
+2.34 o posterior: `packaging/linux/contenedor.sh` en el PC (con podman) o el job `linux` de `compilar.yml`.
+`packaging/linux/preparar-almalinux.sh` instala las herramientas y compila Python 3.14 con su biblioteca compartida
+(el de AlmaLinux 9 es demasiado antiguo). Después, `packaging/linux/compilar.py`:
+
+1. `packaging/linux/tesseract.py`: compila Tesseract 5.4.0 y Leptonica 1.84.1, las mismas versiones que el de Windows,
+   desde su código fuente con la huella SHA-256 fijada. Como el de Windows: sin OpenMP, curl, libarchive ni
+   herramientas de entrenamiento. Leptonica va dentro del ejecutable. Copia `tesseract` y las 10 librerías de imagen
+   que carga (libpng, libjpeg, libtiff, libwebp, giflib, OpenJPEG, zlib, JBIG-KIT y Zstandard) y les pone
+   `DT_RPATH=$ORIGIN`: las busca junto a él, aunque PyInstaller apunte `LD_LIBRARY_PATH` a `_internal`. Comprueba que
+   no falta ninguna, que usa las suyas, que cada una tiene su aviso de licencia (`recursos.TESSERACT_LINUX`) y copia
+   las licencias de sus paquetes. En AlmaLinux 9 con 32 núcleos, la compilación tarda unos 25 s, y GitHub Actions la
+   guarda en caché.
+2. `packaging/recursos.py` y PyInstaller con la misma receta que Windows. Las librerías de C++ (`libstdc++`,
+   `libgcc_s`) no van dentro: son las del sistema, y las de AlmaLinux 9 piden algo de glibc 2.35.
+3. Comprueba que del sistema solo usa glibc (como mucho la 2.34) y las librerías de C++ (como mucho GLIBCXX 3.4.29).
+4. Autoprueba y medida del arranque. Después, el AppImage (runtime nuevo, sin `libfuse2`, y squashfs con zstd) y el
+   .deb y el .rpm con [nfpm](https://github.com/goreleaser/nfpm). nfpm y el runtime se descargan con su huella fijada.
+
+| Medida (1.6.0, AlmaLinux 9 en WSL) | Resultado |
+|---|---|
+| Instalada | 122 MB: idiomas 38 MB, PyMuPDF 53 MB, Tesseract 8 MB, Python y el resto 19 MB |
+| AppImage y .deb | 62 MB |
+| .rpm | 68 MB |
+| Arranque, hasta que la página responde | 0,2 s |
+| Autoprueba completa | 0,6 s |
+
+Los paquetes:
+- El programa va en `/opt/zarzaparrilla-ocr`, con la orden `/usr/bin/zarzaparrilla-ocr`, su entrada del menú y sus
+  iconos (de 16 a 512 px y SVG). Al instalar y al desinstalar, `despues.sh` actualiza los menús y los iconos.
+- Dependencias: solo glibc 2.34 y las librerías de C++, por su nombre en el .rpm, para que el mismo .rpm valga en
+  AlmaLinux, Fedora y openSUSE. Recomiendan `xdg-utils` (abrir el navegador y la carpeta de resultados).
+- «Abrir con» para PDF e imágenes, con `MimeType` en la entrada del menú (`Exec=zarzaparrilla-ocr %F`), sin cambiar
+  el programa por defecto.
+- Instalar encima con la app abierta no la corta: sigue con sus archivos hasta que se cierra.
+- Al desinstalar no queda nada del programa. Los datos de trabajo del usuario (`~/.local/share/zarzaparrilla-ocr`)
+  y los resultados se quedan.
+
+`packaging/linux/probar.sh` lo prueba como una persona, pero sin navegador: instalar, autoprueba, que no falte ninguna
+librería, la entrada del menú y los iconos, «Abrir con» con dos archivos a la vez (una sola app y los dos
+resultados), instalar encima con la app abierta, desinstalar sin dejar nada salvo los resultados, y lo mismo con el
+AppImage. GitHub Actions lo pasa con el .deb en Ubuntu 22.04, 24.04 y 26.04 y Debian 12 y 13; con el .rpm en
+AlmaLinux 9 y 10, Fedora y openSUSE Tumbleweed; y con el AppImage en todas ellas y en Arch. En local (podman en WSL),
+todo correcto en Ubuntu 22.04 y 26.04, Debian 12, AlmaLinux 10, Fedora, openSUSE Tumbleweed y Arch.
+
 ## Comprobaciones de que los tests detectan fallos
 
 Para cada protección importante se rompió el código a propósito, se comprobó que los tests fallaban y se restauró:
@@ -293,6 +341,8 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 | El bloqueo de «Cerrar» al compartir | Falla el test de que quien entra no puede apagar la app |
 | Un formato menos en «Abrir con» del instalador (`.gif`) | Falla el test de los mismos formatos que lee la app |
 | `--cerrar` sin pedir a la copia abierta que se cierre | Falla el test de cerrar la copia abierta |
+| Un formato menos en «Abrir con» de Linux (`image/gif` en el `.desktop`) | Falla el test de los mismos formatos que lee la app en Linux |
+| Tesseract de Linux sin `$ORIGIN` (`patchelf --remove-rpath`) | La comprobación de la compilación se para: usa las 10 librerías del sistema |
 
 ## Verificaciones manuales
 

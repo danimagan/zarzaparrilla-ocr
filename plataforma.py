@@ -16,7 +16,7 @@ from pathlib import Path
 
 APP_NAME = "Zarzaparrilla OCR"
 APP_ID = "zarzaparrilla-ocr"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 FROZEN = bool(getattr(sys, "frozen", False))
 IS_WSL = sys.platform == "linux" and "microsoft" in os.uname().release.lower()
@@ -113,7 +113,7 @@ def _windows_documents():
 
 
 def aviso(texto, error=True):
-    """Mensaje para quien abre la app instalada, que no tiene consola: en Windows, una ventana."""
+    """Mensaje para quien abre la app instalada, que no tiene consola: en una ventana del sistema."""
     print(texto, file=sys.stderr)
     if FROZEN and sys.platform == "win32":
         try:
@@ -121,6 +121,29 @@ def aviso(texto, error=True):
             ctypes.windll.user32.MessageBoxW(None, texto, APP_NAME, 0x10 if error else 0x40)
         except Exception:
             pass
+    elif FROZEN and sys.platform.startswith("linux") and not IS_WSL:
+        cmd = aviso_cmd(texto, error)
+        if cmd:
+            try:
+                _launch(cmd)
+            except OSError:
+                pass
+
+
+def aviso_cmd(texto, error=True, env=None, which=shutil.which):
+    """Linux: orden que muestra el aviso en una ventana del escritorio (KDE: kdialog; los demás: zenity).
+
+    None si no hay ninguno.
+    """
+    env = os.environ if env is None else env
+    kde = "kde" in env.get("XDG_CURRENT_DESKTOP", "").lower()
+    for name in (["kdialog", "zenity"] if kde else ["zenity", "kdialog"]):
+        exe = which(name)
+        if exe and name == "kdialog":
+            return [exe, "--title", APP_NAME, "--error" if error else "--msgbox", texto]
+        if exe:
+            return [exe, "--error" if error else "--info", f"--title={APP_NAME}", f"--text={texto}", "--no-markup"]
+    return None
 
 
 # ---------- Abrir cosas con los programas del sistema ----------

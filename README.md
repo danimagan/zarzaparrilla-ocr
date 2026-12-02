@@ -17,9 +17,10 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Lee español e inglés.
 - Funciona sin internet: todo lo que necesita la página viene incluido.
 
-> **Nuevo: app instalable para Windows 10 y 11.** En [Releases](../../releases) tienes un
-> instalador y una versión portable que ya lo llevan todo dentro: no hace falta instalar Python ni Tesseract.
-> La de Linux llegará después: mira la [hoja de ruta](#hoja-de-ruta).
+> **Nuevo: app instalable para Windows y Linux.** En [Releases](../../releases) tienes un instalador y una
+> versión portable para Windows 10 y 11, y para Linux un `.deb` (Ubuntu, Debian, Linux Mint…), un `.rpm`
+> (Fedora, AlmaLinux, openSUSE…) y un AppImage para cualquier distribución. Ya lo llevan todo dentro: no hace
+> falta instalar Python ni Tesseract.
 
 ![Zarzaparrilla OCR con cuatro archivos leídos](docs/capturas/00-portada.png)
 
@@ -385,7 +386,7 @@ Lo que está previsto para las próximas versiones:
   [Tesseract](https://github.com/tesseract-ocr/tesseract) y los idiomas ya incluidos: descargar, instalar y abrirla desde el menú o el escritorio, sin
   terminal ni pasos previos.
   - **Windows 10 y 11:** instalador y versión portable, ya disponibles (1.5.0).
-  - **Linux:** paquetes `.deb`, `.rpm` y AppImage (1.6.0).
+  - **Linux:** paquetes `.deb`, `.rpm` y AppImage, ya disponibles (1.6.0).
   - Después, la versión 2.0.0, con los dos sistemas a la vez y este README pensado para quien solo quiere instalarla.
 
 ¿Tienes una idea o has encontrado un fallo? Abre un [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues)
@@ -406,7 +407,7 @@ Lo que está previsto para las próximas versiones:
 | `tests/`, `pytest.ini`, `requirements-dev.txt` | Tests automáticos y lo que necesitan |
 | `requirements.txt` | Paquetes de [Python](https://github.com/python/cpython) que necesita la app |
 | `.claude/skills/ocr/` | Skill de [Claude Code](https://github.com/anthropics/claude-code) con el motor de OCR (`scripts/ocr.py`), que comparte con la app |
-| `packaging/` | App instalable: receta de [PyInstaller](https://github.com/pyinstaller/pyinstaller), instalador de Windows ([Inno Setup](https://github.com/jrsoftware/issrc)), Tesseract incluido, licencias e icono. Se compila con `python packaging/windows/compilar.py` (necesita `requirements-build.txt`) |
+| `packaging/` | App instalable: receta de [PyInstaller](https://github.com/pyinstaller/pyinstaller), instalador de Windows ([Inno Setup](https://github.com/jrsoftware/issrc)), paquetes de Linux ([nfpm](https://github.com/goreleaser/nfpm) y AppImage), Tesseract incluido, licencias e icono. Se compila con `python packaging/windows/compilar.py` en Windows y `packaging/linux/contenedor.sh` en Linux (necesitan `requirements-build.txt`) |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y orientación) |
 | `PRODUCT.md`, `DESIGN.md` | Contexto de producto y sistema de diseño |
 | `AGENTS.md` | Instrucciones para agentes de IA que trabajen en el proyecto |

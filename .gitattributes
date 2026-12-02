@@ -1,2 +1,6 @@
 # Los .bat necesitan saltos de línea de Windows
 *.bat text eol=crlf
+
+# Los scripts de Linux necesitan saltos de línea de Linux
+*.sh text eol=lf
+packaging/linux/AppRun text eol=lf

@@ -76,6 +76,18 @@ def test_selector_de_carpetas_de_cada_sistema():
     assert plataforma.folder_picker_cmd("linux", wsl=False, env={}, which=lambda name: None) is None
 
 
+def test_avisos_en_una_ventana_del_escritorio_de_linux():
+    """La app instalada no tiene consola: si no puede arrancar, lo dice en una ventana."""
+    todos = lambda name: f"/usr/bin/{name}"  # noqa: E731
+    kde = plataforma.aviso_cmd("No responde", env={"XDG_CURRENT_DESKTOP": "KDE"}, which=todos)
+    assert kde == ["/usr/bin/kdialog", "--title", "Zarzaparrilla OCR", "--error", "No responde"]
+    gnome = plataforma.aviso_cmd("Hola <b>", error=False, env={"XDG_CURRENT_DESKTOP": "GNOME"}, which=todos)
+    assert gnome[:2] == ["/usr/bin/zenity", "--info"] and "--text=Hola <b>" in gnome and "--no-markup" in gnome
+    solo_zenity = lambda name: "/usr/bin/zenity" if name == "zenity" else None  # noqa: E731
+    assert plataforma.aviso_cmd("x", env={"XDG_CURRENT_DESKTOP": "KDE"}, which=solo_zenity)[0] == "/usr/bin/zenity"
+    assert plataforma.aviso_cmd("x", env={}, which=lambda name: None) is None
+
+
 def test_programas_del_sistema_sin_las_librerias_de_la_app(monkeypatch):
     """En Linux, la app instalada apunta LD_LIBRARY_PATH a sus librerías: el navegador no debe heredarlo."""
     monkeypatch.setattr(plataforma, "FROZEN", True)

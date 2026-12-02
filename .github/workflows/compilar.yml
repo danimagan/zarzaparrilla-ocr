@@ -1,9 +1,12 @@
-# Compila la app de Windows (instalador y zip portable) y la prueba en Windows Server 2022, la base de
-# Windows 10, y en Windows Server 2025, la de Windows 11, sin Python ni Tesseract instalados.
+# Compila la app de Windows y la de Linux, y las prueba sin Python ni Tesseract instalados:
+# - Windows (instalador y zip portable): en Windows Server 2022, la base de Windows 10, y 2025, la de Windows 11.
+# - Linux (.deb, .rpm y AppImage): se compila en AlmaLinux 9 (glibc 2.34, la mínima admitida) y se prueba en
+#   contenedores de cada distribución admitida: instalar, autoprueba, «Abrir con», instalar encima y desinstalar.
+# Cuándo:
 # - En un pull request que toque la app o el empaquetado: compila y prueba. Los archivos quedan como
 #   artefacto del flujo, para probarlos a mano antes de publicar.
-# - Con una etiqueta vX.Y.Z: además, publica la Release como la última versión (Latest), con SHA256SUMS.txt y la
-#   atestación de procedencia de cada archivo.
+# - Con una etiqueta vX.Y.Z: además, publica la Release como la última versión (Latest), con todo, SHA256SUMS.txt y
+#   la atestación de procedencia de cada archivo. Si algo falla en un sistema, no se publica nada.
 name: Compilar
 
 on:
@@ -115,8 +118,167 @@ jobs:
         shell: pwsh
         run: ./packaging/windows/probar.ps1 -Dist dist -Python python
 
+  # Linux: en AlmaLinux 9, para que valga en todos los Linux con glibc 2.34 o posterior
+  linux:
+    runs-on: ubuntu-24.04
+    container: almalinux:9
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Herramientas y librerías del sistema
+        run: sh packaging/linux/preparar-almalinux.sh paquetes
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /opt/python
+          key: python-almalinux9-${{ hashFiles('packaging/linux/preparar-almalinux.sh') }}
+
+      # Tesseract y Leptonica compilados: solo se repite si cambia su receta (packaging/linux/tesseract.py)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packaging/build/tesseract-compilado
+          key: tesseract-almalinux9-${{ hashFiles('packaging/linux/tesseract.py') }}
+
+      - name: Python con su biblioteca compartida
+        run: sh packaging/linux/preparar-almalinux.sh python
+
+      - name: La etiqueta coincide con la versión de la app
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(/opt/python/bin/python3.14 -I -c "import sys; sys.path.insert(0, '.'); import plataforma; print(plataforma.VERSION)")"
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión de la app ($version)"; exit 1; }
+
+      - name: Dependencias
+        run: |
+          /opt/python/bin/python3.14 -m venv /opt/venv
+          /opt/venv/bin/python -m pip install -q -r requirements-build.txt -r requirements-dev.txt
+
+      - name: Tesseract de la app
+        run: /opt/venv/bin/python -I packaging/linux/tesseract.py
+
+      # Los del motor y el empaquetado, con ese mismo Tesseract (los de la página, en tests.yml)
+      - name: Tests
+        run: |
+          export PATH="$PWD/packaging/build/tesseract:$PATH"
+          /opt/venv/bin/python -m pytest -ra tests/test_motor.py tests/test_empaquetado.py tests/test_instalada.py
+
+      - name: Compilar (con la autoprueba del programa)
+        run: |
+          desktop-file-validate packaging/linux/zarzaparrilla-ocr.desktop
+          /opt/venv/bin/python -I packaging/linux/compilar.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZarzaparrillaOCR-linux
+          path: |
+            dist/*-linux-amd64.deb
+            dist/*-linux-x86_64.rpm
+            dist/*-linux-x86_64.AppImage
+          if-no-files-found: error
+
+      # Para las pruebas: los paquetes como revisión 2 (instalar encima) y archivos de muestra («Abrir con»)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prueba-linux
+          path: dist/prueba/
+          if-no-files-found: error
+
+  # Cada paquete en su familia de distribuciones, y el AppImage en todas (sin FUSE: se extrae y se ejecuta).
+  # (openSUSE: su repositorio a veces no responde; zypper se reintenta.)
+  probar-linux:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - imagen: ubuntu:22.04
+            tipo: deb
+          - imagen: ubuntu:24.04
+            tipo: deb
+          - imagen: ubuntu:26.04
+            tipo: deb
+          - imagen: debian:12
+            tipo: deb
+          - imagen: debian:13
+            tipo: deb
+          - imagen: almalinux:9
+            tipo: rpm
+          - imagen: almalinux:10
+            tipo: rpm
+          - imagen: fedora:latest
+            tipo: rpm
+          - imagen: opensuse/tumbleweed
+            tipo: rpm
+          - imagen: archlinux:latest
+            tipo: appimage
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.imagen }}
+    timeout-minutes: 20
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Lo mínimo para las pruebas
+        run: |
+          case "${{ matrix.imagen }}" in
+            ubuntu*|debian*) apt-get update -q && apt-get install -y -q --no-install-recommends bash ;;
+            opensuse*) for i in 1 2 3 4; do zypper -n -q install -y bash findutils gzip tar && break; [ $i != 4 ] || exit 1; sleep 30; done ;;
+            archlinux*) pacman -Syu --noconfirm --needed -q bash findutils gcc-libs > /dev/null ;;
+            *) dnf install -y -q bash findutils tar gzip ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZarzaparrillaOCR-linux
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: prueba-linux
+          path: dist/prueba
+
+      - name: Instalar el paquete
+        if: matrix.tipo != 'appimage'
+        run: |
+          case "${{ matrix.imagen }}" in
+            ubuntu*|debian*) apt-get install -y -q --no-install-recommends ./dist/*.deb ;;
+            opensuse*) for i in 1 2 3 4; do zypper -n install -y --allow-unsigned-rpm ./dist/*.rpm && break; [ $i != 4 ] || exit 1; sleep 30; done ;;
+            *) dnf install -y -q ./dist/*.rpm ;;
+          esac
+
+      - name: Probar lo instalado, «Abrir con» e instalar encima con la app abierta
+        if: matrix.tipo != 'appimage'
+        shell: bash
+        run: |
+          packaging/linux/probar.sh programa zarzaparrilla-ocr
+          packaging/linux/probar.sh abrir-con zarzaparrilla-ocr
+          packaging/linux/probar.sh instalar-encima ${{ matrix.tipo }}
+
+      - name: Probar el AppImage y su «Abrir con»
+        shell: bash
+        run: |
+          packaging/linux/probar.sh appimage dist/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 packaging/linux/probar.sh abrir-con "$(readlink -f dist/*.AppImage)"
+
+      - name: Desinstalar
+        if: matrix.tipo != 'appimage'
+        shell: bash
+        run: |
+          case "${{ matrix.imagen }}" in
+            ubuntu*|debian*) apt-get purge -y -q zarzaparrilla-ocr ;;
+            opensuse*) zypper -n remove -y zarzaparrilla-ocr ;;
+            *) dnf remove -y -q zarzaparrilla-ocr ;;
+          esac
+          packaging/linux/probar.sh desinstalado
+
   publicar:
-    needs: probar
+    needs: [probar, probar-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -133,11 +295,18 @@ jobs:
           name: ZarzaparrillaOCR-windows
           path: dist
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZarzaparrillaOCR-linux
+          path: dist
+
       - name: Sumas SHA-256
         working-directory: dist
         run: |
           v="${GITHUB_REF_NAME#v}"
-          for f in "ZarzaparrillaOCR-$v-windows-instalador.exe" "ZarzaparrillaOCR-$v-windows-portable.zip"; do
+          for f in "ZarzaparrillaOCR-$v-windows-instalador.exe" "ZarzaparrillaOCR-$v-windows-portable.zip" \
+                   "ZarzaparrillaOCR-$v-linux-amd64.deb" "ZarzaparrillaOCR-$v-linux-x86_64.rpm" \
+                   "ZarzaparrillaOCR-$v-linux-x86_64.AppImage"; do
             [ -f "$f" ] || { echo "Falta $f"; ls -l; exit 1; }
           done
           sha256sum ZarzaparrillaOCR-* > SHA256SUMS.txt
@@ -161,4 +330,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --latest --title "Zarzaparrilla OCR $v" --notes-file notas.md \
             "$a-windows-instalador.exe#Windows · Instalador (.exe)" \
             "$a-windows-portable.zip#Windows · Portable, sin instalar (.zip)" \
+            "$a-linux-amd64.deb#Linux · Ubuntu, Debian, Linux Mint… (.deb)" \
+            "$a-linux-x86_64.rpm#Linux · Fedora, AlmaLinux, openSUSE… (.rpm)" \
+            "$a-linux-x86_64.AppImage#Linux · Cualquier distribución, sin instalar (AppImage)" \
             "dist/SHA256SUMS.txt#Huellas SHA-256 de los archivos"

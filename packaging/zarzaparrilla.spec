@@ -1,13 +1,13 @@
 # Receta de PyInstaller: el ejecutable sin consola y su carpeta _internal, con Python, Flask, PyMuPDF,
 # la interfaz (static) y los idiomas (tessdata). La misma carpeta sirve para el instalador y el zip de
-# Windows y, más adelante, para los paquetes de Linux.
+# Windows y para el .deb, el .rpm y el AppImage de Linux.
 #
 # Tesseract (_internal/tesseract) lo copia después el script de compilación: si fuera aquí, PyInstaller
 # analizaría sus DLL y las copiaría otra vez sueltas en _internal (20 MB repetidos).
 #
 # Modo carpeta (onedir) y sin UPX: arranca rápido, sin nada que descomprimir, y da menos falsos positivos
 # del antivirus. Antes hay que generar packaging/build/version.txt (packaging/recursos.py).
-# Lo usa packaging/windows/compilar.py:
+# Lo usan packaging/windows/compilar.py y packaging/linux/compilar.py:
 #     pyinstaller --noconfirm --clean packaging/zarzaparrilla.spec
 import sys
 from pathlib import Path
@@ -34,6 +34,10 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+if not WINDOWS:
+    # Linux: las librerías de C++ son las del sistema, que las tiene cualquiera y van a juego con su glibc
+    # (las de AlmaLinux 9 piden algo de glibc 2.35). El .deb y el .rpm las piden como dependencias.
+    a.binaries = [x for x in a.binaries if Path(x[0]).name not in ("libstdc++.so.6", "libgcc_s.so.1")]
 pyz = PYZ(a.pure)
 
 exe = EXE(
