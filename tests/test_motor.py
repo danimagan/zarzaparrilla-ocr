@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 import zipfile
 
 import pytest
@@ -16,7 +17,8 @@ RESULTADO = {"status": "ok", "method": "pdf-text", "pages": ["Hola, mundo."]}
 def test_mismo_nombre_que_el_original(tmp_path):
     rutas = ocr.output_paths(tmp_path / "Factura Nº 12.pdf", tmp_path / "salida", ocr.FORMATS)
     assert {f: p.name for f, p in rutas.items()} == {
-        "md": "Factura Nº 12.md", "txt": "Factura Nº 12.txt", "epub": "Factura Nº 12.epub"}
+        "md": "Factura Nº 12.md", "txt": "Factura Nº 12.txt", "epub": "Factura Nº 12.epub",
+        "docx": "Factura Nº 12.docx"}
 
 
 def test_por_defecto_en_subcarpeta_texto_extraido(tmp_path):
@@ -48,13 +50,83 @@ def test_cabecera_del_md_sin_rutas(tmp_path):
     assert "carpeta privada" not in md
 
 
-def test_tres_formatos_y_epub_valido(tmp_path):
+def test_cuatro_formatos_y_epub_valido(tmp_path):
     rutas = ocr.write_outputs(tmp_path / "libro.pdf", {**RESULTADO, "pages": ["Uno", "Dos"]},
                               ocr.FORMATS, tmp_path / "salida")
+    assert set(rutas) == {"md", "txt", "epub", "docx"}
     assert open(rutas["txt"], encoding="utf-8").read().count("Uno") == 1
     with zipfile.ZipFile(rutas["epub"]) as z:
         assert z.namelist()[0] == "mimetype"
         assert z.read("mimetype") == b"application/epub+zip"
+        for nombre in z.namelist():
+            if nombre.endswith((".xml", ".xhtml", ".opf", ".ncx")):
+                ET.fromstring(z.read(nombre))  # XML bien formado
+
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def leer_docx(ruta):
+    """Párrafos del .docx como (estilo, texto), tras comprobar que el paquete es el que espera Word."""
+    with zipfile.ZipFile(ruta) as z:
+        assert z.testzip() is None
+        partes = {n: ET.fromstring(z.read(n)) for n in z.namelist()}  # todo es XML bien formado
+    tipos = {e.get("PartName"): e.get("ContentType") for e in partes["[Content_Types].xml"]}
+    assert tipos["/word/document.xml"] == ("application/vnd.openxmlformats-officedocument."
+                                           "wordprocessingml.document.main+xml")
+    destinos = [e.get("Target") for e in partes["_rels/.rels"]]
+    assert "word/document.xml" in destinos
+    assert {e.get("Target") for e in partes["word/_rels/document.xml.rels"]} == {"styles.xml", "settings.xml"}
+    estilos = {e.get(W + "styleId") for e in partes["word/styles.xml"].iter(W + "style")}
+    parrafos = []
+    for p in partes["word/document.xml"].iter(W + "p"):
+        estilo = p.find(f"{W}pPr/{W}pStyle")
+        estilo = estilo.get(W + "val") if estilo is not None else None
+        assert estilo is None or estilo in estilos  # solo estilos que existen
+        texto = "".join(t.text or "" if t.tag == W + "t" else "\t" for t in p.iter() if t.tag in (W + "t", W + "tab"))
+        parrafos.append((estilo, texto))
+    return parrafos, partes
+
+
+def test_docx_valido_con_una_pagina_por_titulo(tmp_path):
+    rutas = ocr.write_outputs(tmp_path / "libro.pdf", {**RESULTADO, "pages": ["Uno", "", "Tres"]},
+                              ["docx"], tmp_path / "salida")
+    parrafos, partes = leer_docx(rutas["docx"])
+    assert parrafos == [("Heading1", "Página 1"), (None, "Uno"), ("Heading1", "Página 2"),
+                        (None, "(página sin texto)"), ("Heading1", "Página 3"), (None, "Tres")]
+    core = partes["docProps/core.xml"]
+    assert core.find("{http://purl.org/dc/elements/1.1/}title").text == "libro"
+    assert core.find("{http://purl.org/dc/elements/1.1/}creator") is None  # sin el nombre de nadie
+    compat = partes["word/settings.xml"].find(f"{W}compat/{W}compatSetting")
+    assert compat.get(W + "name") == "compatibilityMode" and compat.get(W + "val") == "15"
+
+
+def test_docx_marcadores_del_pdf_como_capitulos(tmp_path):
+    res = {**RESULTADO, "pages": ["Uno", "Dos", "Tres"], "toc": [(1, "Primera parte", 1), (2, "Sub", 2),
+                                                               (1, "Segunda parte", 3)]}
+    parrafos, _ = leer_docx(ocr.write_outputs(tmp_path / "libro.pdf", res, ["docx"], tmp_path / "s")["docx"])
+    assert [p for p in parrafos if p[0]] == [
+        ("Heading1", "Primera parte"), ("Heading2", "Página 1"), ("Heading2", "Página 2"),
+        ("Heading1", "Segunda parte"), ("Heading2", "Página 3")]
+
+
+def test_docx_fiel_al_texto(tmp_path):
+    """Una página: sin títulos añadidos. Se unen las líneas en párrafos, pero no se quita ni se cambia nada."""
+    texto = ("Cuenta: 5 < 7 & \"ok\" 'sí'\nsegunda línea, con pala-\nbra partida\n\n12\n\n"
+             "Total:\t30 €\x0c y un control\x01 suelto")
+    parrafos, _ = leer_docx(ocr.write_outputs(tmp_path / "nota.png", {**RESULTADO, "pages": [texto]},
+                                              ["docx"], tmp_path / "salida")["docx"])
+    assert parrafos == [(None, "Cuenta: 5 < 7 & \"ok\" 'sí' segunda línea, con palabra partida"),
+                        (None, "12"),  # un número suelto se queda: puede ser parte del texto
+                        (None, "Total:\t30 € y un control suelto")]
+
+
+def test_epub_sin_caracteres_de_control(tmp_path):
+    rutas = ocr.write_outputs(tmp_path / "nota.png", {**RESULTADO, "pages": ["Hola\x0c y\x01 adiós"]},
+                              ["epub"], tmp_path / "salida")
+    with zipfile.ZipFile(rutas["epub"]) as z:
+        cap = ET.fromstring(z.read("OEBPS/cap0001.xhtml"))
+    assert "Hola y adiós" in "".join(cap.itertext())
 
 
 def test_pdf_con_texto_se_lee_sin_ocr(tmp_path):

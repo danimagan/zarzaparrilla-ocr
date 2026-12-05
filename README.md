@@ -2,8 +2,8 @@
 
 [![Tests](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml)
 
-Saca el texto de tus PDF, fotos y capturas de pantalla, y lo guarda con el mismo nombre en tres formatos:
-**Markdown (.md)**, **texto plano (.txt)** y **libro electrónico (.epub)**.
+Saca el texto de tus PDF, fotos y capturas de pantalla, y lo guarda con el mismo nombre en cuatro formatos:
+**Markdown (.md)**, **texto plano (.txt)**, **libro electrónico (.epub)** y **Word (.docx)**.
 
 Gratis y privado: todo ocurre en tu ordenador con [Tesseract](https://github.com/tesseract-ocr/tesseract),
 sin subir nada a internet, sin cuentas y sin límites.
@@ -11,7 +11,8 @@ sin subir nada a internet, sin cuentas y sin límites.
 - Arrastra uno o varios archivos (PDF, PNG, JPG, JFIF, BMP, GIF, WEBP, TIFF) y se leen en orden.
 - O indica una carpeta: lee todo lo compatible y guarda los resultados en su subcarpeta `texto-extraido`.
 - Los PDF con texto se leen al instante; las páginas escaneadas pasan por OCR, varias a la vez.
-- Los marcadores del PDF se convierten en capítulos del EPUB.
+- El .docx se abre y se cambia en Word, LibreOffice, Google Docs o Pages.
+- Los marcadores del PDF se convierten en capítulos del EPUB y en títulos del documento de Word.
 - Si el texto puede tener errores, la app lo avisa en lugar de ocultarlo.
 - Letra grande, modo claro y oscuro, y compatible con el modo de alto contraste de Windows.
 - Lee español e inglés.
@@ -21,16 +22,16 @@ sin subir nada a internet, sin cuentas y sin límites.
 
 ## Descargar
 
-Para Windows y Linux, versión 2.0.0. Elige el archivo de tu sistema: ya lleva todo dentro, no hace falta
+Para Windows y Linux, versión 2.1.0. Elige el archivo de tu sistema: ya lleva todo dentro, no hace falta
 instalar nada más y, después de descargarla, funciona sin internet.
 
 | Tu sistema | Descarga | Tamaño |
 |---|---|---|
-| **Windows 10 y 11** | **[Instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-windows-instalador.exe)** (lo más sencillo) | 57 MB |
-| Windows 10 y 11, sin instalar | [Versión portable (.zip)](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-windows-portable.zip), también para una memoria USB | 67 MB |
-| **Ubuntu, Linux Mint, Debian** | **[Paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-amd64.deb)** | 62 MB |
-| **Fedora, AlmaLinux, Rocky, RHEL, openSUSE** | **[Paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-x86_64.rpm)** | 68 MB |
-| Cualquier Linux, también Arch y Manjaro | [AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-x86_64.AppImage), sin instalar nada | 62 MB |
+| **Windows 10 y 11** | **[Instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)** (lo más sencillo) | 57 MB |
+| Windows 10 y 11, sin instalar | [Versión portable (.zip)](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip), también para una memoria USB | 67 MB |
+| **Ubuntu, Linux Mint, Debian** | **[Paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)** | 62 MB |
+| **Fedora, AlmaLinux, Rocky, RHEL, openSUSE** | **[Paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)** | 68 MB |
+| Cualquier Linux, también Arch y Manjaro | [AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage), sin instalar nada | 62 MB |
 
 - **Windows:** 10 u 11, de 64 bits.
 - **Linux:** de 64 bits (Intel o AMD) y no más antiguo que Ubuntu 22.04, Linux Mint 21, Debian 12, AlmaLinux,
@@ -65,7 +66,7 @@ https://github.com/user-attachments/assets/8c6f5361-8030-4adc-970a-ba6b366654a9
 
 ### Con el instalador
 
-1. Descarga el **[instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-windows-instalador.exe)**
+1. Descarga el **[instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)**
    y ábrelo con doble clic.
 2. **La primera vez, Windows puede avisar con «Windows protegió su PC».** Sale porque la app todavía no lleva firma
    digital, que cuesta dinero. Pulsa **Más información** y después **Ejecutar de todas formas**.
@@ -82,7 +83,7 @@ o una imagen con ella: clic derecho en el archivo › **Abrir con** › **Zarzap
 
 ### Sin instalar (versión portable)
 
-1. Descarga la **[versión portable](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-windows-portable.zip)**
+1. Descarga la **[versión portable](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip)**
    y descomprímela donde quieras, también en una memoria USB.
 2. Abre **`Zarzaparrilla OCR.exe`**, dentro de la carpeta. Si sale «Windows protegió su PC», haz lo mismo que con el
    instalador.
@@ -94,24 +95,24 @@ su lugar. Para quitarla, borra su carpeta.
 
 ### Ubuntu, Linux Mint y Debian (.deb)
 
-Descarga el **[paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-amd64.deb)**
+Descarga el **[paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)**
 y ábrelo con doble clic: se abre la tienda de aplicaciones del sistema para instalarlo. O, en una terminal, en la
 carpeta donde lo has descargado:
 
 ```bash
-sudo apt install ./ZarzaparrillaOCR-2.0.0-linux-amd64.deb
+sudo apt install ./ZarzaparrillaOCR-2.1.0-linux-amd64.deb
 ```
 
 ### Fedora, AlmaLinux, Rocky, RHEL y openSUSE (.rpm)
 
-Descarga el **[paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-x86_64.rpm)**
+Descarga el **[paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)**
 y, en una terminal, en la carpeta donde lo has descargado:
 
 ```bash
 # Fedora, AlmaLinux, Rocky y RHEL
-sudo dnf install ./ZarzaparrillaOCR-2.0.0-linux-x86_64.rpm
+sudo dnf install ./ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm
 # openSUSE
-sudo zypper install --allow-unsigned-rpm ./ZarzaparrillaOCR-2.0.0-linux-x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm
 ```
 
 ### Después de instalar el .deb o el .rpm
@@ -126,11 +127,11 @@ navegador. También sale en **Abrir con** al pulsar con el botón derecho en un 
 
 ### Cualquier distribución (AppImage)
 
-El **[AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.0.0/ZarzaparrillaOCR-2.0.0-linux-x86_64.AppImage)**
+El **[AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage)**
 no se instala: es un solo archivo que se abre tal cual.
 
 1. Dale permiso para abrirse: en sus propiedades, marca **Permitir ejecutar como programa** (o, en una terminal,
-   `chmod +x ZarzaparrillaOCR-2.0.0-linux-x86_64.AppImage`).
+   `chmod +x ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage`).
 2. Ábrelo con doble clic.
 
 Para tenerlo en el menú de aplicaciones, usa [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever). Para
@@ -139,7 +140,7 @@ actualizarlo, sustituye el archivo por el nuevo. Para quitarlo, bórralo.
 ### En Windows con WSL
 
 El `.deb` también funciona en el Ubuntu de [WSL](https://github.com/microsoft/WSL). Instálalo con
-`sudo apt install ./ZarzaparrillaOCR-2.0.0-linux-amd64.deb` y ábrelo con la orden `zarzaparrilla-ocr` en la terminal
+`sudo apt install ./ZarzaparrillaOCR-2.1.0-linux-amd64.deb` y ábrelo con la orden `zarzaparrilla-ocr` en la terminal
 de Ubuntu: se abre en el navegador de Windows. Deja la terminal abierta mientras la usas (o ábrela con
 `zarzaparrilla-ocr &`).
 
@@ -180,7 +181,7 @@ En la franja azul de arriba ves qué archivo se está leyendo y por qué página
 | Borde rojo | No se pudo leer: archivo dañado, PDF con contraseña, imagen sin texto o cancelado. |
 
 En cada azulejo puedes:
-- descargar el resultado en **.md**, **.txt** o **.epub**;
+- descargar el resultado en **.md**, **.txt**, **.epub** o **.docx**;
 - pulsar **Ver** para leer el texto en la propia página y copiarlo con **Copiar todo**;
 - pulsar **Cancelar** mientras está pendiente o leyéndose: para enseguida y pasa al siguiente.
 
@@ -198,8 +199,10 @@ y la **X** cierra el visor.
 
 ### Dónde queda el texto y con qué nombre
 
-- Cada original da tres archivos con **su mismo nombre**: `Factura 12.pdf` → `Factura 12.md`, `Factura 12.txt`
-  y `Factura 12.epub`.
+- Cada original da cuatro archivos con **su mismo nombre**: `Factura 12.pdf` → `Factura 12.md`, `Factura 12.txt`,
+  `Factura 12.epub` y `Factura 12.docx`.
+- El `.docx` es para cambiar el texto: los renglones se unen en párrafos y, si el original tiene varias páginas,
+  cada una empieza con su título «Página 1», «Página 2»…, que ves en el panel de navegación de Word.
 - Si vuelves a leer el mismo original, su resultado se reemplaza.
 - Solo si dos originales distintos comparten nombre (`factura.pdf` y `factura.jpg`) el segundo recibe un
   número: `factura (2).md`.
@@ -241,6 +244,8 @@ nunca hay dos a la vez.
 - **«Examinar…» no abre nada en Linux.** Usa el selector de carpetas del escritorio: `kdialog` en KDE y `zenity` en
   GNOME y casi todos los demás (suelen venir instalados). Si no hay ninguno, escribe la ruta de la carpeta a mano.
 - **«El PDF está protegido con contraseña».** Quita la contraseña del PDF y vuelve a intentarlo.
+- **«No se ha podido guardar…» al volver a leer un archivo.** Tienes abierto su resultado, casi siempre el .docx
+  en Word, que no deja cambiarlo mientras está abierto. Ciérralo y vuelve a leer el archivo.
 - **Sale en ocre o con errores.** Prueba con una foto más nítida, recta y con buena luz, o con un escaneo de
   más resolución.
 - **La app no se ve desde otro dispositivo de casa.** Es a propósito: solo responde en el propio equipo.
@@ -254,7 +259,8 @@ Si la usas desde el código, mira también sus [problemas frecuentes](docs/USUAR
 ## Limitaciones
 
 - La letra manuscrita y las fotos muy malas se leen mal; la app lo avisa.
-- El EPUB contiene solo texto, sin las imágenes del original.
+- El EPUB y el .docx contienen solo el texto: sin las imágenes, las tablas ni el formato del original (negritas,
+  columnas, tipos de letra).
 - Lee español e inglés. Para otros idiomas, usa la app [desde el código](docs/USUARIOS-AVANZADOS.md):
   añade sus modelos de [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) a `tessdata/` y usa `--lang`
   en la terminal.
@@ -293,7 +299,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 ```powershell
 # Windows (PowerShell): compara el resultado con la línea de tu archivo en SHA256SUMS.txt
-Get-FileHash .\ZarzaparrillaOCR-2.0.0-windows-instalador.exe
+Get-FileHash .\ZarzaparrillaOCR-2.1.0-windows-instalador.exe
 ```
 
 Cada archivo lleva también una [atestación de procedencia](https://github.com/danimagan/zarzaparrilla-ocr/attestations),

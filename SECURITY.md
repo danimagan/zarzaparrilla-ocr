@@ -37,8 +37,9 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
   Explorador) se lanzan con argumentos separados.
 - **Nombres de archivo limpios.** Al subir un archivo se eliminan las carpetas y los caracteres peligrosos
   de su nombre, así que no puede escribirse fuera de su sitio.
-- **Sin ejecución de código en la página ni en el EPUB.** Los nombres de archivo y el texto extraído se
-  muestran siempre como texto, nunca como HTML, y se escapan al crear el EPUB.
+- **Sin ejecución de código en la página, en el EPUB ni en el .docx.** Los nombres de archivo y el texto
+  extraído se muestran siempre como texto, nunca como HTML, y se escapan al crear el EPUB y el .docx. El .docx no
+  lleva macros (el formato no las admite) ni el nombre del autor ni rutas en sus propiedades.
 - **La página no recibe rutas del disco** de los archivos ni de sus resultados.
 - **Límites de subida:** como máximo 2 GB por subida en modo local y 300 MB al compartir.
 - **Sin dependencias en internet.** La interfaz no carga nada de servidores externos (CDN): [Tailwind](https://github.com/tailwindlabs/tailwindcss),

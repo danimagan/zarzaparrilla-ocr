@@ -207,6 +207,11 @@ def worker():
 
 
 def friendly_error(exc):
+    if isinstance(exc, PermissionError) and exc.filename:
+        # Típico al volver a leer un archivo cuyo .docx sigue abierto en Word, que lo bloquea. Solo el nombre: sin rutas
+        name = Path(exc.filename).name
+        return (f"No se ha podido guardar «{name}». Si lo tienes abierto, por ejemplo en Word, "
+                "ciérralo y vuelve a leer el archivo.")
     text = str(exc).lower()
     if "password" in text or "encrypted" in text:
         return "El PDF está protegido con contraseña."

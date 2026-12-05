@@ -35,7 +35,7 @@ def test_autoprueba_desde_el_codigo(tmp_path):
     texto = informe.read_text(encoding="utf-8")
     assert res.returncode == 0, texto
     assert "FALLO" not in texto and "Todo correcto" in texto
-    assert "Guarda el .epub" in texto and "Idioma: spa" in texto
+    assert "Guarda el .epub" in texto and "Guarda el .docx" in texto and "Idioma: spa" in texto
 
 
 # ---------- Cerrar la app desde el instalador (--cerrar) ----------

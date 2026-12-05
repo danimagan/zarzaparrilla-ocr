@@ -14,7 +14,7 @@ También se puede importar como módulo (lo usa la app web): ver extract() y wri
 
 Uso:
   python ocr.py --check
-  python ocr.py ARCHIVO_O_CARPETA [...] [--out-dir DIR] [--format md|txt|epub|all]
+  python ocr.py ARCHIVO_O_CARPETA [...] [--out-dir DIR] [--format md|txt|epub|docx|all]
                 [--lang spa+eng] [--min-conf 60] [--searchable-pdf]
 """
 import argparse
@@ -44,7 +44,7 @@ except ImportError:
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".jfif", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 PDF_EXTS = {".pdf"}
 SUPPORTED_EXTS = IMAGE_EXTS | PDF_EXTS
-FORMATS = ("md", "txt", "epub")
+FORMATS = ("md", "txt", "epub", "docx")
 OUT_DIRNAME = "texto-extraido"
 # Por debajo de estos caracteres una página se considera escaneada y se le aplica OCR
 MIN_CHARS_PER_PAGE = 40
@@ -463,6 +463,8 @@ def write_outputs(src, result, formats, out_dir=None):
             dest.write_text("\n\n\f".join(pages).rstrip() + "\n", encoding="utf-8")
         elif fmt == "epub":
             write_epub(dest, src.stem, pages, result.get("toc") or [])
+        elif fmt == "docx":
+            write_docx(dest, src.stem, pages, result.get("toc") or [])
     first = next(iter(paths.values()))
     _claims[(str(first.parent), first.stem)] = src.name
     return {fmt: str(p) for fmt, p in paths.items()}
@@ -481,8 +483,17 @@ def to_markdown(src, pages, method):
     return "\n".join(parts).rstrip() + "\n"
 
 
-def reflow(text):
-    """Une las líneas cortadas de un PDF/OCR en párrafos para que el EPUB fluya."""
+def xml_text(text):
+    """Texto escapado para XML, sin los caracteres de control que XML no admite.
+
+    El OCR puede devolver alguno suelto (p. ej. un salto de página dentro de una línea), y con uno solo
+    Word se niega a abrir el .docx y algunos lectores, el EPUB.
+    """
+    return html.escape(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]", "", text))
+
+
+def reflow(text, drop_page_numbers=True):
+    """Une las líneas cortadas de un PDF/OCR en párrafos para que el EPUB y el .docx fluyan."""
     paragraphs, current = [], []
     for raw in text.splitlines():
         line = raw.strip()
@@ -491,7 +502,7 @@ def reflow(text):
                 paragraphs.append(current)
                 current = []
             continue
-        if re.fullmatch(r"[-–—\s]*\d{1,4}[-–—\s]*", line):
+        if drop_page_numbers and re.fullmatch(r"[-–—\s]*\d{1,4}[-–—\s]*", line):
             continue  # número de página suelto
         current.append(line)
     if current:
@@ -534,7 +545,7 @@ def write_epub(dest, title, pages, toc):
     """EPUB 3 mínimo (con toc.ncx para lectores antiguos), solo con la biblioteca estándar."""
     book_id = f"urn:uuid:{uuid.uuid4()}"
     chapters = _chapters(pages, toc)
-    esc = html.escape
+    esc = xml_text
     modified = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     css = ("body{font-family:serif;line-height:1.5;margin:0 5%;}"
            "h1{font-size:1.3em;margin:1.5em 0 1em;}p{margin:0 0 .8em;text-indent:0;}"
@@ -594,6 +605,117 @@ def write_epub(dest, title, pages, toc):
           '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>'
           '<item id="css" href="style.css" media-type="text/css"/>' + "".join(manifest) +
           '</manifest><spine toc="ncx">' + "".join(spine) + "</spine></package>")
+
+
+# Word: Office Open XML «de transición» (ECMA-376 / ISO/IEC 29500), el que guarda Word desde 2007, en modo de
+# compatibilidad 15 (Word 2013 a Microsoft 365). Lo abren igual Word, LibreOffice, Google Docs, Pages y WPS.
+_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_PKG_R = "http://schemas.openxmlformats.org/package/2006/relationships"
+_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+DOCX_FONT = "Calibri"  # la letra de Word 2007 a 2021; LibreOffice la sustituye por Carlito, de las mismas medidas
+
+
+def _docx_paragraph(text, style=None, italic=False):
+    ppr = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
+    rpr = "<w:rPr><w:i/></w:rPr>" if italic else ""
+    # Los tabuladores del original se conservan como tabuladores de Word
+    runs = "<w:tab/>".join(f'<w:t xml:space="preserve">{xml_text(part)}</w:t>' if part else ""
+                           for part in text.split("\t"))
+    return f"<w:p>{ppr}<w:r>{rpr}{runs}</w:r></w:p>"
+
+
+def write_docx(dest, title, pages, toc):
+    """Documento de Word (.docx) editable, solo con la biblioteca estándar.
+
+    Las líneas se unen en párrafos, como en el EPUB, pero sin quitar nada: también se quedan los números de
+    página sueltos. Con varias páginas, cada una empieza con un título «Página N» (como en el .md), que sale
+    en el panel de navegación de Word; los marcadores de primer nivel del PDF van como títulos de capítulo.
+    """
+    total = len(pages)
+    chapters = {}
+    for lvl, ch_title, page in toc:
+        if lvl == 1 and 1 <= page <= total:
+            chapters.setdefault(page, []).append(ch_title)
+    page_style = "Heading2" if chapters else "Heading1"
+
+    body = []
+    for n, text in enumerate(pages, 1):
+        body += [_docx_paragraph(t, "Heading1") for t in chapters.get(n, [])]
+        if total > 1:
+            body.append(_docx_paragraph(f"Página {n}", page_style))
+        paras = reflow(text, drop_page_numbers=False)
+        if paras:
+            body += [_docx_paragraph(t) for t in paras]
+        elif total > 1:
+            body.append(_docx_paragraph("(página sin texto)", italic=True))
+    if not body:
+        body.append("<w:p/>")
+    # A4 con los márgenes de Word en español: 2,5 cm arriba y abajo, 3 cm a los lados
+    section = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1701" '
+               'w:bottom="1417" w:left="1701" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>')
+    document = (_XML + f'<w:document xmlns:w="{_W}" xmlns:r="{_R}"><w:body>' + "".join(body) + section
+                + "</w:body></w:document>")
+
+    def heading(style_id, name, size, outline):
+        return (f'<w:style w:type="paragraph" w:styleId="{style_id}"><w:name w:val="{name}"/>'
+                '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>'
+                '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="360" w:after="120"/>'
+                f'<w:outlineLvl w:val="{outline}"/></w:pPr>'
+                f'<w:rPr><w:b/><w:bCs/><w:sz w:val="{size}"/><w:szCs w:val="{size}"/></w:rPr></w:style>')
+    styles = (_XML + f'<w:styles xmlns:w="{_W}"><w:docDefaults><w:rPrDefault><w:rPr>'
+              f'<w:rFonts w:ascii="{DOCX_FONT}" w:hAnsi="{DOCX_FONT}" w:eastAsia="{DOCX_FONT}" w:cs="{DOCX_FONT}"/>'
+              '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="es-ES" w:eastAsia="en-US" w:bidi="ar-SA"/>'
+              '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" '
+              'w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+              '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>'
+              '</w:style>'
+              + heading("Heading1", "heading 1", 32, 0) + heading("Heading2", "heading 2", 28, 1) +
+              "</w:styles>")
+    settings = (_XML + f'<w:settings xmlns:w="{_W}"><w:defaultTabStop w:val="708"/>'
+                '<w:characterSpacingControl w:val="doNotCompress"/><w:compat>'
+                '<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" '
+                'w:val="15"/></w:compat></w:settings>')
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Sin autor: el documento no lleva el nombre de nadie
+    core = (_XML + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/'
+            'core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
+            'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+            f'<dc:title>{xml_text(title)}</dc:title><dc:language>es-ES</dc:language>'
+            f'<dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created>'
+            f'<dcterms:modified xsi:type="dcterms:W3CDTF">{now}</dcterms:modified></cp:coreProperties>')
+    app = (_XML + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
+           "<Application>Zarzaparrilla OCR</Application></Properties>")
+    ct = "application/vnd.openxmlformats-"
+    content_types = (_XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                     f'<Default Extension="rels" ContentType="{ct}package.relationships+xml"/>'
+                     '<Default Extension="xml" ContentType="application/xml"/>'
+                     f'<Override PartName="/word/document.xml" ContentType="{ct}officedocument.'
+                     'wordprocessingml.document.main+xml"/>'
+                     f'<Override PartName="/word/styles.xml" ContentType="{ct}officedocument.'
+                     'wordprocessingml.styles+xml"/>'
+                     f'<Override PartName="/word/settings.xml" ContentType="{ct}officedocument.'
+                     'wordprocessingml.settings+xml"/>'
+                     f'<Override PartName="/docProps/core.xml" ContentType="{ct}package.core-properties+xml"/>'
+                     f'<Override PartName="/docProps/app.xml" ContentType="{ct}officedocument.'
+                     'extended-properties+xml"/></Types>')
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+    package_rels = (_XML + f'<Relationships xmlns="{_PKG_R}">'
+                    f'<Relationship Id="rId1" Type="{rel}officeDocument" Target="word/document.xml"/>'
+                    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/'
+                    'metadata/core-properties" Target="docProps/core.xml"/>'
+                    f'<Relationship Id="rId3" Type="{rel}extended-properties" Target="docProps/app.xml"/>'
+                    "</Relationships>")
+    document_rels = (_XML + f'<Relationships xmlns="{_PKG_R}">'
+                     f'<Relationship Id="rId1" Type="{rel}styles" Target="styles.xml"/>'
+                     f'<Relationship Id="rId2" Type="{rel}settings" Target="settings.xml"/></Relationships>')
+
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in (("[Content_Types].xml", content_types), ("_rels/.rels", package_rels),
+                           ("docProps/core.xml", core), ("docProps/app.xml", app),
+                           ("word/document.xml", document), ("word/styles.xml", styles),
+                           ("word/settings.xml", settings), ("word/_rels/document.xml.rels", document_rels)):
+            z.writestr(name, data)
 
 
 # ---------- CLI ----------

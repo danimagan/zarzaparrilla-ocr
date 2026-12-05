@@ -188,7 +188,7 @@ El motor de OCR también funciona sin la página web. En Windows, con el entorno
 # Qué herramientas encuentra (Tesseract, idiomas, PyMuPDF…)
 .venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py --check
 
-# Un archivo o una carpeta, en los tres formatos
+# Un archivo o una carpeta, en los cuatro formatos
 .venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py "Factura 12.pdf" --format all
 .venv\Scripts\python.exe .claude\skills\ocr\scripts\ocr.py "$HOME\Documents\Escaneos" --format all
 ```
@@ -199,7 +199,7 @@ En [WSL](https://github.com/microsoft/WSL), desde la terminal de Ubuntu:
 # Qué herramientas encuentra (Tesseract, idiomas, PyMuPDF…)
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py --check
 
-# Un archivo o una carpeta, en los tres formatos
+# Un archivo o una carpeta, en los cuatro formatos
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py "Factura 12.pdf" --format all
 .venv-wsl/bin/python .claude/skills/ocr/scripts/ocr.py /mnt/c/Users/tu-nombre/Documents/Escaneos --format all
 ```
@@ -208,7 +208,7 @@ En Linux o macOS, cambia `.venv-wsl/bin/python` por `.venv/bin/python`.
 
 | Opción | Para qué sirve |
 |---|---|
-| `--format md\|txt\|epub\|all` | Formato de salida. Por defecto, `md`. |
+| `--format md\|txt\|epub\|docx\|all` | Formato de salida: `all` guarda los cuatro. Por defecto, `md`. |
 | `--out-dir CARPETA` | Dónde guardar los resultados. Por defecto, `texto-extraido/` junto al original. |
 | `--lang spa+eng` | Idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract). Por defecto, español e inglés. |
 | `--min-conf 60` | Confianza mínima (0–100); por debajo, el archivo se marca para revisar. |

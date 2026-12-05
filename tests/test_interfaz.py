@@ -59,6 +59,9 @@ def test_subir_ver_y_copiar(pagina, servidor, muestras):
     with pagina.expect_download() as descarga:
         azulejo.get_by_role("link", name=".md: descargar aviso.pdf en Markdown").click()
     assert descarga.value.suggested_filename == "aviso.md"
+    with pagina.expect_download() as descarga:
+        azulejo.get_by_role("link", name=".docx: descargar aviso.pdf para Word").click()
+    assert descarga.value.suggested_filename == "aviso.docx"
 
     azulejo.get_by_role("button", name="Ver el texto de aviso.pdf").click()
     expect(pagina.locator("#viewer")).to_contain_text("lugar de la Mancha")
@@ -108,6 +111,25 @@ def test_sin_desbordes_de_320_a_1440(pagina, servidor):
     pagina.goto(servidor.base)
     for ancho in (320, 375, 768, 1024, 1440):
         pagina.set_viewport_size({"width": ancho, "height": 900})
+        assert pagina.evaluate("document.documentElement.scrollWidth") <= ancho, ancho
+
+
+def test_los_botones_caben_en_el_azulejo(pagina, servidor, muestras):
+    """Con un archivo leído, nada de un azulejo (las cuatro teclas de descarga, «Ver») se sale de él."""
+    pagina.goto(servidor.base)
+    pagina.set_input_files("#files", str(muestras["texto"]))
+    azulejo = pagina.locator("li.tile", has_text="aviso.pdf")
+    expect(azulejo.get_by_text("Listo", exact=True)).to_be_visible(timeout=30_000)
+    for ancho in (320, 375, 420, 768, 1024, 1280, 1440):
+        pagina.set_viewport_size({"width": ancho, "height": 900})
+        fuera = azulejo.evaluate("""t => {
+            const caja = t.getBoundingClientRect();
+            return [...t.querySelectorAll('a, button')].filter(e => e.offsetParent)
+                .map(e => [e.textContent.trim(), e.getBoundingClientRect()])
+                .filter(([, r]) => r.left < caja.left - 0.5 || r.right > caja.right + 0.5)
+                .map(([texto]) => texto);
+        }""")
+        assert fuera == [], (ancho, fuera)
         assert pagina.evaluate("document.documentElement.scrollWidth") <= ancho, ancho
 
 

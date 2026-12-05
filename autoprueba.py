@@ -4,7 +4,7 @@ La usan la compilación y GitHub Actions con la app empaquetada, sin abrir el na
 Linux recién instalados. Comprueba que:
 - la interfaz va dentro y la página responde;
 - encuentra Tesseract y los idiomas, y que son los suyos, no los del sistema;
-- lee una imagen y un PDF escaneado de muestra, y guarda el .md, el .txt y el .epub.
+- lee una imagen y un PDF escaneado de muestra, y guarda el .md, el .txt, el .epub y el .docx.
 
 Escribe un informe (en INFORME, si se indica) y termina con el código 0 si todo va bien y 1 si algo falla.
 Desde el código también funciona, con el Tesseract del sistema: python app.py --autoprueba
@@ -97,7 +97,7 @@ def run(app, informe=None):
         for lang in ("spa", "eng", "osd"):
             comprobar(lang in langs, f"Idioma: {lang}")
 
-        # 3. Saca el texto de una imagen y de un PDF escaneado, y guarda los tres formatos
+        # 3. Saca el texto de una imagen y de un PDF escaneado, y guarda los cuatro formatos
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             t = time.monotonic()
@@ -124,6 +124,13 @@ def run(app, informe=None):
                     try:
                         with zipfile.ZipFile(ruta) as z:
                             valido = z.testzip() is None and z.read("mimetype") == b"application/epub+zip"
+                    except (OSError, KeyError, zipfile.BadZipFile):
+                        valido = False
+                elif fmt == "docx":
+                    try:
+                        with zipfile.ZipFile(ruta) as z:
+                            valido = (z.testzip() is None and "[Content_Types].xml" in z.namelist()
+                                      and "Mancha" in z.read("word/document.xml").decode("utf-8"))
                     except (OSError, KeyError, zipfile.BadZipFile):
                         valido = False
                 else:

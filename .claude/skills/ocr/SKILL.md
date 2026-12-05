@@ -22,8 +22,9 @@ python "<ruta-de-esta-skill>/scripts/ocr.py" ARCHIVO_O_CARPETA [...] [opciones]
 ```
 
 Opciones útiles:
-- `--format txt`, `--format epub` o `--format all` (md + txt + epub): por defecto Markdown.
-  El EPUB fluye como un libro y usa los marcadores del PDF como capítulos.
+- `--format txt`, `--format epub`, `--format docx` o `--format all` (md + txt + epub + docx): por defecto
+  Markdown. El EPUB fluye como un libro y usa los marcadores del PDF como capítulos. El .docx es un documento de
+  Word editable, con un título por página (y los marcadores del PDF como capítulos).
 - `--out-dir DIR`: dónde guardar los resultados (por defecto, `texto-extraido/` junto al original).
 - `--lang spa+eng`: idiomas de [Tesseract](https://github.com/tesseract-ocr/tesseract) (por defecto español + inglés).
 - `--searchable-pdf`: con [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF), guarda además un PDF con texto seleccionable.

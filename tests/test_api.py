@@ -1,7 +1,9 @@
 """Servidor de la app (app.py) en modo local: subir, leer carpetas, descargar y seguridad."""
 import io
 import json
+import os
 import shutil
+import stat
 import time
 import zipfile
 
@@ -27,13 +29,35 @@ def test_subir_pdf_y_descargar(servidor, muestras):
     assert status == 200 and data["rejected"] == []
     (job,) = servidor.esperar_trabajos()
     assert job["state"] == "done" and job["name"] == "aviso.pdf"
-    assert job["outputs"] == {"md": True, "txt": True, "epub": True}
+    assert job["outputs"] == {"md": True, "txt": True, "epub": True, "docx": True}
 
     status, txt, _ = servidor.get(f"/api/jobs/{job['id']}/download/txt")
     assert status == 200 and "lugar de la Mancha" in txt.decode("utf-8")
+    status, docx, cabeceras = servidor.get(f"/api/jobs/{job['id']}/download/docx")
+    assert status == 200 and zipfile.ZipFile(io.BytesIO(docx)).read("word/document.xml")
+    assert cabeceras["Content-Type"] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    assert 'filename=aviso.docx' in cabeceras["Content-Disposition"]
     # Se guarda con el mismo nombre en texto-extraido y el original subido se borra
     assert (servidor.datos / "texto-extraido" / "aviso.md").exists()
     assert not any((servidor.datos / ".uploads").rglob("*.pdf"))
+
+
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root puede escribir en todo")
+def test_avisa_si_no_puede_guardar_un_resultado_abierto(servidor, muestras):
+    """Word bloquea el .docx que tiene abierto: al volver a leer el original, la app dice qué hacer."""
+    servidor.subir(muestras["texto"])
+    servidor.esperar_trabajos()
+    servidor.limpiar()
+    docx = servidor.datos / "texto-extraido" / "aviso.docx"
+    docx.chmod(stat.S_IREAD)  # así falla igual que con el archivo abierto en Word
+    try:
+        servidor.subir(muestras["texto"])
+        (job,) = servidor.esperar_trabajos()
+    finally:
+        docx.chmod(stat.S_IREAD | stat.S_IWRITE)
+    assert job["state"] == "error"
+    assert job["message"] == ("No se ha podido guardar «aviso.docx». Si lo tienes abierto, por ejemplo en Word, "
+                              "ciérralo y vuelve a leer el archivo.")
 
 
 def test_la_pagina_no_recibe_rutas_del_disco(servidor, muestras):
@@ -56,7 +80,7 @@ def test_descargar_todo_en_zip(servidor, muestras):
     servidor.esperar_trabajos()
     status, raw, _ = servidor.get("/api/download-all")
     assert status == 200
-    assert sorted(zipfile.ZipFile(io.BytesIO(raw)).namelist()) == ["aviso.epub", "aviso.md", "aviso.txt"]
+    assert sorted(zipfile.ZipFile(io.BytesIO(raw)).namelist()) == ["aviso.docx", "aviso.epub", "aviso.md", "aviso.txt"]
 
 
 def test_ver_texto(servidor, muestras):
