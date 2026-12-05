@@ -428,5 +428,8 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 - Commits en español, en infinitivo y describiendo el resultado. Licencia MIT.
 - Antes de hacerlo público se revisaron el código y todo el historial para que no contuvieran datos personales.
 - Rama `main` protegida (no se puede borrar ni reescribir su historial); detección de secretos activada.
+- Imagen de vista previa del repositorio (la que se ve al compartir el enlace), de 1280 × 640: el nombre, «Del papel
+  al texto», los cuatro formatos y una captura de la app en modo claro. Rehecha para la 2.1.0 y subida a mano en
+  *Settings › General › Social preview* (GitHub no deja cambiarla de otra forma).
 - Las versiones se publican en [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases); los cambios de cada
   una están en [CHANGELOG.md](../CHANGELOG.md).
