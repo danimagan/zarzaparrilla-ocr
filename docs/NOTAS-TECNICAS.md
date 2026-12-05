@@ -115,6 +115,9 @@ Desde la 2.1.0 (`write_docx()` en el motor).
   y «Zarzaparrilla OCR» como programa. Ni autor ni rutas. No lleva macros: un `.docx` no puede llevarlas.
 - **Seguridad:** todo el texto se escapa y se quitan los caracteres de control (`xml_text()`): un texto "trampa"
   no puede romper ni cambiar el documento.
+- **Descarga:** la app la sirve siempre como `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+  (`DOWNLOAD_TYPES`). Sin fijarlo, Python lo toma del registro de Windows, y en un Windows sin Office salía como
+  `application/octet-stream` (lo detectó el test de descargas en GitHub Actions).
 - **Archivo abierto en Word:** Word bloquea el `.docx` que tiene abierto. Si se vuelve a leer su original, la app
   lo dice («No se ha podido guardar «X.docx». Si lo tienes abierto, por ejemplo en Word, ciérralo…») en lugar de
   un error genérico (`friendly_error()`).
