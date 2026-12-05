@@ -236,8 +236,8 @@ def leeme():
     texto = f"""{APP_NAME} {VERSION}, versión portable para Windows 10 y 11
 {'=' * 60}
 
-Saca el texto de tus PDF e imágenes y lo guarda en .md, .txt y .epub. Gratis y privada: nada sale
-de tu ordenador y funciona sin internet.
+Saca el texto de tus PDF e imágenes y lo guarda en .md, .txt, .epub y .docx (Word). Gratis y
+privada: nada sale de tu ordenador y funciona sin internet.
 
 Cómo se usa
 -----------

@@ -10,6 +10,7 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 - [Motor de OCR](#motor-de-ocr)
 - [Nombres de los resultados](#nombres-de-los-resultados)
 - [EPUB](#epub)
+- [Word (.docx)](#word-docx)
 - [Interfaz](#interfaz)
 - [Accesibilidad](#accesibilidad)
 - [Seguridad](#seguridad)
@@ -35,13 +36,13 @@ cambios de cada versión, [CHANGELOG.md](../CHANGELOG.md).
 | `plataforma.py` | Versión de la app y lo que cambia según el sistema o según si está instalada: carpetas del usuario, Documentos, selector de carpetas, abrir el navegador y el explorador. |
 | `instancia.py` | Una sola copia abierta, su puerto en exclusiva y el paso de archivos de una copia a otra. |
 | `tessdata/` | Modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) incluidos en el repositorio. |
-| `tests/` | 103 tests automáticos (pytest + Playwright + axe). |
-| `autoprueba.py` | `--autoprueba`: comprueba la app empaquetada (interfaz, Tesseract e idiomas propios, lectura de una imagen y un PDF escaneado, los tres formatos). |
+| `tests/` | 117 tests automáticos (pytest + Playwright + axe). |
+| `autoprueba.py` | `--autoprueba`: comprueba la app empaquetada (interfaz, Tesseract e idiomas propios, lectura de una imagen y un PDF escaneado, los cuatro formatos). |
 | `packaging/` | App instalable: PyInstaller, Inno Setup, nfpm y AppImage, Tesseract incluido, licencias e icono. Ver [App instalable de Windows](#app-instalable-de-windows) y [de Linux](#app-instalable-de-linux). |
 
 Recorrido de un archivo: la página lo sube (`POST /api/upload`) → se guarda en `.uploads/` con un nombre limpio →
 el hilo de trabajo llama a `ocr.extract()` (con progreso por página y posibilidad de cancelar) → `ocr.write_outputs()`
-escribe `.md`, `.txt` y `.epub` en `texto-extraido/` → se borra la copia subida. La página pregunta el estado cada
+escribe `.md`, `.txt`, `.epub` y `.docx` en `texto-extraido/` → se borra la copia subida. La página pregunta el estado cada
 0,7 s mientras hay trabajo y cada 3 s cuando no lo hay.
 
 En [WSL](https://github.com/microsoft/WSL) la app corre en Linux, pero el usuario ve y escribe rutas de Windows: `to_local()` y `to_display()` convierten
@@ -76,7 +77,7 @@ borrosa a propósito, del 43 % (sale como "revisar"); un libro escaneado de 10 p
 
 ## Nombres de los resultados
 
-- Mismo nombre que el original, cambiando solo la extensión: `Factura 12.pdf` → `Factura 12.md`, `.txt` y `.epub`.
+- Mismo nombre que el original, cambiando solo la extensión: `Factura 12.pdf` → `Factura 12.md`, `.txt`, `.epub` y `.docx`.
 - Se guardan en la subcarpeta `texto-extraido/` (junto al original al leer una carpeta, respetando las subcarpetas;
   en la carpeta de la app para los archivos sueltos).
 - Solo se numera cuando dos originales **distintos** comparten nombre (`factura.pdf` y `factura.jpg` →
@@ -87,8 +88,42 @@ borrosa a propósito, del 43 % (sale como "revisar"); un libro escaneado de 10 p
 
 - EPUB 3 con `toc.ncx` para lectores antiguos, escrito solo con la biblioteca estándar de [Python](https://github.com/python/cpython).
 - Capítulos: los marcadores de primer nivel del PDF; si no tiene, bloques de 10 páginas.
-- Todo el texto y los títulos se escapan (`html.escape`): un nombre o un marcador "trampa" no puede inyectar HTML.
+- Todo el texto y los títulos se escapan (`xml_text()`): un nombre o un marcador "trampa" no puede inyectar HTML.
+  También se quitan los caracteres de control que a veces devuelve el OCR, que XML no admite (desde la 2.1.0).
 - Contiene solo texto, sin las imágenes del original.
+
+## Word (.docx)
+
+Desde la 2.1.0 (`write_docx()` en el motor).
+
+- **Formato:** Office Open XML «de transición» (ECMA-376, ISO/IEC 29500), el que guarda Word desde 2007, con el
+  modo de compatibilidad 15, el de Word 2013 a Microsoft 365: Word lo abre sin «Modo de compatibilidad» y sin
+  ofrecer convertirlo. Es el `.docx` más extendido: lo abren también Word 2007 y 2010, LibreOffice, Google Docs,
+  Pages, WPS y OnlyOffice. No se usa el OOXML «estricto», que muchos programas no leen.
+- **Sin dependencias:** escrito solo con la biblioteca estándar de [Python](https://github.com/python/cpython)
+  (`zipfile` y XML), como el EPUB. La app instalable no pesa más.
+- **Pensado para editar:** las líneas se unen en párrafos con `reflow()`, como en el EPUB, pero sin quitar nada: los
+  números de página sueltos se quedan (`drop_page_numbers=False`), porque pueden ser parte del texto. Los
+  tabuladores se conservan.
+- **Estructura:** con varias páginas, cada una empieza con un título «Página N» (estilo *Título 1*), como en el
+  `.md`, y sale en el panel de navegación de Word. Si el PDF tiene marcadores, los de primer nivel son *Título 1* y
+  las páginas, *Título 2*. Una página vacía dice «(página sin texto)». Un archivo de una sola página (una foto, una
+  captura) no lleva títulos: solo su texto.
+- **Página:** A4, con los márgenes de Word en español (2,5 cm arriba y abajo, 3 cm a los lados), Calibri de
+  12 puntos (LibreOffice usa Carlito, de las mismas medidas) e idioma español (España) para el corrector.
+- **Privacidad:** sus propiedades solo llevan el título (el nombre del original sin extensión), el idioma, la fecha
+  y «Zarzaparrilla OCR» como programa. Ni autor ni rutas. No lleva macros: un `.docx` no puede llevarlas.
+- **Seguridad:** todo el texto se escapa y se quitan los caracteres de control (`xml_text()`): un texto "trampa"
+  no puede romper ni cambiar el documento.
+- **Descarga:** la app la sirve siempre como `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+  (`DOWNLOAD_TYPES`). Sin fijarlo, Python lo toma del registro de Windows, y en un Windows sin Office salía como
+  `application/octet-stream` (lo detectó el test de descargas en GitHub Actions).
+- **Archivo abierto en Word:** Word bloquea el `.docx` que tiene abierto. Si se vuelve a leer su original, la app
+  lo dice («No se ha podido guardar «X.docx». Si lo tienes abierto, por ejemplo en Word, ciérralo…») en lugar de
+  un error genérico (`friendly_error()`).
+- **Comprobado** con Word de Microsoft 365: abre sin avisos de reparación los `.docx` de un PDF con marcadores, de
+  un PDF escaneado y de una imagen, en modo de compatibilidad 15, en español y con los estilos «Título 1» y
+  «Título 2». Los tests validan el paquete (tipos de contenido, relaciones, XML bien formado, estilos que existen).
 
 ## Interfaz
 
@@ -97,6 +132,10 @@ borrosa a propósito, del 43 % (sale como "revisar"); un libro escaneado de 10 p
 - **Sin internet:** comprobado bloqueando todas las conexiones externas en el navegador: la página no pide nada fuera
   de la app y la tipografía, los estilos y [Alpine.js](https://github.com/alpinejs/alpine) funcionan.
 - Diseño "panel de azulejos" (ver `DESIGN.md`): cada archivo es un azulejo y sus cuadraditos son las páginas.
+- Las cuatro teclas de descarga (`.md`, `.txt`, `.epub`, `.docx`) van en fila si caben y, en los azulejos
+  estrechos del panel de tres columnas, en un bloque de 2 × 2 (una *container query* sobre `.keys`). Con la cuarta
+  tecla, en fila se salían del azulejo; el test de desbordes solo miraba la página vacía y ahora mira también un
+  azulejo leído.
 - Letra base de 19 px, controles de al menos 44 px, de 320 a 1440 px sin desbordes (comprobado por un test).
 - Modo oscuro y claro: se abre en oscuro, sea cual sea el modo de Windows; el botón cambia al claro y la app recuerda
   la elección.
@@ -208,18 +247,18 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
 
 ## Pruebas automáticas
 
-103 tests, en unos 52 s en local (los de cerrar la app esperan a que se apague):
+117 tests, en unos 75 s en local (los de cerrar la app esperan a que se apague):
 
 | Archivo | Tests | Qué comprueba |
 |---|---|---|
-| `tests/test_motor.py` | 13 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract), «Cancelar» corta el Tesseract en marcha, sin el modo de eficiencia de Windows |
-| `tests/test_api.py` | 14 | Subir y descargar, `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar en cola y leyéndose, archivos no compatibles, la página no recibe rutas, solo responde en este equipo |
+| `tests/test_motor.py` | 17 | Nombres de salida, numeración solo cuando hace falta, reemplazo al repetir, cabecera sin rutas, EPUB válido, `.docx` válido (títulos por página, marcadores como capítulos, fiel al texto, sin autor), sin caracteres de control en el EPUB, PDF con texto sin OCR, fidelidad exacta del texto, OCR de imágenes con [Tesseract](https://github.com/tesseract-ocr/tesseract), «Cancelar» corta el Tesseract en marcha, sin el modo de eficiencia de Windows |
+| `tests/test_api.py` | 15 | Subir y descargar (también el `.docx`, con su tipo), `.zip`, ver texto, leer carpetas con y sin subcarpetas, nombres repetidos, carpetas inexistentes o vacías, cancelar en cola y leyéndose, archivos no compatibles, aviso si un resultado está abierto en Word, la página no recibe rutas, solo responde en este equipo |
 | `tests/test_compartir.py` | 6 | Pide la clave, clave incorrecta, sin rutas, disco del anfitrión bloqueado, quien entra no puede apagar la app, subir y descargar con clave |
 | `tests/test_seguridad.py` | 19 | CSRF (otras webs no pueden subir ni dar órdenes), cabeceras, límites de tamaño y de cola, clave corta, `--dev` al compartir, `SHARE=auto`, formulario de acceso, la clave no se queda en la dirección, límite de intentos |
-| `tests/test_interfaz.py` | 9 | En un navegador real: sin internet, subir/ver/descargar, no compatibles, oscuro por defecto, elegir una carpeta la lee, sin desbordes de 320 a 1440 px, modo compartir, botón «Cerrar» y aviso si la app se cierra |
+| `tests/test_interfaz.py` | 10 | En un navegador real: sin internet, subir/ver/descargar (`.md` y `.docx`), no compatibles, oscuro por defecto, elegir una carpeta la lee, sin desbordes de 320 a 1440 px, también dentro de un azulejo con sus cuatro teclas de descarga, modo compartir, botón «Cerrar» y aviso si la app se cierra |
 | `tests/test_accesibilidad.py` | 10 | axe (WCAG 2.2 AA) en modo claro y oscuro, también el aviso de app cerrada, y recorrido con el teclado |
-| `tests/test_empaquetado.py` | 10 | Autoprueba desde el código, `--cerrar` con y sin copia abierta, «Abrir con» con los mismos formatos que lee la app y sin cambiar el programa por defecto, instalación por usuario, desinstalar sin borrar resultados, DLL de Tesseract completas, avisos de licencias y LEEME |
-| `tests/test_instalada.py` | 22 | Carpetas del usuario y Documentos en cada sistema, selector de carpetas (en Windows, encima y en la barra de tareas), entorno de los programas del sistema, Tesseract e idiomas propios, versión, puerto en exclusiva y alternativo, una sola copia, «Abrir con» (archivos y carpetas), botón «Cerrar», cierre automático sin cortar un trabajo, modo instalado |
+| `tests/test_empaquetado.py` | 17 | Autoprueba desde el código (los cuatro formatos), `--cerrar` con y sin copia abierta, «Abrir con» con los mismos formatos que lee la app y sin cambiar el programa por defecto, instalación por usuario, desinstalar sin borrar resultados, DLL de Tesseract completas, avisos de licencias y LEEME |
+| `tests/test_instalada.py` | 23 | Carpetas del usuario y Documentos en cada sistema, selector de carpetas (en Windows, encima y en la barra de tareas), entorno de los programas del sistema, Tesseract e idiomas propios, versión, puerto en exclusiva y alternativo, una sola copia, «Abrir con» (archivos y carpetas), botón «Cerrar», cierre automático sin cortar un trabajo, modo instalado |
 
 - Usan carpetas temporales (`ZZ_DATA_DIR`): nunca tocan `texto-extraido/` ni los archivos del usuario.
 - Los archivos de prueba se generan al vuelo con [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (texto de dominio público de *El Quijote*).
@@ -227,6 +266,8 @@ Preparado en la 1.4.0 para la app instalable, que no tiene ventana negra ni carp
   cambio de `main`, en cada pull request y en cada actualización de Dependabot. Allí no se salta ninguno: si falta
   [Tesseract](https://github.com/tesseract-ocr/tesseract) o el navegador, fallan. Solo se salta en Ubuntu el de la carpeta Documentos de Windows. El flujo tiene permisos de solo
   lectura y usa acciones fijadas a un commit.
+- Resultado de la 2.1.0: **116 de 117 en Windows** (en local); se salta solo el del Tesseract de Linux, que se
+  compila en el contenedor. GitHub Actions los pasa todos en Windows y Ubuntu antes de publicarla.
 - Resultado de la 1.5.0: **103 de 103 en Windows** (en local), en unos 52 s.
 - Resultado de la 1.4.0: **86 de 86 en Windows** (en local) y los 68 sin navegador también en Linux (Ubuntu en
   [WSL](https://github.com/microsoft/WSL), con un entorno aparte). Antes de publicarla, GitHub Actions los pasa todos en Windows y Ubuntu.
@@ -342,6 +383,9 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 | Un formato menos en «Abrir con» del instalador (`.gif`) | Falla el test de los mismos formatos que lee la app |
 | `--cerrar` sin pedir a la copia abierta que se cierre | Falla el test de cerrar la copia abierta |
 | Un formato menos en «Abrir con» de Linux (`image/gif` en el `.desktop`) | Falla el test de los mismos formatos que lee la app en Linux |
+| Quitar los caracteres de control del `.docx` (`xml_text()` como `html.escape`) | Fallan los tests del `.docx` fiel al texto y del EPUB sin caracteres de control (XML mal formado) |
+| Las teclas de descarga en 2 × 2 en los azulejos estrechos (sin la *container query* de `.keys`) | Falla el test de que los botones caben en el azulejo (`.docx` se sale) |
+| El aviso de archivo abierto en Word (`friendly_error()`) | Falla el test del aviso al no poder guardar |
 | Tesseract de Linux sin `$ORIGIN` (`patchelf --remove-rpath`) | La comprobación de la compilación se para: usa las 10 librerías del sistema |
 
 ## Verificaciones manuales
@@ -352,6 +396,9 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 - `Abrir en Windows.bat` desde cero, al actualizar y en uso normal; `Abrir en WSL.bat` y el botón **Examinar…**
   (selector de carpetas de Windows), comprobados por el propietario.
 - El vídeo del README se reproduce dentro de la página en GitHub (comprobado por el propietario).
+- `.docx` de la 2.1.0 abiertos con Word de Microsoft 365 (automatizado desde PowerShell): sin avisos de
+  reparación, compatibilidad 15, idioma español y títulos con los estilos de Word; exportados a PDF para ver
+  cómo quedan.
 - App instalable 1.5.0 (instalador y portable), probada a mano por el propietario en Windows 11: instalar,
   desinstalar, rutas con acentos, sin internet, «Examinar…», «Cancelar» y velocidad. Tras pedir a Windows que no
   frene la app, el OCR va mucho más rápido que en la primera prueba.

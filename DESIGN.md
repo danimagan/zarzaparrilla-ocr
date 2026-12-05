@@ -261,7 +261,7 @@ Solid, heavy and unmistakable.
 - **Quiet:** glaze background, 2px line border, ink label, 48px tall; hover fills with pending glaze. Used for secondary actions (theme toggle, "Examinar…", "Descargar todo", "Abrir carpeta", "Quitar terminados", close, "Cerrar Zarzaparrilla").
 
 ### Format keys (segmented download group)
-- **Style:** compact 44px keys with 2px line borders on glaze, joined edge to edge (the shared border overlaps by 2px) into one group: `.md`, `.txt`, `.epub`. "Ver" and "Cancelar" use the same key style standing alone, with a 20px icon.
+- **Style:** compact 44px keys with 2px line borders on glaze, joined edge to edge (the shared border overlaps by 2px) into one group: `.md`, `.txt`, `.epub`, `.docx`. When the four keys do not fit in one row (the narrow tiles of the three-column wall), the group becomes a 2×2 block, like a small tile, through a container query on the tile's key row (`.keys`); it never wraps loosely or overflows the tile. "Ver" and "Cancelar" use the same key style standing alone, with a 20px icon.
 - **State:** hover fills the key with cobalt and turns the label white.
 
 ### Cards / Containers

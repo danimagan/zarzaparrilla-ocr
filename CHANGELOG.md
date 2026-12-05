@@ -4,6 +4,23 @@ Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
 [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
+## 2.1.0
+
+Llega el formato de Word: cada archivo da ahora cuatro resultados.
+
+- Nuevo **.docx**, con el mismo nombre que el original, para cambiar el texto en Word, LibreOffice, Google Docs o
+  Pages. Es el formato de Word más extendido (el de siempre, desde Word 2007) y Word 2013 a Microsoft 365 lo
+  abren sin «Modo de compatibilidad».
+- Los renglones se unen en párrafos, sin quitar nada. Si el original tiene varias páginas, cada una empieza con su
+  título «Página N», que sale en el panel de navegación de Word, y los marcadores del PDF se convierten en
+  capítulos. Va en A4, con letra de 12 puntos y el corrector en español.
+- Botón **.docx** en cada azulejo; **Descargar todo** también lo incluye. En los azulejos estrechos, las cuatro
+  teclas de descarga se colocan en un bloque de 2 × 2 para que no se salgan.
+- Si vuelves a leer un archivo con su .docx abierto en Word, la app te dice que lo cierres, en lugar de un error
+  genérico.
+- Más robusto: un carácter de control suelto en el texto leído ya no puede estropear el EPUB.
+- Desde el código: `--format docx` en el motor de OCR; `--format all` guarda los cuatro.
+
 ## 2.0.0
 
 La app instalable, para Windows y Linux a la vez. Llega Linux (64 bits, Intel/AMD); la de Windows es la misma

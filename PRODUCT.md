@@ -16,11 +16,12 @@ Cualquier persona con un PC con Windows en casa. Personas sin conocimientos téc
 
 ## Product Purpose
 
-Zarzaparrilla OCR convierte cualquier archivo con texto (PDF, JPG, PNG, capturas de pantalla de Windows) en texto que se puede leer, buscar y copiar, guardándolo con el mismo nombre en tres formatos: Markdown (.md), texto plano (.txt) y libro electrónico (.epub).
+Zarzaparrilla OCR convierte cualquier archivo con texto (PDF, JPG, PNG, capturas de pantalla de Windows) en texto que se puede leer, buscar y copiar, guardándolo con el mismo nombre en cuatro formatos: Markdown (.md), texto plano (.txt), libro electrónico (.epub) y Word (.docx).
 
 Usos principales:
 - Pasar PDFs pesados, que se ven mal en un lector electrónico, a .epub.
 - Pasar imágenes o capturas a texto en el que se pueda buscar o copiar.
+- Pasar un documento escaneado a Word (.docx) para cambiarlo o aprovechar su texto.
 
 Éxito: soltar los archivos, esperar y descargar el resultado, sin ninguna duda por el camino.
 
@@ -39,10 +40,10 @@ Es 100 % gratuito y local: nada sale del ordenador, no hay cuentas ni límites. 
 
 - Motor: el script de la skill `ocr` (`.claude/skills/ocr/scripts/ocr.py`), compartido con la app.
 - Entrada: PDF, PNG, JPG/JPEG/JFIF, BMP, GIF, WEBP, TIFF.
-- PDFs: si la página tiene texto incrustado, se usa directamente; si no, se le aplica OCR. Los marcadores del PDF se convierten en capítulos del EPUB.
+- PDFs: si la página tiene texto incrustado, se usa directamente; si no, se le aplica OCR. Los marcadores del PDF se convierten en capítulos del EPUB y en títulos del .docx.
 - Idiomas: español + inglés.
 - Sin respaldo con IA de pago: con letra manuscrita o fotos malas el resultado puede ser pobre, y la app debe avisar con claridad cuando la confianza sea baja.
-- El EPUB contiene solo texto (no incluye imágenes ni gráficos del original).
+- El EPUB y el .docx contienen solo texto (no incluyen imágenes, gráficos, tablas ni el formato del original).
 - Responsive de 320 px a 1440 px; modo claro/oscuro con un interruptor arriba a la derecha; fade-in suave al hacer scroll.
 
 ## Brand Commitments

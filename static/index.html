@@ -146,8 +146,17 @@
   .tessera.now { animation: glaze 1.2s ease-in-out infinite; }
   @keyframes glaze { 50% { background: color-mix(in srgb, var(--cobalt) 45%, var(--pending)); } }
 
-  .seg { display: inline-flex; }
+  /* Teclas de descarga: en fila si caben; en un azulejo estrecho (tres columnas), en un bloque de 2 x 2 */
+  .keys { container: keys / inline-size; }
+  .seg { display: inline-grid; grid-template-columns: repeat(4, auto); }
+  .seg .fmt { text-align: center; }
   .seg .fmt + .fmt { margin-left: -2px; }
+  .seg .fmt:focus-visible { position: relative; z-index: 1; }
+  @container keys (width < 15rem) {
+    .seg { grid-template-columns: repeat(2, 1fr); }
+    .seg .fmt:nth-child(3) { margin-left: 0; }
+    .seg .fmt:nth-child(n+3) { margin-top: -2px; }
+  }
   .fmt { min-height: 2.75rem; padding: .45rem .6rem; font-weight: 800; font-size: 1rem; border: 2px solid var(--line); background: var(--glaze); color: var(--ink); }
   .fmt:not(:disabled):hover { background: var(--cobalt); color: var(--on-cobalt); }
   .fmt:disabled { cursor: progress; }
@@ -303,12 +312,13 @@
             <p class="tnum text-[1.0625rem] leading-snug text-ink-soft" x-show="details(job)" x-text="details(job)"></p>
             <p class="mt-1 text-[1.0625rem] leading-snug" x-show="job.message && job.state !== 'error'" x-text="job.message"></p>
           </div>
-          <div class="col-span-2 mt-auto flex flex-wrap gap-2" x-show="hasOutputs(job)">
+          <div class="keys col-span-2 mt-auto flex flex-wrap gap-2" x-show="hasOutputs(job)">
             <div class="seg" role="group" :aria-label="'Descargar ' + job.name">
               <!-- El nombre accesible empieza por el texto visible (.md...): así funciona también por voz (WCAG 2.5.3) -->
               <a class="fmt" :href="'/api/jobs/' + job.id + '/download/md'" :aria-label="'.md: descargar ' + job.name + ' en Markdown'">.md</a>
               <a class="fmt" :href="'/api/jobs/' + job.id + '/download/txt'" :aria-label="'.txt: descargar ' + job.name + ' en texto plano'">.txt</a>
               <a class="fmt" :href="'/api/jobs/' + job.id + '/download/epub'" :aria-label="'.epub: descargar ' + job.name + ' como libro electrónico'">.epub</a>
+              <a class="fmt" :href="'/api/jobs/' + job.id + '/download/docx'" :aria-label="'.docx: descargar ' + job.name + ' para Word'">.docx</a>
             </div>
             <button type="button" class="fmt inline-flex items-center gap-1" @click="showText(job)" :aria-label="'Ver el texto de ' + job.name">
               <svg class="size-5" aria-hidden="true"><use href="#i-eye"/></svg>Ver
@@ -374,7 +384,7 @@
     <dl class="grid gap-6 md:grid-cols-2">
       <div>
         <dt class="text-xl font-extrabold">Dónde queda el texto</dt>
-        <dd class="mt-1 text-ink-soft">Cada archivo da tres con el mismo nombre: <b>.md</b> y <b>.txt</b> para buscar y copiar, y <b>.epub</b> para leerlo como libro en el móvil o en un lector electrónico.
+        <dd class="mt-1 text-ink-soft">Cada archivo da cuatro con el mismo nombre: <b>.md</b> y <b>.txt</b> para buscar y copiar, <b>.epub</b> para leerlo como libro en el móvil o en un lector electrónico, y <b>.docx</b> para cambiarlo en Word o LibreOffice.
           <span x-show="!status?.share">Los archivos que sueltas se guardan en <span class="break-all" x-text="status?.dropOutput || 'la carpeta texto-extraido de la app'"></span>.</span>
           <span x-cloak x-show="status?.share">Descárgalos con sus botones o todos juntos con <b>Descargar todo</b>.</span></dd>
       </div>

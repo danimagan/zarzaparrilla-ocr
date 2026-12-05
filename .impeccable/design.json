@@ -380,7 +380,7 @@
       "kind": "chip",
       "refersTo": "format-key",
       "description": "Segmented download group; keys share borders and fill cobalt on hover.",
-      "html": "<div class=\"ds-seg\" role=\"group\"><a class=\"ds-fmt\" href=\"#\">.md</a><a class=\"ds-fmt\" href=\"#\">.txt</a><a class=\"ds-fmt\" href=\"#\">.epub</a></div>",
+      "html": "<div class=\"ds-seg\" role=\"group\"><a class=\"ds-fmt\" href=\"#\">.md</a><a class=\"ds-fmt\" href=\"#\">.txt</a><a class=\"ds-fmt\" href=\"#\">.epub</a><a class=\"ds-fmt\" href=\"#\">.docx</a></div>",
       "css": ":host{--ground:#F6F7FA;--glaze:#FFFFFF;--ink:#0E1E52;--ink-soft:#33427A;--cobalt:#1F3A93;--cobalt-hover:#17307E;--on-cobalt:#FFFFFF;--pending:#E3E8F4;--line:#1F3A93;--ochre:#E0A42B;--on-ochre:#0E1E52;--green:#2F7D5B;--red:#B3261E;--focus:#0E1E52;font-family:'Atkinson Hyperlegible Next',system-ui,'Segoe UI',sans-serif;color:var(--ink);} .ds-seg{display:inline-flex;} .ds-seg .ds-fmt+.ds-fmt{margin-left:-2px;} .ds-fmt{display:inline-flex;align-items:center;min-height:2.75rem;padding:.45rem .6rem;font-weight:800;font-size:1rem;border:2px solid var(--line);background:var(--glaze);color:var(--ink);text-decoration:none;} .ds-fmt:hover{background:var(--cobalt);color:var(--on-cobalt);} :focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
     },
     {

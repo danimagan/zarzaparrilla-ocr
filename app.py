@@ -207,6 +207,11 @@ def worker():
 
 
 def friendly_error(exc):
+    if isinstance(exc, PermissionError) and exc.filename:
+        # Típico al volver a leer un archivo cuyo .docx sigue abierto en Word, que lo bloquea. Solo el nombre: sin rutas
+        name = Path(exc.filename).name
+        return (f"No se ha podido guardar «{name}». Si lo tienes abierto, por ejemplo en Word, "
+                "ciérralo y vuelve a leer el archivo.")
     text = str(exc).lower()
     if "password" in text or "encrypted" in text:
         return "El PDF está protegido con contraseña."
@@ -510,13 +515,20 @@ def full_text(jid):
         "Content-Type": "text/plain; charset=utf-8"}
 
 
+# Tipos fijos: sin ellos dependen del sistema (en un Windows sin Office, el .docx salía como application/octet-stream)
+DOWNLOAD_TYPES = {
+    "epub": "application/epub+zip",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+
 @app.get("/api/jobs/<jid>/download/<fmt>")
 def download(jid, fmt):
     job = jobs.get(jid) or abort(404)
     path = job["outputs"].get(fmt)
     if not path or not Path(path).exists():
         abort(404)
-    return send_file(path, as_attachment=True, download_name=Path(path).name)
+    return send_file(path, as_attachment=True, download_name=Path(path).name, mimetype=DOWNLOAD_TYPES.get(fmt))
 
 
 @app.get("/api/download-all")

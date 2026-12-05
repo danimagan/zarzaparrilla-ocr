@@ -54,7 +54,7 @@ RUNTIME = ("https://github.com/AppImage/type2-runtime/releases/download/20251108
 NFPM = ("https://github.com/goreleaser/nfpm/releases/download/v2.48.0/nfpm_2.48.0_Linux_x86_64.tar.gz",
         "6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750")
 
-DESCRIPCION = ("Saca el texto de tus PDF e imágenes y lo guarda en .md, .txt y .epub.\n"
+DESCRIPCION = ("Saca el texto de tus PDF e imágenes y lo guarda en .md, .txt, .epub y .docx (Word).\n"
                "Gratis y privada: nada sale de tu ordenador y funciona sin internet. Se usa desde el navegador.")
 
 
