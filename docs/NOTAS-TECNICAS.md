@@ -399,6 +399,8 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 - `.docx` de la 2.1.0 abiertos con Word de Microsoft 365 (automatizado desde PowerShell): sin avisos de
   reparación, compatibilidad 15, idioma español y títulos con los estilos de Word; exportados a PDF para ver
   cómo quedan.
+- App instalable 2.1.0, probada a mano por el propietario en Windows 11: instalada encima de la 2.0.0 por todas las
+  vías, y `.docx` generados abiertos en Word de Microsoft, LibreOffice y Google Docs. Todo correcto.
 - App instalable 1.5.0 (instalador y portable), probada a mano por el propietario en Windows 11: instalar,
   desinstalar, rutas con acentos, sin internet, «Examinar…», «Cancelar» y velocidad. Tras pedir a Windows que no
   frene la app, el OCR va mucho más rápido que en la primera prueba.
@@ -409,14 +411,16 @@ Para cada protección importante se rompió el código a propósito, se comprob�
   público; donde la app mostraría una ruta del equipo, sale `C:\Users\tu-nombre\...`. Desde la 1.5.0, en modo
   oscuro (con Windows en claro) y con los textos de la app instalada. El selector de carpetas de Windows no sale en
   la grabación: se simula que se elige una carpeta.
+- Grabado de nuevo para la 2.1.0: los azulejos con las cuatro teclas de descarga y el cartel de descargas con el
+  `.docx` (se pulsa la tecla `.docx` del libro).
 - Resolución 1920×1200: la ventana mide 1920×1200 y la página se amplía al 150 %, porque la grabación captura píxeles
   CSS (un `deviceScaleFactor` de 2 no aumenta el detalle).
 - Música **original**, compuesta para el proyecto con [Python](https://github.com/python/cpython) y [NumPy](https://github.com/numpy/numpy): ukelele
   sintetizado (Karplus-Strong) con los acordes Do–Sol–Lam–Fa a 112 pulsaciones, bajo, glockenspiel, maracas y palmas.
   Sin licencias de terceros.
 - Montaje con [FFmpeg](https://github.com/FFmpeg/FFmpeg): H.264 en dos pasadas (~720 kbps), AAC 96 kbps, volumen
-  normalizado a −18 LUFS, fundidos de entrada y salida. Resultado: 1:33, **9,0 MB** (GitHub admite hasta 10 MB en
-  cuentas gratuitas).
+  normalizado a −18 LUFS, fundidos de entrada y salida. Resultado de la 2.1.0: 1:35, **9,2 MB** (GitHub admite
+  hasta 10 MB en cuentas gratuitas).
 - Subido como adjunto de GitHub: un vídeo guardado en el repositorio no se reproduce dentro del README.
 
 ## Repositorio y forma de trabajar
