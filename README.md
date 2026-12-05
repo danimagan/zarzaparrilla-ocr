@@ -58,9 +58,10 @@ con sus notas y las huellas para [comprobar las descargas](#comprobar-que-la-des
 
 ## Vídeo tutorial
 
-Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar, leer una carpeta y el modo claro.
+Minuto y medio para ver cómo se usa: leer archivos, revisar, copiar, descargar (también para Word), leer una carpeta
+y el modo claro.
 
-https://github.com/user-attachments/assets/8c6f5361-8030-4adc-970a-ba6b366654a9
+https://github.com/user-attachments/assets/917f9c7e-5e0a-481b-a029-05d99ed34eb5
 
 ## Instalar en Windows
 
