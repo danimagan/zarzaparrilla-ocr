@@ -1,6 +1,6 @@
 ---
 name: ocr
-description: Extrae texto (OCR) de PDFs, imágenes JPG/PNG/WEBP/TIFF y capturas de pantalla, y lo guarda en .md o .txt. Usa Tesseract/OCRmyPDF si están instalados y, si no, la visión de Claude. Úsala siempre que el usuario quiera sacar, copiar, transcribir, leer o digitalizar el texto de una imagen, foto, escaneo, captura, factura, ticket, documento escaneado o PDF, aunque no diga "OCR", y también para procesar carpetas enteras de imágenes o PDFs.
+description: Extrae texto (OCR) de PDFs, imágenes JPG/PNG/WEBP/TIFF y capturas de pantalla, y lo guarda en .md, .txt, .epub o .docx (Word). Usa Tesseract/OCRmyPDF si están instalados y, si no, la visión de Claude. Úsala siempre que el usuario quiera sacar, copiar, transcribir, leer o digitalizar el texto de una imagen, foto, escaneo, captura, factura, ticket, documento escaneado o PDF, aunque no diga "OCR", y también para procesar carpetas enteras de imágenes o PDFs.
 ---
 
 # OCR: extraer texto de PDFs e imágenes
