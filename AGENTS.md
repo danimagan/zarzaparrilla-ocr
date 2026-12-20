@@ -94,4 +94,4 @@ test cuando arregles un fallo o cambies un comportamiento.
 - Mensajes de commit en español, en infinitivo y describiendo el resultado
   (p. ej. "Numerar solo cuando dos originales distintos comparten nombre").
 - No se suben `.venv/`, `.venv-wsl/`, `.uploads/`, `texto-extraido/`, `.tmp/` ni `privado/` (notas personales).
-- El repositorio es privado, pero podría hacerse público: antes de cada commit, revisa que no haya datos personales.
+- El repositorio es público: antes de cada commit, revisa que no haya datos personales.
