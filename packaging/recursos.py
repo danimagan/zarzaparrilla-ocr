@@ -92,11 +92,11 @@ def version_exe():
                     fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('0C0A04B0', [
-      StringStruct('CompanyName', '{APP_NAME}'),
+      StringStruct('CompanyName', 'dmgtools'),
       StringStruct('FileDescription', '{APP_NAME}'),
       StringStruct('FileVersion', '{VERSION}'),
       StringStruct('InternalName', '{APP_NAME}'),
-      StringStruct('LegalCopyright', 'Licencia MIT. Ver AVISOS_TERCEROS.txt'),
+      StringStruct('LegalCopyright', 'Copyright (c) 2026 dmgtools. Licencia MIT. Ver AVISOS_TERCEROS.txt'),
       StringStruct('OriginalFilename', '{APP_NAME}.exe'),
       StringStruct('ProductName', '{APP_NAME}'),
       StringStruct('ProductVersion', '{VERSION}')])]),

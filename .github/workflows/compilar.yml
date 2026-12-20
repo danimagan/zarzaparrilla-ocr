@@ -3,7 +3,7 @@
 # - Linux (.deb, .rpm y AppImage): se compila en AlmaLinux 9 (glibc 2.34, la mínima admitida) y se prueba en
 #   contenedores de cada distribución admitida: instalar, autoprueba, «Abrir con», instalar encima y desinstalar.
 # Cuándo:
-# - En un pull request que toque la app o el empaquetado: compila y prueba. Los archivos quedan como
+# - En un pull request que toque la app o el empaquetado: compila y prueba. Los archivos quedan 7 días como
 #   artefacto del flujo, para probarlos a mano antes de publicar.
 # - Con una etiqueta vX.Y.Z: además, publica la Release como la última versión (Latest), con todo, SHA256SUMS.txt y
 #   la atestación de procedencia de cada archivo. Si algo falla en un sistema, no se publica nada.
@@ -80,6 +80,7 @@ jobs:
             dist/*-windows-instalador.exe
             dist/*-windows-portable.zip
           if-no-files-found: error
+          retention-days: 7
 
   probar:
     needs: compilar
@@ -178,6 +179,7 @@ jobs:
             dist/*-linux-x86_64.rpm
             dist/*-linux-x86_64.AppImage
           if-no-files-found: error
+          retention-days: 7
 
       # Para las pruebas: los paquetes como revisión 2 (instalar encima) y archivos de muestra («Abrir con»)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -185,6 +187,7 @@ jobs:
           name: prueba-linux
           path: dist/prueba/
           if-no-files-found: error
+          retention-days: 7
 
   # Cada paquete en su familia de distribuciones, y el AppImage en todas (sin FUSE: se extrae y se ejecuta).
   # (openSUSE: su repositorio a veces no responde; zypper se reintenta.)
