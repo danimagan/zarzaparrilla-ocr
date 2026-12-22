@@ -4,12 +4,12 @@
 
 Si encuentras un fallo de seguridad, **no abras un issue público**. Avísame de forma privada desde la
 pestaña **Security** del repositorio → **Report a vulnerability**
-([enlace directo](https://github.com/danimagan/zarzaparrilla-ocr/security/advisories/new)).
+([enlace directo](https://github.com/dmgtools/zarzaparrilla-ocr/security/advisories/new)).
 
 Cuenta qué has encontrado, cómo reproducirlo con datos de prueba y qué efecto tiene. Contestaré lo antes
 posible y publicaré la corrección en una nueva versión.
 
-Solo se corrige la **última versión** publicada en [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases).
+Solo se corrige la **última versión** publicada en [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases).
 
 ## Cómo está pensada la seguridad
 
@@ -84,7 +84,7 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
 - La rama `main` está protegida: no se puede borrar ni reescribir su historial.
 - **App instalable de Windows** (desde la 1.5.0):
   - La compila GitHub Actions a partir del código de la etiqueta, y cada archivo de la Release lleva su huella en
-    `SHA256SUMS.txt` y una [atestación de procedencia](https://github.com/danimagan/zarzaparrilla-ocr/attestations)
+    `SHA256SUMS.txt` y una [atestación de procedencia](https://github.com/dmgtools/zarzaparrilla-ocr/attestations)
     que demuestra que salió de ese flujo.
   - El Tesseract que va dentro es el de UB Mannheim, con su versión y la huella SHA-256 de su instalador fijadas
     en `packaging/windows/tesseract.py`: si el archivo descargado cambia, la compilación se para. Solo se copian
@@ -110,7 +110,8 @@ Zarzaparrilla OCR funciona en tu ordenador. Tiene dos modos:
   archivo, y compara su huella: en Linux, `sha256sum -c SHA256SUMS.txt --ignore-missing`; en Windows (PowerShell),
   `Get-FileHash ARCHIVO`, y compara el resultado con su línea de `SHA256SUMS.txt`. Para comprobar además que salió
   de la compilación de GitHub, con [GitHub CLI](https://github.com/cli/cli):
-  `gh attestation verify ARCHIVO --repo danimagan/zarzaparrilla-ocr`.
+  `gh attestation verify ARCHIVO --repo dmgtools/zarzaparrilla-ocr` (hasta la 2.1.0, publicada en otra cuenta,
+  `gh attestation verify ARCHIVO --owner danimagan`).
 - Las protecciones de esta lista se comprueban con tests automáticos (`tests/test_seguridad.py`,
   `tests/test_compartir.py`), que GitHub Actions ejecuta en cada cambio y en cada actualización de
   dependencias. El flujo de tests solo tiene permisos de lectura y usa acciones fijadas a un commit concreto.

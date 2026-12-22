@@ -7,7 +7,7 @@
 
 No hace falta instalar Python ni Tesseract, y después de descargarla funciona sin internet.
 
-**La primera vez, Windows puede avisar con «Windows protegió su PC».** Sale porque la app todavía no lleva firma digital, que cuesta dinero. Pulsa **«Más información»** y después **«Ejecutar de todas formas»**. Si quieres comprobar que el archivo es el original, compara su huella con la de `SHA256SUMS.txt` (en PowerShell: `Get-FileHash ARCHIVO`), o con su [atestación de procedencia](https://github.com/danimagan/zarzaparrilla-ocr/attestations) de GitHub.
+**La primera vez, Windows puede avisar con «Windows protegió su PC».** Sale porque la app todavía no lleva firma digital, que cuesta dinero. Pulsa **«Más información»** y después **«Ejecutar de todas formas»**. Si quieres comprobar que el archivo es el original, compara su huella con la de `SHA256SUMS.txt` (en PowerShell: `Get-FileHash ARCHIVO`), o con su [atestación de procedencia](https://github.com/dmgtools/zarzaparrilla-ocr/attestations) de GitHub.
 
 Para desinstalarla: **Configuración › Aplicaciones › Aplicaciones instaladas › Zarzaparrilla OCR › Desinstalar**. Tus resultados de `Documentos\Zarzaparrilla OCR` no se borran.
 
@@ -31,6 +31,6 @@ Después, ábrela desde el menú de aplicaciones. También sale en «Abrir con»
 
 Para comprobar que el archivo es el original: `sha256sum -c SHA256SUMS.txt --ignore-missing`, en la carpeta donde están los dos.
 
-Las instrucciones completas, con WSL y los problemas frecuentes, están en el [README](https://github.com/danimagan/zarzaparrilla-ocr#readme).
+Las instrucciones completas, con WSL y los problemas frecuentes, están en el [README](https://github.com/dmgtools/zarzaparrilla-ocr#readme).
 
-Desde el código (Windows con o sin WSL, Linux, macOS) se sigue usando igual: descarga **Source code (zip)** y sigue [Zarzaparrilla OCR para usuarios avanzados](https://github.com/danimagan/zarzaparrilla-ocr/blob/main/docs/USUARIOS-AVANZADOS.md).
+Desde el código (Windows con o sin WSL, Linux, macOS) se sigue usando igual: descarga **Source code (zip)** y sigue [Zarzaparrilla OCR para usuarios avanzados](https://github.com/dmgtools/zarzaparrilla-ocr/blob/main/docs/USUARIOS-AVANZADOS.md).

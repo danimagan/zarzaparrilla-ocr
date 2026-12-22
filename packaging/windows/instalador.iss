@@ -20,7 +20,7 @@
 #define Nombre "Zarzaparrilla OCR"
 #define Exe "Zarzaparrilla OCR.exe"
 #define ProgId "ZarzaparrillaOCR.Documento"
-#define Repo "https://github.com/danimagan/zarzaparrilla-ocr"
+#define Repo "https://github.com/dmgtools/zarzaparrilla-ocr"
 ; Donde Windows apunta la versión instalada (DisplayVersion). Sale de AppId: cambiarlos a la vez.
 #define ClaveDesinstalar "Software\Microsoft\Windows\CurrentVersion\Uninstall\{F20D9916-34D4-484C-9093-929C73587719}_is1"
 

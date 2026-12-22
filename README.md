@@ -1,6 +1,6 @@
 # Zarzaparrilla OCR
 
-[![Tests](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/danimagan/zarzaparrilla-ocr/actions/workflows/tests.yml)
+[![Tests](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml)
 
 Saca el texto de tus PDF, fotos y capturas de pantalla, y lo guarda con el mismo nombre en cuatro formatos:
 **Markdown (.md)**, **texto plano (.txt)**, **libro electrónico (.epub)** y **Word (.docx)**.
@@ -27,11 +27,11 @@ instalar nada más y, después de descargarla, funciona sin internet.
 
 | Tu sistema | Descarga | Tamaño |
 |---|---|---|
-| **Windows 10 y 11** | **[Instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)** (lo más sencillo) | 57 MB |
-| Windows 10 y 11, sin instalar | [Versión portable (.zip)](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip), también para una memoria USB | 67 MB |
-| **Ubuntu, Linux Mint, Debian** | **[Paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)** | 62 MB |
-| **Fedora, AlmaLinux, Rocky, RHEL, openSUSE** | **[Paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)** | 68 MB |
-| Cualquier Linux, también Arch y Manjaro | [AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage), sin instalar nada | 62 MB |
+| **Windows 10 y 11** | **[Instalador](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)** (lo más sencillo) | 57 MB |
+| Windows 10 y 11, sin instalar | [Versión portable (.zip)](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip), también para una memoria USB | 67 MB |
+| **Ubuntu, Linux Mint, Debian** | **[Paquete .deb](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)** | 62 MB |
+| **Fedora, AlmaLinux, Rocky, RHEL, openSUSE** | **[Paquete .rpm](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)** | 68 MB |
+| Cualquier Linux, también Arch y Manjaro | [AppImage](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage), sin instalar nada | 62 MB |
 
 - **Windows:** 10 u 11, de 64 bits.
 - **Linux:** de 64 bits (Intel o AMD) y no más antiguo que Ubuntu 22.04, Linux Mint 21, Debian 12, AlmaLinux,
@@ -39,7 +39,7 @@ instalar nada más y, después de descargarla, funciona sin internet.
 
 Después, sigue los pasos de [Windows](#instalar-en-windows) o de [Linux](#instalar-en-linux). Todas las versiones,
 con sus notas y las huellas para [comprobar las descargas](#comprobar-que-la-descarga-es-la-original), están en
-[Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases).
+[Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases).
 
 ## Índice
 
@@ -67,7 +67,7 @@ https://github.com/user-attachments/assets/917f9c7e-5e0a-481b-a029-05d99ed34eb5
 
 ### Con el instalador
 
-1. Descarga el **[instalador](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)**
+1. Descarga el **[instalador](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-instalador.exe)**
    y ábrelo con doble clic.
 2. **La primera vez, Windows puede avisar con «Windows protegió su PC».** Sale porque la app todavía no lleva firma
    digital, que cuesta dinero. Pulsa **Más información** y después **Ejecutar de todas formas**.
@@ -84,7 +84,7 @@ o una imagen con ella: clic derecho en el archivo › **Abrir con** › **Zarzap
 
 ### Sin instalar (versión portable)
 
-1. Descarga la **[versión portable](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip)**
+1. Descarga la **[versión portable](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-windows-portable.zip)**
    y descomprímela donde quieras, también en una memoria USB.
 2. Abre **`Zarzaparrilla OCR.exe`**, dentro de la carpeta. Si sale «Windows protegió su PC», haz lo mismo que con el
    instalador.
@@ -96,7 +96,7 @@ su lugar. Para quitarla, borra su carpeta.
 
 ### Ubuntu, Linux Mint y Debian (.deb)
 
-Descarga el **[paquete .deb](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)**
+Descarga el **[paquete .deb](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-amd64.deb)**
 y ábrelo con doble clic: se abre la tienda de aplicaciones del sistema para instalarlo. O, en una terminal, en la
 carpeta donde lo has descargado:
 
@@ -106,7 +106,7 @@ sudo apt install ./ZarzaparrillaOCR-2.1.0-linux-amd64.deb
 
 ### Fedora, AlmaLinux, Rocky, RHEL y openSUSE (.rpm)
 
-Descarga el **[paquete .rpm](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)**
+Descarga el **[paquete .rpm](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.rpm)**
 y, en una terminal, en la carpeta donde lo has descargado:
 
 ```bash
@@ -128,7 +128,7 @@ navegador. También sale en **Abrir con** al pulsar con el botón derecho en un 
 
 ### Cualquier distribución (AppImage)
 
-El **[AppImage](https://github.com/danimagan/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage)**
+El **[AppImage](https://github.com/dmgtools/zarzaparrilla-ocr/releases/download/v2.1.0/ZarzaparrillaOCR-2.1.0-linux-x86_64.AppImage)**
 no se instala: es un solo archivo que se abre tal cual.
 
 1. Dale permiso para abrirse: en sus propiedades, marca **Permitir ejecutar como programa** (o, en una terminal,
@@ -230,7 +230,7 @@ nunca hay dos a la vez.
 - **El antivirus la bloquea o la pone en cuarentena.** A veces confunden con un virus los programas hechos con
   [PyInstaller](https://github.com/pyinstaller/pyinstaller), como esta app. Descárgala solo desde aquí,
   [comprueba que es la original](#comprobar-que-la-descarga-es-la-original) y, si te sigue pasando, abre un
-  [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues) para avisar al fabricante del antivirus.
+  [issue](https://github.com/dmgtools/zarzaparrilla-ocr/issues) para avisar al fabricante del antivirus.
 - **El AppImage no se abre.** Comprueba que le has dado permiso para ejecutarse (paso 1). Si aun así no se abre, a
   tu sistema le falta FUSE: ábrelo desde una terminal añadiendo `--appimage-extract-and-run` al final de la orden.
 - **«Zarzaparrilla OCR ya está abierta, pero no responde».** Se ha quedado colgada una copia anterior. Reinicia el
@@ -253,7 +253,7 @@ nunca hay dos a la vez.
   Para compartirla, usa el [modo compartir](docs/USUARIOS-AVANZADOS.md#compartir-la-app-con-otra-persona).
 - **Algo falla y quieres avisar.** La app instalada anota sus errores en `zarzaparrilla.log`, en
   `%LOCALAPPDATA%\Zarzaparrilla OCR` (Windows) o en `~/.local/share/zarzaparrilla-ocr` (Linux). Adjúntalo al abrir
-  un [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues).
+  un [issue](https://github.com/dmgtools/zarzaparrilla-ocr/issues).
 
 Si la usas desde el código, mira también sus [problemas frecuentes](docs/USUARIOS-AVANZADOS.md#problemas-frecuentes-desde-el-código).
 
@@ -278,7 +278,7 @@ Sin fecha:
 - Firma digital en Windows, para que no salga el aviso «Windows protegió su PC».
 - Linux con procesador ARM, Flatpak y macOS.
 
-¿Tienes una idea o has encontrado un fallo? Abre un [issue](https://github.com/danimagan/zarzaparrilla-ocr/issues)
+¿Tienes una idea o has encontrado un fallo? Abre un [issue](https://github.com/dmgtools/zarzaparrilla-ocr/issues)
 (los fallos de seguridad, de forma privada como explica [SECURITY.md](SECURITY.md)).
 
 ## Seguridad
@@ -289,7 +289,7 @@ protección, las recomendaciones para compartirla y cómo avisar de un fallo de 
 
 ### Comprobar que la descarga es la original
 
-Cada archivo de [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) lo compila GitHub a partir del
+Cada archivo de [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases) lo compila GitHub a partir del
 código publicado. Su huella está en `SHA256SUMS.txt`, en la misma Release. Descarga ese archivo junto al tuyo y
 compara:
 
@@ -303,9 +303,10 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 Get-FileHash .\ZarzaparrillaOCR-2.1.0-windows-instalador.exe
 ```
 
-Cada archivo lleva también una [atestación de procedencia](https://github.com/danimagan/zarzaparrilla-ocr/attestations),
+Cada archivo lleva también una [atestación de procedencia](https://github.com/dmgtools/zarzaparrilla-ocr/attestations),
 que demuestra que salió de la compilación de GitHub. Con [GitHub CLI](https://github.com/cli/cli):
-`gh attestation verify ARCHIVO --repo danimagan/zarzaparrilla-ocr`.
+`gh attestation verify ARCHIVO --repo dmgtools/zarzaparrilla-ocr`. Las versiones hasta la 2.1.0 se publicaron en otra
+cuenta: para ellas, `gh attestation verify ARCHIVO --owner danimagan`.
 
 ## Para usuarios avanzados
 

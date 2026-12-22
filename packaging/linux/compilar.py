@@ -216,7 +216,7 @@ def paquetes():
         "priority": "optional",
         "maintainer": "dmgtools <2649530+danimagan@users.noreply.github.com>",
         "vendor": "dmgtools",
-        "homepage": "https://github.com/danimagan/zarzaparrilla-ocr",
+        "homepage": "https://github.com/dmgtools/zarzaparrilla-ocr",
         "license": "MIT and AGPL-3.0",
         "description": DESCRIPCION,
         "contents": contenido,
