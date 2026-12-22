@@ -37,11 +37,11 @@ y los scripts de la página están en `static/vendor/`.
 Los modelos de idioma de [Tesseract](https://github.com/tesseract-ocr/tesseract) (español, inglés y detección de orientación, versión *best*) ya vienen
 en la carpeta `tessdata/`: no hace falta descargarlos.
 
-Para descargar el proyecto, entra en [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases), descarga **Source code (zip)** de la última
+Para descargar el proyecto, entra en [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases), descarga **Source code (zip)** de la última
 versión y descomprímelo en una carpeta, por ejemplo `Documentos\zarzaparrilla-ocr`. Si usas [git](https://github.com/git/git):
 
 ```bash
-git clone https://github.com/danimagan/zarzaparrilla-ocr.git
+git clone https://github.com/dmgtools/zarzaparrilla-ocr.git
 ```
 
 ## En Windows (la más sencilla)
@@ -126,7 +126,7 @@ todos los demás (suelen venir instalados). Si no hay ninguno, escribe la ruta d
 
 ## Actualizar a una versión nueva
 
-1. Descarga la última versión desde [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y descomprímela **encima** de la carpeta
+1. Descarga la última versión desde [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases) y descomprímela **encima** de la carpeta
    que ya tienes, aceptando reemplazar los archivos. Tus resultados de `texto-extraido` no se tocan.
 2. Ábrela como siempre:
    - **`Abrir en Windows.bat`** detecta si han cambiado los paquetes de [Python](https://github.com/python/cpython) y, solo entonces, prepara de
@@ -259,7 +259,7 @@ En [WSL](https://github.com/microsoft/WSL), Linux o macOS: `.venv-wsl/bin/python
 
 ## Compilar la app instalable
 
-Las descargas de [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) las compila y las prueba GitHub Actions (`.github/workflows/compilar.yml`)
+Las descargas de [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases) las compila y las prueba GitHub Actions (`.github/workflows/compilar.yml`)
 en cada pull request que toque la app, y las publica juntas al crear una etiqueta `vX.Y.Z`. Para compilarlas en tu
 equipo, con las dependencias de `requirements-build.txt`:
 

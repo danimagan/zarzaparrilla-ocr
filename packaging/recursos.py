@@ -19,7 +19,7 @@ sys.path.insert(0, str(RAIZ))
 from plataforma import APP_NAME, VERSION  # noqa: E402
 
 SALIDA = RAIZ / "packaging" / "build"
-REPO = "https://github.com/danimagan/zarzaparrilla-ocr"
+REPO = "https://github.com/dmgtools/zarzaparrilla-ocr"
 # Las librerías de Python que van dentro: estas y todo lo que necesitan
 RAICES = ("flask", "pymupdf", "colorama")
 

@@ -1,7 +1,7 @@
 # Registro de cambios
 
 Cambios de cada versión de Zarzaparrilla OCR. Las descargas están en
-[Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases) y los detalles técnicos en
+[Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases) y los detalles técnicos en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
 ## 2.1.0

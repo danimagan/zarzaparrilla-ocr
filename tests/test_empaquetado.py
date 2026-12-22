@@ -224,7 +224,7 @@ def test_el_readme_enlaza_las_descargas_de_esta_version():
     import plataforma
     v = plataforma.VERSION
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    enlaces = re.findall(r"https://github\.com/danimagan/zarzaparrilla-ocr/releases/download/([^/\s)]+)/([^\s)\"]+)",
+    enlaces = re.findall(r"https://github\.com/dmgtools/zarzaparrilla-ocr/releases/download/([^/\s)]+)/([^\s)\"]+)",
                          readme)
     assert {etiqueta for etiqueta, _ in enlaces} == {f"v{v}"}, "enlaces del README de otra versión"
     assert {archivo for _, archivo in enlaces} == {f"ZarzaparrillaOCR-{v}-{a}" for a in ARCHIVOS}

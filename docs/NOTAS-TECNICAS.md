@@ -431,5 +431,5 @@ Para cada protección importante se rompió el código a propósito, se comprob�
 - Imagen de vista previa del repositorio (la que se ve al compartir el enlace), de 1280 × 640: el nombre, «Del papel
   al texto», los cuatro formatos y una captura de la app en modo claro. Rehecha para la 2.1.0 y subida a mano en
   *Settings › General › Social preview* (GitHub no deja cambiarla de otra forma).
-- Las versiones se publican en [Releases](https://github.com/danimagan/zarzaparrilla-ocr/releases); los cambios de cada
+- Las versiones se publican en [Releases](https://github.com/dmgtools/zarzaparrilla-ocr/releases); los cambios de cada
   una están en [CHANGELOG.md](../CHANGELOG.md).
