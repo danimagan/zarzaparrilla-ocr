@@ -1,4 +1,4 @@
-# Zarzaparrilla OCR
+# <img src="packaging/icono/zarzaparrilla.svg" alt="" width="48" height="48" align="center"> Zarzaparrilla OCR
 
 [![Tests](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml)
 
