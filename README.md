@@ -2,6 +2,12 @@
 
 [![Tests](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml/badge.svg)](https://github.com/dmgtools/zarzaparrilla-ocr/actions/workflows/tests.yml)
 
+> ⚠️ **Aviso: úsalo bajo tu propia responsabilidad**
+>
+> Este proyecto se ofrece «tal cual», sin garantías de ningún tipo. Si lo clonas, lo descargas o lo usas, la
+> responsabilidad es solo tuya: en la medida en que lo permita la ley, el autor no responde de los daños, las pérdidas
+> de datos ni otros problemas que pueda causar.
+
 Saca el texto de tus PDF, fotos y capturas de pantalla, y lo guarda con el mismo nombre en cuatro formatos:
 **Markdown (.md)**, **texto plano (.txt)**, **libro electrónico (.epub)** y **Word (.docx)**.
 
