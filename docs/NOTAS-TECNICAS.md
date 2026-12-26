@@ -171,7 +171,7 @@ avisos privados de fallos y rama `main` protegida.
 | [Flask](https://github.com/pallets/flask) | 3.1.3 | Servidor local |
 | [PyMuPDF](https://github.com/pymupdf/PyMuPDF) | 1.28.2 | Leer PDF y renderizar páginas |
 | [pytest](https://github.com/pytest-dev/pytest) | 9.2.0 | Tests (solo desarrollo) |
-| [Playwright](https://github.com/microsoft/playwright-python) | 1.65.2 | Tests en navegador (solo desarrollo) |
+| [Playwright](https://github.com/microsoft/playwright-python) | 1.66.1 | Tests en navegador (solo desarrollo) |
 | [axe-playwright-python](https://github.com/pamelafox/axe-playwright-python) | 0.1.10 | Tests de accesibilidad (solo desarrollo) |
 
 Versiones fijadas en `requirements.txt` y `requirements-dev.txt`; Dependabot propone las actualizaciones.
